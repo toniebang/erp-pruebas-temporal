@@ -12,6 +12,7 @@ import { ChartOfAccountsPage } from '../chartOfAccounts/ChartOfAccountsPage';
 import { DashboardAccessPage } from '../dashboard/DashboardAccessPage';
 import { DASHBOARD_ACCESS_PATH } from '../dashboard/links';
 import { can, canManagePayroll } from '../company/permissions';
+import { EmployeePage } from '../payroll/EmployeePage';
 import { EntriesPage } from '../entries/EntriesPage';
 import { EntryDetailPage } from '../entries/EntryDetailPage';
 import { NewEntryPage } from '../entries/NewEntryPage';
@@ -122,6 +123,9 @@ export function AppRoutes() {
           const Page = ADMIN_PAGES[module.path];
           return <Route key={module.path} path={module.path} element={<Page />} />;
         })}
+        {canManagePayroll(state.user) && (
+          <Route path="/payroll/employees/:employeeId" element={<EmployeePage />} />
+        )}
         {can(state.user.company.role, 'manageDashboard') && (
           <Route path={DASHBOARD_ACCESS_PATH} element={<DashboardAccessPage />} />
         )}

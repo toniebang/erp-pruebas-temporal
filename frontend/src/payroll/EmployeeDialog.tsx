@@ -1,13 +1,11 @@
-import { VacationDialog } from './VacationDialog';
 import { DateField } from '../components/DateField';
 import { isValidIsoDate } from '../format/today';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { LIST_PAGE_SIZE, isRecord } from '../api/contract';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { isRecord } from '../api/contract';
 import { isApiError } from '../api/errors';
 import {
-  history,
   positionLabel,
   saveEmployee,
   schedules,
@@ -20,11 +18,8 @@ import { Button } from '../components/Button';
 import { Dialog } from '../components/Dialog';
 import { Field } from '../components/Field';
 import { Notice } from '../components/Notice';
-import { Pager } from '../components/Pager';
-import { QueryBoundary } from '../components/QueryBoundary';
 import { SelectField } from '../components/SelectField';
 import { useBusinessToday } from '../format/useBusinessToday';
-import { useFormat } from '../format/useFormat';
 import styles from './Employees.module.css';
 
 interface Props {
@@ -32,82 +27,9 @@ interface Props {
   employee: Employee | null;
   close: () => void;
   saved: () => void;
-  manage: (row: Employee) => void;
 }
 
-const events = {
-  conditions: 'conditions',
-  register: 'registered',
-  renew: 'renewed',
-  terminate: 'ended',
-  rehire: 'rehired',
-} as const;
-export function History({ employee, companyId }: { employee: Employee; companyId: string }) {
-  const { t, i18n } = useTranslation();
-  const { client } = useServices();
-  const format = useFormat();
-  const [page, setPage] = useState(1);
-  const query = useQuery({
-    queryKey: ['payroll', companyId, 'history', employee.employee_id, page],
-    queryFn: ({ signal }) => history(client, employee, page, signal),
-    gcTime: 0,
-  });
-  return (
-    <details className={styles.history}>
-      <summary>{t('payroll.history')}</summary>
-      <QueryBoundary
-        query={query}
-        loadingText={t('payroll.loading')}
-        errorTitle={t('payroll.error')}
-      >
-        {(data) => (
-          <>
-            {data.results.map((row) => (
-              <div className={styles.revision} key={row.version}>
-                <span>
-                  {format.date(row.effective_from)} · {t(`payroll.contract.${events[row.event]}`)}
-                  {row.contract_start && (
-                    <>
-                      <br />
-                      {format.date(row.contract_start)} –{' '}
-                      {row.contract_end
-                        ? format.date(row.contract_end)
-                        : t('payroll.contract.permanent')}
-                    </>
-                  )}
-                  {row.inactive_from && (
-                    <>
-                      <br />
-                      {t('payroll.contract.terminated')} · {format.date(row.inactive_from)} ·{' '}
-                      {row.exit_reason}
-                    </>
-                  )}
-                </span>
-                <span>
-                  {row.name} · {positionLabel(row, i18n.language)}
-                  <br />
-                  {row.department} · {t(`payroll.${row.schedule}`)}
-                </span>
-                <strong className="num">
-                  {format.amount(row.base_salary, { currency: 'XAF', withCurrencyCode: true })}
-                </strong>
-              </div>
-            ))}
-            <Pager
-              label={t('payroll.history')}
-              page={page}
-              pages={Math.ceil(data.count / LIST_PAGE_SIZE)}
-              onPage={setPage}
-            />
-          </>
-        )}
-      </QueryBoundary>
-    </details>
-  );
-}
-
-export function EmployeeDialog({ companyId, employee, close, saved, manage }: Props) {
-  const format = useFormat();
+export function EmployeeDialog({ companyId, employee, close, saved }: Props) {
   const inactive =
     employee?.contract_status === 'expired' || employee?.contract_status === 'terminated';
   const { t, i18n } = useTranslation();
@@ -115,7 +37,6 @@ export function EmployeeDialog({ companyId, employee, close, saved, manage }: Pr
   const { client } = useServices();
   const cache = useQueryClient();
   const today = useBusinessToday();
-  const [vacations, setVacations] = useState(false);
   const [draft, setDraft] = useState<EmployeeInput>({
     code: employee?.code ?? '',
     name: employee?.name ?? '',
@@ -153,14 +74,10 @@ export function EmployeeDialog({ companyId, employee, close, saved, manage }: Pr
     onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
       setDraft({ ...draft, [key]: e.target.value }),
   });
-  if (vacations && employee)
-    return (
-      <VacationDialog company={companyId} employee={employee} close={() => setVacations(false)} />
-    );
   return (
     <Dialog
       icon="employees"
-      title={employee ? t('payroll.detail') : t('payroll.add')}
+      title={employee ? t('payroll.edit') + ' · ' + employee.name : t('payroll.add')}
       wide
       onClose={close}
       busy={save.isPending}
@@ -181,20 +98,7 @@ export function EmployeeDialog({ companyId, employee, close, saved, manage }: Pr
           ) : (
             <ApiErrorNotice error={save.error} />
           ))}
-        {employee && (
-          <div className={styles.summary}>
-            <span>
-              {t(`payroll.contract.${employee.contract_status}`)} · {t('payroll.date')}{' '}
-              {format.date(employee.effective_from)}
-            </span>
-            <Button disabled={!unchanged || save.isPending} onClick={() => setVacations(true)}>
-              {t('vacations.title')}
-            </Button>
-            <Button disabled={!unchanged || save.isPending} onClick={() => manage(employee)}>
-              {t('payroll.contract.title')}
-            </Button>
-          </div>
-        )}
+        {inactive && <Notice>{t('payroll.inactive')}</Notice>}
         <fieldset disabled={inactive || save.isPending} className={styles.grid}>
           <Field required label={t('payroll.name')} maxLength={150} {...bind('name')} />
           <Field
@@ -250,7 +154,6 @@ export function EmployeeDialog({ companyId, employee, close, saved, manage }: Pr
             disabled={inactive || save.isPending}
           />
         </fieldset>
-        {employee && <History employee={employee} companyId={companyId} />}
         <div className={styles.actions}>
           <Button disabled={save.isPending} type="button" onClick={close}>
             {t('common.cancel')}

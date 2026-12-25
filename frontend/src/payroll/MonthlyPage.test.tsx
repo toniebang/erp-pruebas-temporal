@@ -136,6 +136,61 @@ it('confirma el pago parcial en efectivo y separa los lotes por método', async 
   expect(await screen.findByText('Pago registrado')).toBeVisible();
 });
 
+it('avisa al pagar por transferencia si la cuenta cambió tras aprobar (D-281)', async () => {
+  const user = userEvent.setup();
+  const inputs = Object.fromEntries(fields.map((k) => [k, '0']));
+  const account = {
+    field: 'account',
+    before: 'Banco A · 1',
+    after: 'Banco A · 9',
+    author: 'rrhh@ejemplo.test',
+    at: '2026-07-20T10:00:00Z',
+  };
+  const slip = (id: number, name: string, method: string) => ({
+    ...row,
+    id,
+    source: { ...row.source, name, code: `EM${id}` },
+    inputs: { ...inputs, salary: '750000', method },
+    reviewed: true,
+    changes: [account],
+  });
+  renderApp(
+    {
+      '/auth/refresh/': () => json({ access: 'R1' }),
+      '/me/': () => json(meFor('1')),
+      '/payroll/monthly/': () =>
+        json({
+          count: 2,
+          employees: 2,
+          results: [slip(1, 'Por transferencia', 'transfer'), slip(2, 'En efectivo', 'cash')],
+          next: null,
+          previous: null,
+          approved: true,
+          reviewed: 2,
+          own_reviews: 0,
+          version: 2,
+          totals,
+          paid: '0',
+        }),
+    },
+    '/payroll/monthly',
+    { company: '1' },
+  );
+  await user.click(await screen.findByRole('button', { name: /pago · Por transferencia/ }));
+  let dialog = within(screen.getByRole('dialog'));
+  expect(dialog.getByText(/La cuenta de Por transferencia cambió/)).toBeVisible();
+  expect(dialog.getByText(/Banco A · 1 → Banco A · 9 · rrhh@ejemplo\.test/)).toBeVisible();
+  await user.type(dialog.getByLabelText('Referencia bancaria'), 'TR-1');
+  await user.click(dialog.getByRole('button', { name: 'Registrar pago' }));
+  // También en el paso de confirmar, que es el último antes de pagar.
+  expect(dialog.getByText(/La cuenta de Por transferencia cambió/)).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: 'Cancelar' }));
+  await user.click(dialog.getByRole('button', { name: 'Cancelar' }));
+  await user.click(screen.getByRole('button', { name: /pago · En efectivo/ }));
+  dialog = within(screen.getByRole('dialog'));
+  expect(dialog.queryByText(/cambió después/)).not.toBeInTheDocument();
+});
+
 it.each(['admin', 'hr'])('historial y permisos de reversión para %s', async (role) => {
   const user = userEvent.setup();
   const inputs = {
@@ -512,6 +567,39 @@ it('avisa a quien revisa de los cambios y los importes de otros, sin bloquear (D
   expect(dialog.getByText(/Seguridad social del trabajador: sin configurar → 4,5 %/)).toBeVisible();
   expect(dialog.getByText(/revisión de jefe@example.com .*Otros ingresos 500 XAF/)).toBeVisible();
   expect(dialog.getByRole('button', { name: 'Guardar revisión' })).toBeEnabled();
+});
+
+it('propone la forma de pago de la ficha y avisa de una cuenta nueva (D-281)', async () => {
+  const user = userEvent.setup();
+  const mark = { author: 'jefe@example.com', at: '2026-04-02T09:00:00Z' };
+  const slip = {
+    ...row,
+    inputs: computedInputs,
+    usual_method: 'transfer',
+    changes: [{ field: 'account', before: 'Banco A · 1', after: '', ...mark }],
+  };
+  renderApp(
+    {
+      '/auth/refresh/': () => json({ access: 'R1' }),
+      '/me/': () => json(meFor('1')),
+      '/payroll/monthly/': () => json(page(slip)),
+    },
+    '/payroll/monthly',
+    { company: '1' },
+  );
+  await user.click(await screen.findByRole('button', { name: row.source.name }));
+  const dialog = within(screen.getByRole('dialog'));
+  expect(
+    dialog.getByText(/Número de cuenta: Banco A · 1 → Sin indicar · jefe@example.com/),
+  ).toBeVisible();
+  expect(dialog.getByRole('button', { name: /Transferencia/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(dialog.getByRole('button', { name: 'Guardar revisión' })).toBeEnabled();
+  // Solo es una propuesta: cerrar sin tocar nada no pregunta por cambios sin guardar.
+  await user.keyboard('{Escape}');
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 
 const confirmable = () => {

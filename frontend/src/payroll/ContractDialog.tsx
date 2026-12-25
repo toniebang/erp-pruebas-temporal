@@ -16,7 +16,7 @@ import { SelectField } from '../components/SelectField';
 import { Tag } from '../components/Tag';
 import { useBusinessToday } from '../format/useBusinessToday';
 import { useFormat } from '../format/useFormat';
-import { History } from './EmployeeDialog';
+import { History } from './EmployeeHistory';
 import styles from './Employees.module.css';
 
 export function ContractBadge({ employee }: { employee: Employee }) {

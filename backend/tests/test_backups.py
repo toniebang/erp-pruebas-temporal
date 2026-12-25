@@ -12,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 import psycopg
 import pytest
 from cryptography.fernet import Fernet
+from django.apps import apps
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import connections, transaction
@@ -20,9 +21,9 @@ from django.db.migrations.executor import MigrationExecutor
 from psycopg import sql
 
 from apps.core import backups
+from apps.core.files import FILE_TABLES, path_for
 from apps.core.models import Company, Role, User
 from apps.core.tenancy import company_context
-from apps.invoicing.attachments import path_for
 from apps.invoicing.models import PurchaseInvoiceAttachment
 
 ALIAS = "backup_source"
@@ -342,6 +343,16 @@ def test_damaged_dump_is_detected_and_leaves_no_database(world, own_backup, targ
     with pytest.raises(backups.BackupError, match="dañado"):
         backups.restore(world["stamp"], target, tmp_path / "adjuntos")
     assert not exists(world, target)
+
+
+def test_every_table_with_files_is_copied():
+    """Un modelo nuevo con archivos: añadirlo a FILE_TABLES o se quedaría sin copia."""
+    with_files = {
+        model._meta.db_table
+        for model in apps.get_models()
+        if any(field.name == "storage_key" for field in model._meta.get_fields())
+    }
+    assert with_files == set(FILE_TABLES)
 
 
 def test_missing_and_damaged_attachments_are_reported(world, own_backup, target, tmp_path):

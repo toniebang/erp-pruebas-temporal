@@ -1,7 +1,10 @@
+import uuid
+
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.core.files import MAX_FILE_BYTES
 from apps.core.models import TenantModel, User
 
 
@@ -327,6 +330,90 @@ class EmployeeVoid(TenantModel):
 
     class Meta:
         constraints = [models.CheckConstraint(condition=~Q(reason=""), name="employee_void_reason")]
+
+
+class EmployeeProfile(TenantModel):
+    """Datos de pago e identificación del empleado (D-281). Una fila por cambio, como la
+    ficha: la última es la vigente y las anteriores dicen quién cambió la cuenta y cuándo."""
+
+    class Method(models.TextChoices):
+        CASH = "cash", "Efectivo"
+        TRANSFER = "transfer", "Transferencia"
+
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="profiles")
+    # Vacía: sin forma de pago habitual.
+    payment_method = models.CharField(max_length=10, choices=Method, blank=True)
+    bank = models.CharField(max_length=100, blank=True)
+    account_holder = models.CharField(max_length=150, blank=True)
+    # Formato de las cuentas CEMAC POR VERIFICAR: se guarda como se escribe.
+    account_number = models.CharField(max_length=50, blank=True)
+    id_document = models.CharField(max_length=40, blank=True)
+    tax_id = models.CharField(max_length=40, blank=True)
+    inseso_number = models.CharField(max_length=40, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    author = models.CharField(max_length=254)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["company", "employee", "-id"], name="profile_latest_idx")]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(payment_method__in=["", "cash", "transfer"]),
+                name="profile_method_valid",
+            ),
+            models.CheckConstraint(
+                condition=~Q(payment_method="transfer") | (~Q(bank="") & ~Q(account_number="")),
+                name="profile_transfer_account",
+            ),
+        ]
+
+
+MAX_DOCUMENTS = 10
+
+
+class EmployeeDocument(TenantModel):
+    """CV y contratos firmados, con las mismas garantías que los justificantes de compra
+    (D-150): el archivo no cambia y retirarlo solo lo marca."""
+
+    class Kind(models.TextChoices):
+        CV = "cv", "CV"
+        CONTRACT = "contract", "Contrato firmado"
+
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="documents")
+    kind = models.CharField(max_length=10, choices=Kind)
+    slot = models.PositiveSmallIntegerField()
+    storage_key = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    filename = models.CharField(max_length=180)
+    content_type = models.CharField(max_length=32)
+    size = models.PositiveIntegerField()
+    sha256 = models.CharField(max_length=64)
+    created_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    deleted_by = models.ForeignKey(User, on_delete=models.PROTECT, null=True, related_name="+")
+    deleted_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(kind__in=["cv", "contract"]), name="employee_document_kind"
+            ),
+            models.CheckConstraint(
+                condition=Q(slot__range=(1, MAX_DOCUMENTS)), name="employee_document_slot"
+            ),
+            models.UniqueConstraint(
+                fields=["company", "employee", "slot"],
+                condition=Q(deleted_at=None),
+                name="employee_document_active_slot",
+            ),
+            models.CheckConstraint(
+                condition=Q(size__range=(1, MAX_FILE_BYTES)), name="employee_document_size"
+            ),
+            models.CheckConstraint(
+                condition=Q(deleted_at=None, deleted_by=None)
+                | Q(deleted_at__isnull=False, deleted_by__isnull=False),
+                name="employee_document_state",
+            ),
+        ]
 
 
 class SalaryPaymentReversal(TenantModel):

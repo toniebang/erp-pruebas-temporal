@@ -18,6 +18,7 @@ import { QueryBoundary } from '../components/QueryBoundary';
 import { Table, type TableColumn } from '../components/Table';
 import { useBusinessToday } from '../format/useBusinessToday';
 import { useFormat } from '../format/useFormat';
+import { SlipChanges } from './SlipChanges';
 import styles from './Employees.module.css';
 
 import { asLanguage } from '../i18n/languages';
@@ -219,6 +220,8 @@ function PaymentForm({
   const company = useCompany();
   const cache = useQueryClient();
   const method = rows[0]?.inputs.method;
+  // En un mes aprobado el servidor solo informa de cuentas cambiadas después (D-281).
+  const changed = method === 'cash' ? [] : rows.filter((r) => r.changes.length > 0);
   const valid = (r: Slip) =>
     /^[1-9][0-9]{0,19}$/.test(amounts[r.id] ?? '') &&
     compareDecimals(amounts[r.id] ?? '0', due(r)) <= 0;
@@ -308,6 +311,12 @@ function PaymentForm({
             />
           </div>
         )}
+        {changed.map((r) => (
+          <Notice key={r.id} variant="warning">
+            <strong>{t('salaryPayments.accountChanged', { name: r.name })}</strong>
+            <SlipChanges changes={r.changes} />
+          </Notice>
+        ))}
         {rows.map((r) => (
           <div key={r.id} className={ui.recipient}>
             <div>

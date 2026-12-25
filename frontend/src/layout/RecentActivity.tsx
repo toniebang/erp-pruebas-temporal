@@ -8,7 +8,7 @@ import { useRecentDocuments } from '../data/recentDocuments';
 import { entryPath } from '../entries/links';
 import { purchaseInvoicePath } from '../purchases/links';
 import { salesInvoicePath } from '../sales/links';
-import styles from './NewInvoice.module.css';
+import styles from './RecentActivity.module.css';
 import bar from './TopBar.module.css';
 
 const paths = { entries: entryPath, purchases: purchaseInvoicePath, sales: salesInvoicePath };

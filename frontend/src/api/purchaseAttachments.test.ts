@@ -2,12 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { ApiClient } from './client';
 import { ContractError } from './contract';
 import { ApiError } from './errors';
-import {
-  attachmentProblem,
-  fileProblem,
-  listAttachments,
-  downloadAttachment,
-} from './purchaseAttachments';
+import { attachmentProblem, fileProblem } from './attachments';
+import { listAttachments, downloadAttachment } from './purchaseAttachments';
 
 const file = {
   id: '7',

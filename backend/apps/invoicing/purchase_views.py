@@ -27,7 +27,6 @@ from django.db.models import F, Prefetch, Q
 from django.urls import reverse as url_reverse
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
@@ -37,6 +36,7 @@ from apps.accounting.services import MAX_AMOUNT
 from apps.core import idempotency
 from apps.core.api import CompanyScopedMixin
 from apps.core.fields import EmptyBodySerializer, NoQueryParamsSerializer
+from apps.core.files import uploaded_file
 from apps.core.permissions import can_see_internal_user_emails
 from apps.core.throttling import CompanyReadThrottle, WriteThrottleMixin
 
@@ -46,7 +46,6 @@ from .purchase_models import (
     DEFAULT_EXPENSE_PREFIXES,
     EXCLUDED_EXPENSE_PATTERN,
     EXCLUDED_EXPENSE_PREFIXES,
-    MAX_ATTACHMENT_BYTES,
     PurchaseInvoice,
     PurchaseInvoiceLine,
     PurchaseInvoiceStatus,
@@ -232,17 +231,7 @@ class PurchaseInvoiceViewSet(
     @attachments.mapping.post
     def upload_attachment(self, request, pk=None):
         invoice = self.get_object()
-        # Límite previo a la lectura, con margen para la envoltura multipart.
-        length = request.META.get("CONTENT_LENGTH", "")
-        if not length.isdigit() or not 0 < int(length) <= MAX_ATTACHMENT_BYTES + 65536:
-            raise ValidationError({"attachment": "size"})
-        if (
-            set(request.data) != {"file"}
-            or len(request.data.getlist("file")) != 1
-            or "file" not in request.FILES
-        ):
-            raise ValidationError({"attachment": "invalid"})
-        item = attachments.add(invoice, request.FILES["file"], request.user)
+        item = attachments.add(invoice, uploaded_file(request), request.user)
         return Response(attachments.metadata(item), status=status.HTTP_201_CREATED)
 
     @action(

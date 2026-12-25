@@ -6,7 +6,7 @@ import { isTenantRequest, ME_BODY, mockSession } from './fakeSession';
  * Facturas de venta con la API simulada (page.route): la lista, el panel lateral con
  * `?invoice=` (Atrás lo cierra), el aviso de la fecha de entrega, la descarga del PDF con
  * la sesión y el aviso de datos del cliente que faltan, la dirección antigua
- * `/sales-invoices/<id>` y (F6, parte 2) el alta de un borrador desde «Agregar factura» y
+ * `/sales-invoices/<id>` y (F6, parte 2) el alta de un borrador desde la lista y
  * su emisión con la confirmación que muestra el asiento, y el aviso cuando otra persona
  * cambió el borrador mientras se editaba (409 `version_conflict`). Toda petición de la pantalla
  * está simulada (ventas, configuración de facturación, cuentas y terceros): una sin
@@ -312,9 +312,7 @@ test('la dirección antigua de un borrador abre el panel con sus acciones', asyn
   await expect(page).toHaveURL(/\/sales-invoices$/);
 });
 
-test('crea un borrador de venta desde «Agregar factura» y lo emite (API simulada)', async ({
-  page,
-}) => {
+test('crea un borrador de venta desde la lista y lo emite (API simulada)', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('ohadaerp.theme', 'dark'));
   type Body = {
     customer: number;
@@ -408,12 +406,7 @@ test('crea un borrador de venta desde «Agregar factura» y lo emite (API simula
 
   await page.goto('/sales-invoices');
   await expect(page.getByRole('heading', { level: 1, name: 'Facturas de venta' })).toBeVisible();
-  // Menú «Agregar factura» de la barra superior: la venta ya está activa.
-  // exact: la lista de ventas tiene además el botón «Nueva factura de venta».
-  await page.getByRole('button', { name: 'Agregar factura', exact: true }).click();
-  const menu = page.getByRole('menu', { name: 'Agregar factura' });
-  await expect(menu.getByText('Próximamente')).toHaveCount(0);
-  await menu.getByRole('menuitem', { name: 'Factura de venta' }).click();
+  await page.getByRole('button', { name: 'Nueva factura de venta' }).click();
   await expect(page).toHaveURL(/\/sales-invoices\/new$/);
   await expect(
     page.getByRole('heading', { level: 1, name: 'Nueva factura de venta' }),

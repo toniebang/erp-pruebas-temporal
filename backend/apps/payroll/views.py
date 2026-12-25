@@ -16,13 +16,16 @@ from django.utils import timezone
 from django.utils.cache import patch_cache_control
 from rest_framework import viewsets
 from rest_framework.decorators import action
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
 from apps.core.api import CompanyScopedMixin
-from apps.core.fields import NoQueryParamsSerializer
+from apps.core.fields import EmptyBodySerializer, NoQueryParamsSerializer
+from apps.core.files import uploaded_file
 from apps.core.models import Role
 from apps.core.throttling import CompanyReadThrottle, WriteThrottleMixin
 
+from . import profiles
 from .models import Advance, ContractRevision, Incident, Payslip, VacationMovement
 from .permissions import PAYROLL_ROLES
 from .positions import POSITIONS, matching_titles
@@ -132,6 +135,8 @@ class PayrollViewSet(CompanyScopedMixin, WriteThrottleMixin, viewsets.GenericVie
             "access",
             "payments",
             "voucher",
+            "retrieve",
+            "download_document",
         ):
             throttles.append(CompanyReadThrottle("payroll_read", "PAYROLL_READ_THROTTLE_RATE"))
         return throttles
@@ -148,11 +153,27 @@ class EmployeeViewSet(PayrollViewSet):
             "lookup",
             "vacations",
             "adjust_vacations",
+            "retrieve",
+            "profile",
+            "documents",
+            "download_document",
+            "remove_document",
         ),
         PAYROLL_ROLES,
     ) | {"void": (Role.ADMIN,)}
     admin_actions = PayrollViewSet.admin_actions | {"void"}
-    write_actions = frozenset({"create", "revise", "contract", "adjust_vacations", "void"})
+    write_actions = frozenset(
+        {
+            "create",
+            "revise",
+            "contract",
+            "adjust_vacations",
+            "void",
+            "profile",
+            "documents",
+            "remove_document",
+        }
+    )
     serializer_class = EmployeeOutput
 
     @action(detail=True, methods=["get"])
@@ -183,6 +204,49 @@ class EmployeeViewSet(PayrollViewSet):
         last = ContractRevision.objects.filter(employee_id=OuterRef("pk")).order_by("-id")
         ids = active_employees().annotate(last_id=last.values("pk")[:1]).values("last_id")
         return ContractRevision.objects.filter(pk__in=ids).select_related("employee")
+
+    def retrieve(self, request, pk=None):
+        """Todo lo que enseña la página del empleado, salvo historial y vacaciones."""
+        NoQueryParamsSerializer(data=request.query_params).is_valid(raise_exception=True)
+        row = get_object_or_404(self.directory().annotate(voidable=voidable()), employee_id=pk)
+        return Response(
+            {
+                **self.get_serializer(row).data,
+                "profile": profiles.profile_output(profiles.current(row.employee)),
+                "documents": [
+                    profiles.document_output(item)
+                    for item in profiles.active_documents(row.employee)
+                ],
+            }
+        )
+
+    @action(detail=True, methods=["post"])
+    def profile(self, request, pk=None):
+        NoQueryParamsSerializer(data=request.query_params).is_valid(raise_exception=True)
+        body = profiles.ProfileInput(data=request.data)
+        body.is_valid(raise_exception=True)
+        row = profiles.save(request.user, pk, **body.validated_data)
+        return Response(profiles.profile_output(row))
+
+    @action(detail=True, methods=["post"], parser_classes=[MultiPartParser])
+    def documents(self, request, pk=None):
+        NoQueryParamsSerializer(data=request.query_params).is_valid(raise_exception=True)
+        upload = uploaded_file(request, extra=("kind",))
+        item = profiles.add_document(request.user, pk, request.data["kind"], upload)
+        return Response(profiles.document_output(item), status=201)
+
+    @action(detail=True, methods=["get"], url_path="documents/(?P<document_id>[1-9][0-9]{0,17})")
+    def download_document(self, request, pk=None, document_id=None):
+        NoQueryParamsSerializer(data=request.query_params).is_valid(raise_exception=True)
+        employee = get_object_or_404(active_employees(), pk=pk)
+        return profiles.download_document(request.user, employee, document_id)
+
+    @download_document.mapping.delete
+    def remove_document(self, request, pk=None, document_id=None):
+        NoQueryParamsSerializer(data=request.query_params).is_valid(raise_exception=True)
+        EmptyBodySerializer(data=request.data).is_valid(raise_exception=True)
+        profiles.remove_document(request.user, pk, document_id)
+        return Response(status=204)
 
     @action(detail=False, methods=["get"])
     def lookup(self, request):

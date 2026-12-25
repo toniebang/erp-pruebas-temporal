@@ -1,0 +1,107 @@
+.loader {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-ink-2);
+  font-size: var(--font-size-label);
+  text-align: center;
+  animation: appear 400ms ease 200ms both;
+}
+
+.loader svg {
+  width: 56px;
+  height: 56px;
+}
+
+.loader p {
+  margin: 0;
+}
+
+.large svg {
+  width: 88px;
+  height: 88px;
+}
+
+.track,
+.debit,
+.credit,
+.equals {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.track {
+  stroke: var(--color-border);
+}
+
+.ring {
+  transform-origin: 32px 32px;
+  animation: turn 7s linear infinite;
+}
+
+.debit,
+.credit {
+  stroke-dasharray: 46 54;
+  animation: meet 3.5s ease-in-out infinite alternate;
+}
+
+.debit {
+  stroke: var(--color-primary);
+}
+
+.credit {
+  stroke: var(--color-warn-border);
+  transform: rotate(180deg);
+  transform-origin: 32px 32px;
+}
+
+/* «Cuadra»: aparece cuando los dos arcos se encuentran. */
+.equals {
+  stroke: var(--color-primary);
+  animation: equal 3.5s ease-in-out infinite alternate;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes meet {
+  from {
+    stroke-dasharray: 8 92;
+  }
+  85%,
+  to {
+    stroke-dasharray: 46 54;
+  }
+}
+
+@keyframes equal {
+  from,
+  55% {
+    opacity: 0;
+  }
+  90%,
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader,
+  .ring,
+  .debit,
+  .credit,
+  .equals {
+    animation: none;
+  }
+}

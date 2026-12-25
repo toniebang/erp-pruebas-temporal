@@ -45,18 +45,6 @@
     "purchases": "Factura de compra",
     "draft": "Borrador n.º {{id}}"
   },
-  "newInvoice": {
-    "action": "Agregar",
-    "object": "factura",
-    "sale": {
-      "title": "Factura de venta",
-      "description": "Emitir una factura a un cliente"
-    },
-    "purchase": {
-      "title": "Factura de compra",
-      "description": "Registrar la factura de un proveedor"
-    }
-  },
   "closing": {
     "title": "Tareas de cierre",
     "short": "Cierre {{year}}",
@@ -263,6 +251,48 @@
       "confirm": "Anular empleado",
       "saved": "Empleado anulado.",
       "history": "Este empleado ya tiene historial (ficha editada, contrato, incidencias, anticipos, nóminas o vacaciones). Dalo de baja desde «Contrato»."
+    },
+    "inactive": "El contrato no está activo. Registra uno nuevo para poder cambiar estos datos.",
+    "record": {
+      "back": "Volver a empleados",
+      "loading": "Cargando la ficha…",
+      "error": "No se ha podido cargar la ficha del empleado.",
+      "conditions": "Contrato y salario",
+      "salary": "Salario base",
+      "vacations": "Vacaciones",
+      "days_one": "{{count}} día disponible",
+      "days_other": "{{count}} días disponibles"
+    },
+    "profile": {
+      "payment": "Datos de pago",
+      "identification": "Identificación",
+      "editPayment": "Editar los datos de pago",
+      "editIdentification": "Editar la identificación",
+      "payment_method": "Forma de pago habitual",
+      "methodHint": "Se propone al revisar cada nómina.",
+      "bank": "Banco",
+      "account_holder": "Titular de la cuenta",
+      "account_number": "Número de cuenta",
+      "id_document": "Documento de identidad",
+      "tax_id": "NIF",
+      "inseso_number": "Número de afiliación al INSESO",
+      "notSet": "Sin indicar",
+      "saved": "Datos guardados.",
+      "updated": "Pago e identificación: último cambio de {{author}}, {{date}}."
+    },
+    "documents": {
+      "title": "Documentos",
+      "cv": "CV",
+      "contract": "Contrato firmado",
+      "add": {
+        "cv": "Adjuntar CV",
+        "contract": "Adjuntar contrato firmado"
+      },
+      "hint": "PDF, JPG o PNG. Hasta 10 archivos de 10 MB cada uno.",
+      "empty": "Aún no hay documentos.",
+      "limit": "Ya hay 10 documentos. Quita uno antes de añadir otro.",
+      "confirm": "Se quitará el documento de la ficha. Se conservará una copia privada para auditoría.",
+      "removed": "Documento retirado de la ficha."
     }
   },
   "nav": {
@@ -2408,6 +2438,7 @@
     "reviewTitle": "Nómina de {{period}}"
   },
   "salaryPayments": {
+    "accountChanged": "La cuenta de {{name}} cambió después de aprobar la nómina. Compruébala antes de pagar.",
     "title": "Pagos",
     "paid": "Pagado",
     "due": "Saldo pendiente",
@@ -2753,7 +2784,9 @@
       "salary_payment": "Pago de nómina",
       "salary_reversal": "Pago de nómina revertido",
       "payroll_settings": "Ajustes de nómina",
-      "chart": "Plan de cuentas"
+      "chart": "Plan de cuentas",
+      "employee_profile": "Datos del empleado",
+      "employee_document": "Documento del empleado"
     },
     "fields": {
       "absence_cost": "Descuento por ausencia",
@@ -2926,7 +2959,13 @@
       "unit_price": "Precio unitario",
       "user": "Persona",
       "voided": "Anulado",
-      "warnings": "Avisos"
+      "warnings": "Avisos",
+      "payment_method": "Forma de pago habitual",
+      "bank": "Banco",
+      "account_holder": "Titular de la cuenta",
+      "account_number": "Número de cuenta",
+      "id_document": "Documento de identidad",
+      "inseso_number": "Número de afiliación al INSESO"
     },
     "values": {
       "role": {
@@ -2969,7 +3008,9 @@
         "payroll": "Descuento en nómina",
         "adjust": "Ajuste manual",
         "debit": "Días disfrutados",
-        "refund": "Días devueltos"
+        "refund": "Días devueltos",
+        "cv": "CV",
+        "contract": "Contrato firmado"
       },
       "issuer_type": {
         "company": "Sociedad",
@@ -3023,6 +3064,10 @@
         "expired_replaced": "Caducada y sustituida por otra",
         "creator_lost_admin": "Quien invitó dejó de ser administrador",
         "invitee_access_removed": "Se retiró el acceso a la persona"
+      },
+      "payment_method": {
+        "cash": "Efectivo",
+        "transfer": "Transferencia"
       }
     },
     "search": "Buscar por persona, código o número"

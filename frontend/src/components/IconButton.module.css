@@ -1,0 +1,29 @@
+.button {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--button-height);
+  height: var(--button-height);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-block);
+  color: var(--color-ink-2);
+  background: transparent;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled),
+.button:focus-visible {
+  border-color: var(--color-border-input);
+  color: var(--color-ink);
+}
+
+.danger:hover:not(:disabled),
+.danger:focus-visible {
+  color: var(--color-error);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

@@ -31,6 +31,11 @@ const page = {
   departments: ['Compras', 'Ventas'],
 };
 
+const openMenu = async (user: ReturnType<typeof userEvent.setup>, item: string) => {
+  await user.click(await screen.findByRole('button', { name: 'Acciones de ' + employee.name }));
+  await user.click(screen.getByRole('menuitem', { name: item }));
+};
+
 it('combina filtros y alterna el orden desde los encabezados sin editar contratos en la tabla', async () => {
   let params = new URLSearchParams();
   renderApp(
@@ -95,11 +100,7 @@ it('registra un contrato indefinido y exige motivo y confirmación para la baja'
     { company: '1' },
   );
   const user = userEvent.setup();
-  const open = async () => {
-    await user.click(await screen.findByRole('button', { name: employee.name }));
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Contrato' }));
-  };
-  await open();
+  await openMenu(user, 'Contrato');
   fireEvent.change(screen.getByLabelText('Inicio del contrato'), {
     target: { value: '2024-01-01' },
   });
@@ -107,7 +108,7 @@ it('registra un contrato indefinido y exige motivo y confirmación para la baja'
   await user.click(screen.getByRole('button', { name: 'Registrar contrato' }));
   await screen.findByText('Contrato actualizado.');
   expect(changes).toEqual([{ version: 8, operation: 'register', start: '2024-01-01', end: null }]);
-  await open();
+  await openMenu(user, 'Dar de baja');
   await user.click(screen.getByRole('button', { name: 'Dar de baja' }));
   const confirm = screen.getByRole('button', { name: 'Confirmar baja' });
   expect(confirm).toBeDisabled();
@@ -129,7 +130,6 @@ it('abre la ficha desde la plantilla y guarda con su versión', async () => {
       '/auth/refresh/': () => json({ access: 'R1' }),
       '/me/': () => json(meFor('1')),
       '/payroll/employees/': () => json(page),
-      '/payroll/employees/3/history/': () => json(page),
       '/payroll/employees/3/revise/': (request) => {
         body = JSON.parse(request.body ?? 'null');
         return json({ ...employee, version: 9, base_salary: '950000' });
@@ -139,10 +139,12 @@ it('abre la ficha desde la plantilla y guarda con su versión', async () => {
     { company: '1' },
   );
   const user = userEvent.setup();
-  await user.click(await screen.findByRole('button', { name: employee.name }));
+  expect(await screen.findByRole('link', { name: employee.name })).toHaveAttribute(
+    'href',
+    '/payroll/employees/3',
+  );
+  await openMenu(user, 'Editar ficha');
   const dialog = within(screen.getByRole('dialog'));
-  await user.click(dialog.getByText('Historial de cambios'));
-  await dialog.findByText(/Elisa Ejemplo · Analista/);
   const salary = dialog.getByLabelText(/Salario base/);
   await user.clear(salary);
   await user.type(salary, '950000');
@@ -185,18 +187,19 @@ it('traduce los puestos en todas las vistas y conserva el valor al modificar el 
     await language('fr');
     expect(screen.getByText(labels.fr)).toBeVisible();
     expect(screen.getByText(custom.position)).toBeVisible();
-    await user.click(screen.getByRole('button', { name: row.name }));
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Contrat' }));
+    await user.click(screen.getByRole('button', { name: new RegExp(row.name) }));
+    await user.click(screen.getByRole('menuitem', { name: 'Contrat' }));
     const contract = within(screen.getByRole('dialog'));
     expect(contract.getByText('EM-001 · ' + labels.fr)).toBeVisible();
+    await user.click(contract.getByText('Historique des modifications'));
+    await contract.findByText(new RegExp('Elisa Ejemplo · ' + labels.fr));
     await user.click(contract.getByRole('button', { name: 'Annuler' }));
-    await user.click(screen.getByRole('button', { name: row.name }));
+    await user.click(screen.getByRole('button', { name: new RegExp(row.name) }));
+    await user.click(screen.getByRole('menuitem', { name: 'Modifier la fiche' }));
     const dialog = within(screen.getByRole('dialog'));
     expect(dialog.getByDisplayValue(labels.fr)).toBeVisible();
     await language('en');
     expect(dialog.getByDisplayValue(labels.en)).toBeVisible();
-    await user.click(dialog.getByText('Change history'));
-    await dialog.findByText(/Elisa Ejemplo · Accounting analyst/);
     const salary = dialog.getByLabelText(/Base salary/);
     await user.clear(salary);
     await user.type(salary, '950000');
@@ -465,43 +468,6 @@ it('requiere que el administrador confirme los días y muestra el saldo resultan
   expect(screen.getByText('Saldo resultante · 2')).toBeVisible();
   await user.click(confirm);
   await waitFor(() => expect(payload).toMatchObject({ days: 5, status: 'approved', version: 9 }));
-});
-
-it('ajusta el saldo desde la ficha con motivo y versión', async () => {
-  const user = userEvent.setup();
-  let payload: unknown;
-  renderApp(
-    {
-      '/auth/refresh/': () => json({ access: 'R1' }),
-      '/me/': () => json(meFor('1')),
-      '/payroll/employees/': () => json(page),
-      '/payroll/employees/3/history/': () => json(page),
-      '/payroll/employees/3/vacations/': () =>
-        json({
-          balance: payload ? 20 : 0,
-          version: payload ? 1 : 0,
-          count: 0,
-          results: [],
-          next: null,
-          previous: null,
-        }),
-      '/payroll/employees/3/vacations/adjust/': (req) => {
-        payload = JSON.parse(req.body ?? 'null');
-        return json({ version: 1, balance: 20 });
-      },
-    },
-    '/payroll/employees',
-    { company: '1' },
-  );
-  await user.click(await screen.findByRole('button', { name: employee.name }));
-  await user.click(screen.getByRole('button', { name: 'Saldo de vacaciones' }));
-  await user.type(await screen.findByLabelText('Ajuste de días'), '20');
-  const button = screen.getByRole('button', { name: 'Guardar ajuste' });
-  expect(button).toBeDisabled();
-  await user.type(screen.getByLabelText('Motivo'), 'Inicial');
-  await user.click(button);
-  expect(await screen.findByText('Días disponibles · 20')).toBeVisible();
-  expect(payload).toEqual({ version: 0, days: 20, reason: 'Inicial' });
 });
 
 function renderDirectory(role: 'admin' | 'hr', rows: unknown[], onVoid?: (body: unknown) => void) {

@@ -42,6 +42,7 @@ from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounting.models import AMOUNT_DECIMALS, AMOUNT_DIGITS, ZERO
+from apps.core.files import MAX_FILE_BYTES
 from apps.core.models import Currency, TenantModel, User
 from apps.core.text import NON_BLANK_DB_REGEX
 
@@ -566,7 +567,7 @@ class PurchaseInvoiceLine(TenantModel):
 
 
 MAX_ATTACHMENTS = 5
-MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
+MAX_ATTACHMENT_BYTES = MAX_FILE_BYTES
 
 
 class PurchaseInvoiceAttachment(TenantModel):

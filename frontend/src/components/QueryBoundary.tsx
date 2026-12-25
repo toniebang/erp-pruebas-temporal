@@ -5,6 +5,7 @@ import { isApiError } from '../api/errors';
 import { isTransientError, MAX_SHOWN_RETRY_WAIT_SECONDS } from '../data/queryClient';
 import { useOnline } from '../data/useOnline';
 import { ApiErrorNotice } from './ApiErrorNotice';
+import { BalanceLoader } from './BalanceLoader';
 import { Button } from './Button';
 import { Notice } from './Notice';
 
@@ -79,9 +80,9 @@ export function QueryBoundary<T>({
     );
   }
   return (
-    <Notice>
+    <BalanceLoader>
       {loadingText}
       {rateLimitText !== null && ` ${t('data.rateLimitedRetrying')}`}
-    </Notice>
+    </BalanceLoader>
   );
 }

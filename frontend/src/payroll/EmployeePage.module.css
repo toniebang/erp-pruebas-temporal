@@ -1,0 +1,85 @@
+.page {
+  max-width: var(--content-max-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.back,
+.note {
+  font-size: var(--font-size-label);
+}
+
+.back {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.note {
+  margin: calc(-1 * var(--space-2)) 0 0;
+  color: var(--color-ink-2);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-block);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.heading h2 {
+  min-width: 0;
+}
+
+.edit {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-5);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-4) var(--space-6);
+  margin: 0;
+}
+
+.list dt {
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.list dd {
+  margin: 0;
+  /* Un número de cuenta largo pasa de línea antes que salirse. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.list .notSet {
+  color: var(--color-ink-3);
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: var(--space-4);
+  }
+}

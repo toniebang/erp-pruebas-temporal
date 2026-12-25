@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import styles from './LoginPage.module.css';
+import { BalanceLoader } from '../components/BalanceLoader';
+import styles from './LoadingPage.module.css';
 
 export function LoadingPage() {
   const { t } = useTranslation();
   return (
-    <main className={styles.screen}>
-      <p role="status">{t('app.loadingSession')}</p>
+    <main className={styles.page}>
+      <BalanceLoader large>{t('app.loadingSession')}</BalanceLoader>
     </main>
   );
 }

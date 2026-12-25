@@ -10,6 +10,7 @@ import { SidePanel } from '../components/SidePanel';
 import { compareDecimals } from '../format/decimalMath';
 import { includedHours, liveTotals, overtimePay, unsetRates } from './reviewHours';
 import { display } from './payrollSettingsForm';
+import { SlipChanges } from './SlipChanges';
 import { useFormat } from '../format/useFormat';
 import { manualFields, type Inputs, type OvertimeItem, type Slip } from '../api/monthly';
 
@@ -26,34 +27,12 @@ function ReviewNotices({ row }: { row: Slip }) {
   const fmt = useFormat();
   const manual = manualFields.filter((k) => Number(row.inputs[k]) !== 0);
   if (!row.changes.length && !row.manualBy) return null;
-  const show = (field: Slip['changes'][number]['field'], value: string | null) => {
-    if (value === null) return t('monthlyPayroll.changeUnset');
-    if (field === 'salary' || field === 'day_overtime_rate' || field === 'night_overtime_rate')
-      return fmt.amount(value) + ' XAF';
-    return display(field, value, fmt.locale) + ' %';
-  };
   return (
     <Notice variant="warning">
       {row.changes.length > 0 && (
         <>
           <strong>{t('monthlyPayroll.changesTitle')}</strong>
-          <ul>
-            {row.changes.map((c, i) => (
-              <li key={i}>
-                {t('monthlyPayroll.change', {
-                  field: t(
-                    c.field === 'salary'
-                      ? 'monthlyPayroll.base'
-                      : `payrollSettings.fields.${c.field}`,
-                  ),
-                  before: show(c.field, c.before),
-                  after: show(c.field, c.after),
-                  author: c.author,
-                  date: fmt.dateTime(c.at),
-                })}
-              </li>
-            ))}
-          </ul>
+          <SlipChanges changes={row.changes} />
         </>
       )}
       {row.manualBy && (
@@ -137,7 +116,13 @@ export function Review({
   const { t } = useTranslation();
   const fmt = useFormat();
   const formId = useId();
-  const [values, set] = useState(row.inputs);
+  // Sin forma de pago guardada se propone la habitual de la ficha (D-281).
+  const [initial] = useState<Inputs>(() =>
+    !locked && !row.inputs.method && row.usualMethod
+      ? { ...row.inputs, method: row.usualMethod }
+      : row.inputs,
+  );
+  const [values, set] = useState(initial);
   const unset = unsetRates(row, values);
   const totals = locked ? row : liveTotals(row, values);
   const xaf = (value: string) => fmt.amount(value) + ' XAF';
@@ -254,7 +239,7 @@ export function Review({
       }
       closeLabel={t('monthlyPayroll.closeReview')}
       busy={pending}
-      dirty={values !== row.inputs}
+      dirty={values !== initial}
       onClose={close}
       footer={
         <div className={ui.reviewFooter}>

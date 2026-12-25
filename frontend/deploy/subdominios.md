@@ -100,8 +100,9 @@ server {
     client_max_body_size 1m;   # = API_MAX_BODY_BYTES del backend
 
     location /api/ {
-        # Solo la subida del justificante admite 10 MiB más la envoltura multipart.
-        location ~ ^/api/invoicing/purchase-invoices/[1-9][0-9]*/attachments/$ {
+        # Solo la subida de archivos (justificantes de compra y documentos de empleados)
+        # admite 10 MiB más la envoltura multipart.
+        location ~ ^/api/(invoicing/purchase-invoices/[1-9][0-9]*/attachments|payroll/employees/[1-9][0-9]*/documents)/$ {
             client_max_body_size 11m;
             proxy_pass http://127.0.0.1:8000;
         }

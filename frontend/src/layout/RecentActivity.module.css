@@ -1,4 +1,4 @@
-/* «Agregar factura» de la barra superior: misma caja que el indicador del cierre. */
+/* «Actividad reciente» de la barra superior: misma caja que el indicador del cierre. */
 .wrapper {
   position: relative;
   flex: none;
@@ -99,39 +99,14 @@
   cursor: pointer;
 }
 
-.option:hover:not([aria-disabled='true']),
-.option:focus-visible:not([aria-disabled='true']) {
+.option:hover,
+.option:focus-visible {
   background: color-mix(in srgb, var(--color-primary) 6%, var(--color-bg));
 }
 
 .option:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-primary);
   outline-offset: -2px;
-}
-
-.option[aria-disabled='true'] {
-  cursor: not-allowed;
-}
-
-.option[aria-disabled='true'] .optionIcon {
-  background: var(--color-surface-2);
-  color: var(--color-ink-3);
-}
-
-.option[aria-disabled='true'] .optionTitle {
-  color: var(--color-ink-2);
-}
-
-.optionIcon {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-field);
-  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-bg));
-  color: var(--color-primary);
 }
 
 .optionBody {
@@ -149,17 +124,6 @@
 .optionText {
   font-size: var(--font-size-help);
   color: var(--color-ink-2);
-}
-
-/* Etiqueta neutra (docs/diseno.md: los estados no van en color). */
-.soon {
-  flex: none;
-  padding: 2px var(--space-2);
-  border-radius: 999px;
-  background: var(--color-surface-2);
-  color: var(--color-ink);
-  font-size: var(--font-size-help);
-  font-weight: 600;
 }
 
 @media (max-width: 600px) {

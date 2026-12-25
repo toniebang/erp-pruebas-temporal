@@ -45,18 +45,6 @@
     "purchases": "Purchase invoice",
     "draft": "Draft #{{id}}"
   },
-  "newInvoice": {
-    "action": "Add",
-    "object": "invoice",
-    "sale": {
-      "title": "Sales invoice",
-      "description": "Issue an invoice to a customer"
-    },
-    "purchase": {
-      "title": "Purchase invoice",
-      "description": "Record a supplier’s invoice"
-    }
-  },
   "closing": {
     "title": "Closing tasks",
     "short": "Closing {{year}}",
@@ -263,6 +251,48 @@
       "confirm": "Void employee",
       "saved": "Employee voided.",
       "history": "This employee already has history (edited record, contract, incidents, advances, payslips or leave). Terminate them from “Contract”."
+    },
+    "inactive": "The contract is not active. Register a new one to change these details.",
+    "record": {
+      "back": "Back to employees",
+      "loading": "Loading record…",
+      "error": "The employee record could not be loaded.",
+      "conditions": "Contract and salary",
+      "salary": "Base salary",
+      "vacations": "Vacation",
+      "days_one": "{{count}} day available",
+      "days_other": "{{count}} days available"
+    },
+    "profile": {
+      "payment": "Payment details",
+      "identification": "Identification",
+      "editPayment": "Edit payment details",
+      "editIdentification": "Edit identification",
+      "payment_method": "Usual payment method",
+      "methodHint": "Suggested when reviewing each payslip.",
+      "bank": "Bank",
+      "account_holder": "Account holder",
+      "account_number": "Account number",
+      "id_document": "Identity document",
+      "tax_id": "Tax ID (NIF)",
+      "inseso_number": "INSESO membership number",
+      "notSet": "Not set",
+      "saved": "Details saved.",
+      "updated": "Payment and identification: last changed by {{author}}, {{date}}."
+    },
+    "documents": {
+      "title": "Documents",
+      "cv": "CV",
+      "contract": "Signed contract",
+      "add": {
+        "cv": "Attach CV",
+        "contract": "Attach signed contract"
+      },
+      "hint": "PDF, JPG or PNG. Up to 10 files of 10 MB each.",
+      "empty": "No documents yet.",
+      "limit": "There are already 10 documents. Remove one before adding another.",
+      "confirm": "The document will be removed from the record. A private copy is kept for auditing.",
+      "removed": "Document removed from the record."
     }
   },
   "nav": {
@@ -2408,6 +2438,7 @@
     "reviewTitle": "Payroll for {{period}}"
   },
   "salaryPayments": {
+    "accountChanged": "{{name}}’s account changed after the payroll was approved. Check it before paying.",
     "title": "Payments",
     "paid": "Paid",
     "due": "Outstanding",
@@ -2753,7 +2784,9 @@
       "salary_payment": "Payroll payment",
       "salary_reversal": "Reversed payroll payment",
       "payroll_settings": "Payroll settings",
-      "chart": "Chart of accounts"
+      "chart": "Chart of accounts",
+      "employee_profile": "Employee details",
+      "employee_document": "Employee document"
     },
     "fields": {
       "absence_cost": "Absence deduction",
@@ -2926,7 +2959,13 @@
       "unit_price": "Unit price",
       "user": "Person",
       "voided": "Voided",
-      "warnings": "Warnings"
+      "warnings": "Warnings",
+      "payment_method": "Usual payment method",
+      "bank": "Bank",
+      "account_holder": "Account holder",
+      "account_number": "Account number",
+      "id_document": "Identity document",
+      "inseso_number": "INSESO membership number"
     },
     "values": {
       "role": {
@@ -2969,7 +3008,9 @@
         "payroll": "Payroll deduction",
         "adjust": "Manual adjustment",
         "debit": "Days taken",
-        "refund": "Days returned"
+        "refund": "Days returned",
+        "cv": "CV",
+        "contract": "Signed contract"
       },
       "issuer_type": {
         "company": "Company",
@@ -3023,6 +3064,10 @@
         "expired_replaced": "Expired and replaced",
         "creator_lost_admin": "The inviter is no longer an administrator",
         "invitee_access_removed": "The person's access was removed"
+      },
+      "payment_method": {
+        "cash": "Cash",
+        "transfer": "Bank transfer"
       }
     },
     "search": "Search by person, code or number"

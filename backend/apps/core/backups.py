@@ -34,6 +34,8 @@ from django.conf import settings
 from django.db import connections
 from psycopg import sql
 
+from .files import FILE_TABLES
+
 STAMP_FORMAT = "%Y%m%dT%H%M%SZ"
 STAMP = re.compile(r"^\d{8}T\d{6}Z$")
 DATABASE_NAME = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
@@ -245,9 +247,17 @@ SCHEMA_SQL = """
          GROUP BY 1, 2) x)
 """
 SCHEMA_PARTS = ("triggers", "políticas", "restricciones", "índices", "funciones", "permisos")
-ATTACHMENTS_SQL = (
-    "SELECT company_id, storage_key, sha256 FROM invoicing_purchaseinvoiceattachment ORDER BY id"
-)
+
+
+def _attachment_rows(cursor) -> list[tuple]:
+    """Archivos guardados fuera de la base. Una copia antigua puede no tener alguna tabla."""
+    rows = []
+    for table in FILE_TABLES:
+        if cursor.execute("SELECT to_regclass(%s)", [f"public.{table}"]).fetchone()[0] is None:
+            continue
+        query = sql.SQL("SELECT company_id, storage_key, sha256 FROM {} ORDER BY id")
+        rows += cursor.execute(query.format(sql.Identifier(table))).fetchall()
+    return rows
 
 
 def _describe(cursor) -> dict:
@@ -349,7 +359,7 @@ def create(now: datetime | None = None) -> tuple[str, list[str]]:
                 raise BackupError("El rol de BACKUP_DATABASE_URL no tiene BYPASSRLS.")
             _dump(snapshot, partial / "database.enc", f"database:{stamp}")
             manifest = {"stamp": stamp, **_describe(cursor)}
-            attachments = cursor.execute(ATTACHMENTS_SQL).fetchall()
+            attachments = _attachment_rows(cursor)
         problems = _copy_attachments(attachments)
         data = json.dumps(manifest, ensure_ascii=False).encode()
         _write_encrypted(io.BytesIO(data), partial / "manifest.enc", f"manifest:{stamp}")
@@ -508,7 +518,7 @@ def restore(stamp: str, database: str, attachments: Path, *, drop: bool = False)
         raise
     try:
         with _connect(_backup_db(), database) as connection, connection.cursor() as cursor:
-            rows = cursor.execute(ATTACHMENTS_SQL).fetchall()
+            rows = _attachment_rows(cursor)
             problems = _restore_attachments(rows, attachments)
             return [*verify(cursor, manifest), *_verify_isolation(cursor, database), *problems]
     except (OSError, psycopg.Error) as exc:

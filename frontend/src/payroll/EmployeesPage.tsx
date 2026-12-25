@@ -1,6 +1,7 @@
 import { ClearFiltersButton } from '../components/ClearFiltersButton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { LIST_PAGE_SIZE } from '../api/contract';
 import {
@@ -31,6 +32,7 @@ import { useFormat } from '../format/useFormat';
 import { EmployeeDialog } from './EmployeeDialog';
 import { RowMenu } from '../components/RowMenu';
 import { VoidEmployeeDialog } from './VoidEmployeeDialog';
+import { employeePath } from './links';
 import styles from './Employees.module.css';
 
 export function EmployeesPage() {
@@ -81,7 +83,6 @@ function Directory({ companyId }: { companyId: string }) {
   };
   const manage = (row: Employee) => {
     setSaved(null);
-    setSelected(undefined);
     setContract(row);
   };
   const columns: TableColumn<Employee>[] = [
@@ -94,9 +95,9 @@ function Directory({ companyId }: { companyId: string }) {
       key: 'name',
       header: t('payroll.name'),
       render: (row) => (
-        <button type="button" className={styles.name} onClick={() => open(row)}>
+        <Link className={styles.name} to={employeePath(row.employee_id)}>
           {row.name}
-        </button>
+        </Link>
       ),
     },
     { key: 'department', header: t('payroll.department'), render: (row) => row.department },
@@ -323,7 +324,6 @@ function Directory({ companyId }: { companyId: string }) {
         <EmployeeDialog
           companyId={companyId}
           employee={selected}
-          manage={manage}
           close={() => setSelected(undefined)}
           saved={() => {
             setSelected(undefined);

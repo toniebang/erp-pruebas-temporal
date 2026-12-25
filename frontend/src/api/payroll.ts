@@ -1,4 +1,6 @@
 import type { ApiClient } from './client';
+import { type Attachment, downloadFile, parseAttachment } from './attachments';
+import { isIsoInstant } from './usersContract';
 import { asLanguage, type Language } from '../i18n/languages';
 import { apiConfig } from './config';
 import { ContractError, isRecord, parseCountedPage, requireId, requireString } from './contract';
@@ -168,4 +170,114 @@ export async function employeeOptions(
       label: requireString(raw, 'name') + ' · ' + requireString(raw, 'code'),
     };
   });
+}
+
+export const profileFields = [
+  'payment_method',
+  'bank',
+  'account_holder',
+  'account_number',
+  'id_document',
+  'tax_id',
+  'inseso_number',
+] as const;
+export type ProfileField = (typeof profileFields)[number];
+export type ProfileInput = Record<ProfileField, string>;
+export interface EmployeeProfile extends ProfileInput {
+  payment_method: '' | 'cash' | 'transfer';
+  /** 0: aún sin datos. */
+  version: number;
+  updated: { author: string; at: string } | null;
+}
+export const documentKinds = ['cv', 'contract'] as const;
+export type DocumentKind = (typeof documentKinds)[number];
+export interface EmployeeDocument extends Attachment {
+  kind: DocumentKind;
+}
+export const MAX_DOCUMENTS = 10;
+export interface EmployeeRecord {
+  employee: Employee;
+  profile: EmployeeProfile;
+  documents: EmployeeDocument[];
+}
+
+function parseProfile(raw: unknown): EmployeeProfile {
+  if (!isRecord(raw)) throw new ContractError('Datos del empleado inválidos');
+  const version = raw['version'];
+  const method = raw['payment_method'];
+  if (typeof version !== 'number' || !Number.isSafeInteger(version) || version < 0)
+    throw new ContractError('Versión de los datos inválida');
+  if (method !== '' && method !== 'cash' && method !== 'transfer')
+    throw new ContractError('Forma de pago inválida');
+  const at = version ? requireString(raw, 'updated_at') : '';
+  if (version && !isIsoInstant(at)) throw new ContractError('Fecha de los datos inválida');
+  return {
+    version,
+    payment_method: method,
+    bank: requireString(raw, 'bank'),
+    account_holder: requireString(raw, 'account_holder'),
+    account_number: requireString(raw, 'account_number'),
+    id_document: requireString(raw, 'id_document'),
+    tax_id: requireString(raw, 'tax_id'),
+    inseso_number: requireString(raw, 'inseso_number'),
+    updated: version ? { author: requireString(raw, 'updated_by'), at } : null,
+  };
+}
+
+function parseDocument(raw: unknown): EmployeeDocument {
+  const file = parseAttachment(raw);
+  const kind = documentKinds.find((k) => isRecord(raw) && raw['kind'] === k);
+  if (!kind) throw new ContractError('Documento inválido');
+  return { ...file, kind };
+}
+
+/** Un id que no puede existir (texto, ceros a la izquierda) no se pide al servidor. */
+export function isEmployeeId(value: string) {
+  return /^[1-9]\d{0,15}$/.test(value) && Number.isSafeInteger(Number(value));
+}
+
+/** Todo lo que enseña la página del empleado, salvo el historial y las vacaciones. */
+export async function employeeRecord(
+  client: ApiClient,
+  id: string,
+  signal: AbortSignal,
+): Promise<EmployeeRecord> {
+  const raw = await client.request(`${base}${id}/`, { signal });
+  if (!isRecord(raw) || !Array.isArray(raw['documents'])) throw new ContractError('Ficha inválida');
+  return {
+    employee: parseEmployee(raw),
+    profile: parseProfile(raw['profile']),
+    documents: raw['documents'].map(parseDocument),
+  };
+}
+
+export async function saveProfile(
+  client: ApiClient,
+  id: string,
+  input: ProfileInput,
+  version: number,
+) {
+  return parseProfile(
+    await client.request(`${base}${id}/profile/`, { method: 'POST', body: { ...input, version } }),
+  );
+}
+
+export async function uploadDocument(
+  client: ApiClient,
+  id: string,
+  kind: DocumentKind,
+  file: File,
+) {
+  const body = new FormData();
+  body.append('kind', kind);
+  body.append('file', file);
+  return parseDocument(await client.request(`${base}${id}/documents/`, { method: 'POST', body }));
+}
+
+export function downloadDocument(client: ApiClient, id: string, file: EmployeeDocument) {
+  return downloadFile(client, `${base}${id}/documents/${file.id}/`, file);
+}
+
+export async function removeDocument(client: ApiClient, id: string, file: EmployeeDocument) {
+  await client.request(`${base}${id}/documents/${file.id}/`, { method: 'DELETE' });
 }

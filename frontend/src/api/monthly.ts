@@ -109,6 +109,14 @@ function parseChanges(raw: unknown) {
   return raw.map((item: unknown) => {
     if (!isRecord(item)) throw new ContractError('Aviso inválido');
     const field = (['salary', ...rateKeys] as const).find((k) => k === item['field']);
+    // La cuenta bancaria (D-281) es un texto, no un importe.
+    if (item['field'] === 'account')
+      return {
+        field: 'account' as const,
+        before: requireString(item, 'before'),
+        after: requireString(item, 'after'),
+        ...parseMark(item),
+      };
     if (!field) throw new ContractError('Aviso inválido');
     return {
       field,
@@ -177,6 +185,7 @@ function parse(raw: unknown) {
     ...amounts(raw),
     changes: parseChanges(raw['changes']),
     manualBy: parseManualBy(raw['manual_by']),
+    usualMethod: raw['usual_method'] ? requireMethod(raw['usual_method'], true) : '',
     inputs,
     name: requireString(source, 'name'),
     code: requireString(source, 'code'),

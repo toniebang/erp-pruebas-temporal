@@ -180,6 +180,8 @@ def has_history(employee):
 
 @transaction.atomic
 def void_employee(user, employee_id, version, reason):
+    from . import profiles  # importa este módulo
+
     member = require_payroll(user)
     if member.role != Role.ADMIN:
         raise NotAuthorizedError("Solo un administrador puede anular un empleado.")
@@ -196,6 +198,9 @@ def void_employee(user, employee_id, version, reason):
     row = EmployeeVoid.objects.create(
         employee=employee, reason=reason, created_by=user, author=user.email
     )
+    # Sin la ficha nadie podría retirar sus documentos: se retiran con ella.
+    for item in profiles.active_documents(employee):
+        profiles.mark_deleted(item, user)
     audit.record(
         user=user,
         obj=employee,

@@ -114,6 +114,10 @@ test('nómina y préstamos con datos simulados', async ({ page }, info) => {
   await page.goto('/payroll/monthly');
   await expect(page.getByText('Martín Mba')).toBeVisible();
   await shot('monthly');
+  // El nombre abre la revisión y se ve como un enlace, sin la caja gris del navegador.
+  const name = page.getByRole('button', { name: 'Martín Mba', exact: true });
+  await expect(name).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(name).toHaveCSS('border-top-width', '0px');
   await page.getByRole('button', { name: 'Martín Mba', exact: true }).click();
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Ingresos' })).toBeVisible();
   await shot('review');

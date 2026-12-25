@@ -45,18 +45,6 @@
     "purchases": "Facture d’achat",
     "draft": "Brouillon nº {{id}}"
   },
-  "newInvoice": {
-    "action": "Ajouter une",
-    "object": "facture",
-    "sale": {
-      "title": "Facture de vente",
-      "description": "Émettre une facture à un client"
-    },
-    "purchase": {
-      "title": "Facture d’achat",
-      "description": "Enregistrer la facture d’un fournisseur"
-    }
-  },
   "closing": {
     "title": "Travaux de clôture",
     "short": "Clôture {{year}}",
@@ -263,6 +251,48 @@
       "confirm": "Annuler l’employé",
       "saved": "Employé annulé.",
       "history": "Cet employé a déjà un historique (fiche modifiée, contrat, incidents, avances, paies ou congés). Enregistrez sa sortie depuis « Contrat »."
+    },
+    "inactive": "Le contrat n'est pas actif. Enregistrez-en un nouveau pour pouvoir modifier ces données.",
+    "record": {
+      "back": "Retour aux employés",
+      "loading": "Chargement de la fiche…",
+      "error": "Impossible de charger la fiche de l'employé.",
+      "conditions": "Contrat et salaire",
+      "salary": "Salaire de base",
+      "vacations": "Congés",
+      "days_one": "{{count}} jour disponible",
+      "days_other": "{{count}} jours disponibles"
+    },
+    "profile": {
+      "payment": "Données de paiement",
+      "identification": "Identification",
+      "editPayment": "Modifier les données de paiement",
+      "editIdentification": "Modifier l'identification",
+      "payment_method": "Mode de paiement habituel",
+      "methodHint": "Proposé lors de la vérification de chaque paie.",
+      "bank": "Banque",
+      "account_holder": "Titulaire du compte",
+      "account_number": "Numéro de compte",
+      "id_document": "Pièce d'identité",
+      "tax_id": "NIF",
+      "inseso_number": "Numéro d'affiliation à l'INSESO",
+      "notSet": "Non renseigné",
+      "saved": "Données enregistrées.",
+      "updated": "Paiement et identification : dernière modification par {{author}}, {{date}}."
+    },
+    "documents": {
+      "title": "Documents",
+      "cv": "CV",
+      "contract": "Contrat signé",
+      "add": {
+        "cv": "Joindre un CV",
+        "contract": "Joindre un contrat signé"
+      },
+      "hint": "PDF, JPG ou PNG. Jusqu'à 10 fichiers de 10 Mo chacun.",
+      "empty": "Aucun document pour le moment.",
+      "limit": "Il y a déjà 10 documents. Retirez-en un avant d'en ajouter un autre.",
+      "confirm": "Le document sera retiré de la fiche. Une copie privée sera conservée pour l'audit.",
+      "removed": "Document retiré de la fiche."
     }
   },
   "nav": {
@@ -2408,6 +2438,7 @@
     "reviewTitle": "Paie · {{period}}"
   },
   "salaryPayments": {
+    "accountChanged": "Le compte de {{name}} a changé après l’approbation de la paie. Vérifiez-le avant de payer.",
     "title": "Paiements",
     "paid": "Payé",
     "due": "Solde restant",
@@ -2753,7 +2784,9 @@
       "salary_payment": "Paiement de la paie",
       "salary_reversal": "Paiement de paie annulé",
       "payroll_settings": "Paramètres de paie",
-      "chart": "Plan comptable"
+      "chart": "Plan comptable",
+      "employee_profile": "Données de l'employé",
+      "employee_document": "Document de l'employé"
     },
     "fields": {
       "absence_cost": "Retenue pour absence",
@@ -2926,7 +2959,13 @@
       "unit_price": "Prix unitaire",
       "user": "Personne",
       "voided": "Annulé",
-      "warnings": "Avertissements"
+      "warnings": "Avertissements",
+      "payment_method": "Mode de paiement habituel",
+      "bank": "Banque",
+      "account_holder": "Titulaire du compte",
+      "account_number": "Numéro de compte",
+      "id_document": "Pièce d'identité",
+      "inseso_number": "Numéro d'affiliation à l'INSESO"
     },
     "values": {
       "role": {
@@ -2969,7 +3008,9 @@
         "payroll": "Retenue sur paie",
         "adjust": "Ajustement manuel",
         "debit": "Jours pris",
-        "refund": "Jours restitués"
+        "refund": "Jours restitués",
+        "cv": "CV",
+        "contract": "Contrat signé"
       },
       "issuer_type": {
         "company": "Société",
@@ -3023,6 +3064,10 @@
         "expired_replaced": "Expirée et remplacée",
         "creator_lost_admin": "L'auteur n'est plus administrateur",
         "invitee_access_removed": "L'accès de la personne a été retiré"
+      },
+      "payment_method": {
+        "cash": "Espèces",
+        "transfer": "Virement"
       }
     },
     "search": "Rechercher par personne, code ou numéro"

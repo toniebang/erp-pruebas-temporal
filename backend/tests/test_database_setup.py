@@ -23,6 +23,7 @@ APPEND_ONLY_TABLES = [
     "payroll_advancemovement",
     "payroll_contractrevision",
     "payroll_employee",
+    "payroll_employeeprofile",
     "payroll_employeevoid",
     "payroll_incident",
     "payroll_incidentrevision",

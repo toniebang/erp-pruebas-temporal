@@ -21,6 +21,7 @@ from .advances import advances
 from .incidents import current
 from .models import AdvanceMovement, ContractRevision, PayrollApproval, Payslip
 from .permissions import require_payroll
+from .profiles import account_changes
 from .rates import VALUES as SETTING_VALUES
 from .rates import applicable
 
@@ -220,6 +221,10 @@ def sources(company, month):
             segments.append([str(base), worked_days(month, first, last)])
         data[employee_id]["segments"] = segments
         data[employee_id]["days"] = sum(days for _, days in segments)
+    # Con la cuenta en la foto, cambiarla después de revisar obliga a recalcular y volver a
+    # revisar: el aviso no se puede esquivar antes de aprobar (D-281).
+    for employee_id, changes in account_changes(list(data)).items():
+        data[employee_id]["account"] = changes[-1][0]
     paid, carried = settled_incidents(month)
     window = late_window(month)
     approved = current().filter(status="approved")

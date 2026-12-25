@@ -2,6 +2,7 @@
 aprobada y quién lo cambió. Solo informan; no bloquean la revisión ni la aprobación."""
 
 from .models import ContractRevision, PayrollApproval, PayrollSettings, Payslip
+from .profiles import account_changes, usual_methods
 from .rates import VALUES as SETTING_VALUES
 
 
@@ -55,6 +56,18 @@ def _rate_changes(slip, baseline, settings):
     ]
 
 
+def _account_notices(baseline, history):
+    """Cambios de cuenta desde ``baseline`` (D-281): la foto del último recibo aprobado o, en
+    un mes ya aprobado, la del propio recibo. Incluye los posteriores al cálculo. La primera
+    cuenta solo se avisa a quien ya cobró una nómina: a los demás no les sustituye ninguna."""
+    since = (baseline or {}).get("account", 0)
+    return [
+        _change("account", before, after, author, at)
+        for pk, before, after, author, at in history
+        if pk > since and (before or baseline)
+    ]
+
+
 def _manual_authors(month, slips):
     """Última revisión guardada de los recibos con importes manuales distintos de cero."""
     from .monthly import MANUAL
@@ -72,15 +85,33 @@ def _manual_authors(month, slips):
 
 
 def attach(month, slips):
-    """Añade ``changes`` y ``manual_by`` a los recibos de una página, sin consultas por fila."""
-    baselines = _baselines(month, [s.employee_id for s in slips])
+    """Añade ``changes``, ``manual_by`` y ``usual_method`` a los recibos de una página de un mes
+    sin aprobar, sin consultas por fila."""
+    employees = [s.employee_id for s in slips]
+    baselines = _baselines(month, employees)
     salaries = _salary_changes(slips, baselines)
+    accounts = account_changes(employees)
+    methods = usual_methods(employees)
     manual = _manual_authors(month, slips)
     settings = PayrollSettings.objects.in_bulk(
         {s.source["settings"] for s in slips if s.source.get("settings")}
     )
     for slip in slips:
         baseline = baselines.get(slip.employee_id, {})
-        slip.changes = salaries[slip.pk] + _rate_changes(slip, baseline, settings)
+        slip.changes = (
+            salaries[slip.pk]
+            + _account_notices(baseline, accounts.get(slip.employee_id, []))
+            + _rate_changes(slip, baseline, settings)
+        )
+        slip.usual_method = methods.get(slip.employee_id, "")
         slip.manual_by = manual.get(slip.employee_id)
+    return slips
+
+
+def attach_approved(slips):
+    """En un mes aprobado solo importa, a quien paga, si la cuenta cambió después."""
+    pending = [s for s in slips if s.net > s.paid]
+    accounts = account_changes([s.employee_id for s in pending])
+    for slip in pending:
+        slip.changes = _account_notices(slip.source, accounts.get(slip.employee_id, []))
     return slips
