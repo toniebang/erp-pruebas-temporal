@@ -1,0 +1,51 @@
+.actions {
+  container: invoice-actions / inline-size;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding-inline: var(--space-3);
+  font-size: 14px;
+}
+
+.actions svg {
+  flex-shrink: 0;
+}
+
+.actions .remove {
+  --action-color: var(--color-error);
+}
+
+.actions .edit {
+  --action-color: #245f96;
+}
+
+:root[data-theme='dark'] .actions .edit {
+  --action-color: #8abff1;
+}
+
+.actions :is(.remove, .edit) {
+  color: var(--action-color);
+  background: color-mix(in srgb, var(--action-color) 9%, var(--color-bg));
+  border-color: color-mix(in srgb, var(--action-color) 45%, var(--color-bg));
+}
+
+.actions :is(.remove, .edit):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--action-color) 17%, var(--color-bg));
+  border-color: var(--action-color);
+}
+
+@container invoice-actions (max-width: 540px) {
+  .actions button {
+    flex: 1 1 130px;
+  }
+}

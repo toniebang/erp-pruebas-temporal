@@ -1,0 +1,365 @@
+/* Campo de fecha con calendario (docs/diseno.md, «Campo de fecha»). Estilos propios
+   sobre los classNames de react-day-picker: no se importa la hoja de la librería. */
+.wrapper {
+  position: relative;
+}
+
+.control {
+  position: relative;
+  display: flex;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding-right: 40px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trigger {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-ink-3);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.trigger:hover:not(:disabled),
+.trigger[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-bg));
+  color: var(--color-primary);
+}
+
+.trigger:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: 0;
+}
+
+.trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Calendario flotante: posición fija (la calcula el componente) para que no lo recorte
+   un diálogo con desplazamiento. */
+.popover {
+  position: fixed;
+  z-index: 20;
+  width: max-content;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-block);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-popover);
+  animation: date-popover-in 120ms ease-out;
+}
+
+@keyframes date-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.calendar {
+  position: relative;
+  font-size: var(--font-size-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.months,
+.month {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cabecera: mes y año a la izquierda (selectores), flechas a la derecha. */
+.caption {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding-right: 72px;
+  margin-bottom: var(--space-2);
+}
+
+.dropdowns {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.dropdownRoot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* El <select> nativo queda encima, invisible: se maneja con teclado y lector de
+   pantalla como un selector normal; se ve la etiqueta de debajo. */
+.dropdown {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+  font: inherit;
+}
+
+.monthsDropdown,
+.yearsDropdown {
+  min-width: 0;
+}
+
+.captionLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 8px;
+  font-size: var(--font-size-subtitle);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+
+.dropdownRoot:hover .captionLabel {
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-bg));
+}
+
+.dropdown:focus-visible + .captionLabel {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: 0;
+}
+
+.chevron {
+  color: var(--color-ink-3);
+}
+
+.nav {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  gap: 2px;
+  height: 36px;
+  align-items: center;
+}
+
+.navButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+.navButton .chevron {
+  color: inherit;
+}
+
+.navButton:hover:not(:disabled, [aria-disabled='true']) {
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg));
+  color: var(--color-primary);
+}
+
+.navButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: 0;
+}
+
+.navButton:disabled,
+.navButton[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.grid {
+  border-collapse: collapse;
+}
+
+.weekday {
+  width: 38px;
+  padding-bottom: var(--space-1);
+  font-size: var(--font-size-help);
+  font-weight: 600;
+  color: var(--color-ink-3);
+  text-align: center;
+  text-transform: lowercase;
+}
+
+.day {
+  width: 38px;
+  height: 36px;
+  padding: 1px;
+  text-align: center;
+}
+
+.dayButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 100ms ease;
+}
+
+.dayButton:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg));
+}
+
+.dayButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: 0;
+}
+
+.outside .dayButton {
+  color: var(--color-ink-3);
+}
+
+/* Hoy: discreto, borde fino y cifra en negrita; el significado lo da la etiqueta
+   accesible del día («Hoy, …»). */
+.today .dayButton {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+  font-weight: 700;
+}
+
+.selected .dayButton,
+.selected .dayButton:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+.disabled .dayButton {
+  color: var(--color-ink-3);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--color-ink-3) 50%, transparent);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border-row);
+}
+
+.todayButton {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-input);
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.todayButton:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border-input));
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-bg));
+}
+
+.todayButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.todayButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover {
+    animation: none;
+  }
+
+  .trigger,
+  .dayButton {
+    transition: none;
+  }
+}
+
+/* Barra de una lista (D-271): «Desde – Hasta», con el calendario delante. */
+:global([data-list-bar]) .control {
+  width: 122px;
+}
+
+:global([data-list-bar]) .input {
+  padding-inline: 32px 4px;
+}
+
+:global([data-list-bar]) .trigger {
+  left: 1px;
+  right: auto;
+  width: 30px;
+}
+
+:global([data-list-bar]) .wrapper + .wrapper .control::before {
+  content: '–';
+  position: absolute;
+  top: 50%;
+  left: -8px;
+  translate: 0 -50%;
+  color: var(--color-ink-3);
+}
+
+/* El calendario de «Hasta» aparece al acercarse; en una pantalla táctil, siempre. */
+@media (hover: hover) {
+  :global([data-list-bar]) .wrapper + .wrapper:not(:hover, :focus-within) .trigger {
+    opacity: 0;
+  }
+}
+
+.pair {
+  display: contents;
+}
+
+:global([data-list-bar]) .pair {
+  display: inline-flex;
+  gap: var(--space-2);
+}

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Entorno y secretos
+.env
+*.env
+!.env.example
+
+# Node (frontend, más adelante)
+node_modules/
+dist/
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+
+# Documentos privados de compras
+/backend/private-purchases/
+
+# Prototipo de referencia (código del diseño, no forma parte del proyecto)
+/ohada-erp-codigo-frontend/

@@ -1,0 +1,25 @@
+.company {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Ureka: la empresa, en un recuadro sobre el menú. */
+:root[data-theme='ureka'] .company {
+  padding: 10px var(--space-3);
+  border: 1px solid var(--color-nav-raised);
+  border-radius: var(--radius-field);
+  background: color-mix(in srgb, var(--color-nav-raised) 60%, var(--color-nav-bg));
+}
+
+.name {
+  font-weight: 600;
+  color: var(--color-nav-text);
+  overflow-wrap: anywhere;
+}
+
+.fiscalYear {
+  font-size: var(--font-size-help);
+  color: var(--color-nav-muted);
+  font-variant-numeric: tabular-nums;
+}

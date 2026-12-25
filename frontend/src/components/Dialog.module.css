@@ -1,0 +1,109 @@
+.dialog {
+  --dialog-padding: var(--space-6);
+  --dialog-tone: var(--color-primary);
+
+  width: min(560px, calc(100vw - 2 * var(--space-4)));
+  padding: var(--dialog-padding);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-block);
+  color: var(--color-ink);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-dialog);
+}
+
+.wide {
+  width: min(720px, calc(100vw - 2 * var(--space-4)));
+}
+
+.warning {
+  --dialog-tone: var(--color-warn-text);
+}
+
+.danger {
+  --dialog-tone: var(--color-error);
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  animation: dialog-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dialog::backdrop {
+  animation: dialog-veil 160ms ease-out;
+}
+
+/* Cabecera a sangre, como la del panel lateral. El icono va suelto, sin recuadro. */
+.header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--dialog-padding)) calc(-1 * var(--dialog-padding)) var(--space-1);
+  padding: var(--space-5) var(--dialog-padding);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.title {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 560;
+  line-height: 28px;
+  overflow-wrap: anywhere;
+}
+
+/* A la altura de la primera línea del título. */
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 28px;
+  color: var(--dialog-tone);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* El botón que borra o retira no puede parecerse al de guardar. */
+.danger .actions {
+  --button-fill: var(--color-error);
+  --button-fill-hover: color-mix(in srgb, var(--color-error) 85%, var(--color-ink));
+}
+
+/* Diálogos de elección (`lightDismiss`): velo del panel lateral. */
+.light::backdrop {
+  background: var(--color-backdrop-panel);
+}
+
+@media (max-width: 660px) {
+  .dialog {
+    --dialog-padding: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open],
+  .dialog::backdrop {
+    animation: none;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@keyframes dialog-veil {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,60 @@
+.switch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--button-height-header);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-block);
+  color: var(--color-ink);
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.track {
+  flex: none;
+  width: 68px;
+  height: 36px;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--color-ink-3);
+  transition: background-color 200ms ease-out;
+}
+
+.thumb {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--color-ink-2);
+  background: var(--color-card);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.switch[aria-checked='true'] .track {
+  background: var(--color-primary);
+}
+
+.switch[aria-checked='true'] .thumb {
+  color: var(--color-primary);
+  transform: translateX(32px);
+}
+
+/* Abierto: el botón se asoma hacia el lado al que se va a mover. */
+.switch[aria-checked='false']:hover:not(:disabled) .thumb {
+  transform: translateX(4px);
+}
+
+.switch:disabled {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .thumb {
+    transition: none;
+  }
+}

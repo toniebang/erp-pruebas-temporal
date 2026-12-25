@@ -1,0 +1,239 @@
+/* Fija arriba al desplazar: el buscador y el perfil siempre a mano. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px) minmax(max-content, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--topbar-height);
+  padding: var(--space-3) var(--space-10);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-topbar);
+}
+
+/* Título de la lista (D-271). Sin él, la columna queda vacía y el buscador sigue centrado. */
+.title {
+  min-width: 0;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--button-height);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-field);
+  background: var(--color-card);
+  color: var(--color-ink-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.search:hover {
+  border-color: var(--color-ink-2);
+}
+
+.searchIcon {
+  flex: none;
+}
+
+.searchLabel {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* Ayuda de qué se busca; se oculta antes que el atajo cuando falta sitio. */
+.searchHint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-ink-3);
+}
+
+.bar .recent {
+  max-height: min(540px, 70dvh);
+  overflow-y: auto;
+  font-size: var(--font-size-label);
+}
+.recent a {
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.recent p {
+  padding: var(--space-3);
+  color: var(--color-ink-2);
+}
+.recentHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.recentHeader button {
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+  font-size: var(--font-size-help);
+}
+.recentHeader button:hover {
+  text-decoration: underline;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.profile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-height);
+  gap: var(--space-2);
+  text-align: start;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  cursor: pointer;
+}
+
+.avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--font-size-label);
+  font-weight: 700;
+}
+
+.identity {
+  display: grid;
+  gap: 2px;
+  max-width: clamp(116px, 13vw, 200px);
+  line-height: 1.25;
+}
+.name,
+.role {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.name {
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.role {
+  font-size: var(--font-size-help);
+  color: var(--color-ink-2);
+}
+.profile:hover .name {
+  color: var(--color-primary);
+}
+
+.profile:hover .avatar {
+  background: var(--color-primary-hover);
+}
+
+@media (max-width: 760px) {
+  .title {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-inline-start: var(--space-2);
+  }
+
+  .title:empty {
+    display: none;
+  }
+
+  .bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .searchHint {
+    display: none;
+  }
+}
+
+/* Portátiles: el buscador cede sitio para que se lea el título. */
+@media (min-width: 1201px) and (max-width: 1440px) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 190px) max-content;
+    gap: var(--space-3);
+  }
+  .searchHint {
+    display: none;
+  }
+  .search kbd:first-of-type {
+    margin-inline-start: auto;
+  }
+}
+@media (min-width: 761px) and (max-width: 1200px) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr) 150px max-content;
+    gap: var(--space-2);
+  }
+  .end {
+    gap: var(--space-2);
+  }
+  .searchHint {
+    display: none;
+  }
+}
+@media (max-width: 1200px) {
+  .search kbd {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  .bar {
+    gap: var(--space-2);
+    padding-inline: var(--space-2);
+  }
+  .end {
+    gap: var(--space-2);
+  }
+  .search {
+    width: var(--button-height);
+    padding: 0;
+    justify-content: center;
+  }
+  .searchLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 540px) {
+  .identity {
+    max-width: clamp(88px, calc(100vw - 278px), 140px);
+  }
+}
+@media (max-width: 365px) {
+  .identity {
+    display: none;
+  }
+  .profile {
+    min-width: var(--button-height);
+  }
+}

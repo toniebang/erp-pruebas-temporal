@@ -1,0 +1,94 @@
+.control {
+  position: relative;
+  display: flex;
+}
+
+/* Campo cerrado: el del diseño, con la flecha propia en lugar de la del navegador. */
+.select {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  padding-right: calc(var(--space-3) + var(--icon-size) + var(--space-2));
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.select:hover:not(:disabled) {
+  border-color: var(--color-ink-2);
+}
+
+.select:disabled {
+  cursor: not-allowed;
+  color: var(--color-ink-3);
+  background: var(--color-surface);
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  translate: 0 -50%;
+  pointer-events: none;
+  color: var(--color-ink-2);
+}
+
+/*
+ * Lista abierta con el estilo del diseño donde el navegador lo admite (Chrome y Edge
+ * recientes). En los demás, la lista abierta es la del sistema; el campo cerrado sí
+ * lleva el estilo de arriba.
+ */
+@supports (appearance: base-select) {
+  .select,
+  .select::picker(select) {
+    appearance: base-select;
+  }
+
+  /* Con base-select el campo es flex: el texto se centra en vertical, como la flecha. */
+  .select {
+    align-items: center;
+  }
+
+  .select::picker-icon {
+    display: none;
+  }
+
+  .select::picker(select) {
+    margin-top: var(--space-1);
+    padding: var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-block);
+    background: var(--color-bg);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-popover);
+  }
+
+  .select option {
+    min-height: 36px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-field);
+    gap: var(--space-2);
+  }
+
+  .select option:hover,
+  .select option:focus-visible {
+    background: var(--color-surface-2);
+    outline: none;
+  }
+
+  .select option:checked {
+    font-weight: 600;
+  }
+
+  .select option::checkmark {
+    color: var(--color-primary);
+  }
+}
+
+:global([data-list-bar]) .select {
+  padding-right: calc(var(--space-2) + var(--icon-size) + var(--space-1));
+}
+
+:global([data-list-bar]) .chevron {
+  right: var(--space-2);
+  color: var(--color-ink-3);
+}

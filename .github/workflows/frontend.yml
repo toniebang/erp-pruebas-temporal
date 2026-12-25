@@ -1,0 +1,63 @@
+name: Frontend
+
+# Solo en los PR: repetirlo al fusionar en main gastaba un tercio de los minutos del mes
+# (D-270). A mano, desde la pestaña Actions, se puede lanzar sobre main.
+on:
+  pull_request:
+    paths: ["frontend/**", ".github/workflows/frontend.yml"]
+  workflow_dispatch:
+
+# Un commit nuevo en el PR cancela las pruebas del anterior.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # El token de GITHUB_TOKEN no se deja en .git/config: ningún paso lo necesita.
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # Sin scripts de instalación de las dependencias. En el lockfile solo fsevents
+      # (opcional, macOS) declara uno; rolldown y lightningcss (Vite 8) traen sus
+      # binarios nativos como dependencias opcionales por plataforma, sin postinstall.
+      - name: Instalar dependencias
+        run: npm ci --ignore-scripts
+
+      - name: Lint y formato
+        run: npm run lint
+
+      - name: Tipos
+        run: npm run typecheck
+
+      - name: Pruebas
+        run: npm test
+
+      - name: Compilación
+        # Obligatoria en un build de producción (D-111): dominio base de los subdominios
+        # de empresa. Dominio de ejemplo; el definitivo está POR VERIFICAR (D-097).
+        env:
+          VITE_TENANT_BASE_DOMAIN: erp.example.test
+        run: npm run build
+
+      - name: Instalar Chromium para Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Pruebas de navegador con API simulada
+        run: npm run test:e2e -- --project=chromium --workers=1 --forbid-only

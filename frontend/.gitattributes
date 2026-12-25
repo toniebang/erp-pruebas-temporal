@@ -1,0 +1,2 @@
+# Prettier exige LF en el frontend; sin esto, core.autocrlf=true deja CRLF y el lint falla.
+* text=auto eol=lf

@@ -1,0 +1,48 @@
+/* Ajustes › Dashboard de Inicio (docs/dashboard.md §6). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: var(--content-max-width);
+}
+
+.secondary {
+  display: block;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.always {
+  color: var(--color-ink-2);
+}
+
+/* Interruptor nativo (casilla con role="switch"): el estado va escrito al lado. */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.switch input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.switch input:disabled {
+  cursor: progress;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}

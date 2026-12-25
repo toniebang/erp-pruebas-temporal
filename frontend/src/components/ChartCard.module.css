@@ -1,0 +1,82 @@
+/* Contenedor de gráfico (docs/diseno.md, «Gráficos»): misma tarjeta que KpiCard. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-h2);
+  font-weight: 600;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-help);
+  color: var(--color-ink-3);
+}
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.chart {
+  min-width: 0;
+  font-size: var(--font-size-help);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Recharts: textos de los ejes y foco del gráfico con los tokens del tema. */
+.chart :global(.recharts-cartesian-axis-tick-value) {
+  fill: var(--color-ink-2);
+}
+
+.chart :global(.recharts-cartesian-grid line),
+.chart :global(.recharts-cartesian-axis-line),
+.chart :global(.recharts-reference-line line) {
+  stroke: var(--color-border);
+}
+
+.chart :global(.recharts-surface:focus-visible),
+.chart :global(.recharts-wrapper:focus-visible) {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-6) 0;
+  color: var(--color-ink-2);
+}

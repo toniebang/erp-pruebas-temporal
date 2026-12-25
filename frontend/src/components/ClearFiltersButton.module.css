@@ -1,0 +1,31 @@
+.clear {
+  display: inline-grid;
+  place-items: center;
+  width: var(--button-height);
+  height: var(--button-height);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-block);
+  color: var(--color-ink-2);
+  background: transparent;
+  cursor: pointer;
+}
+.clear:hover:not(:disabled),
+.clear:focus-visible {
+  border-color: var(--color-border-input);
+  color: var(--color-ink);
+}
+.clear:disabled {
+  color: var(--color-ink-3);
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* En la barra de una lista solo aparece cuando hay algo que limpiar. */
+:global([data-list-bar]) .clear {
+  width: 34px;
+  height: 34px;
+}
+:global([data-list-bar]) .clear:disabled {
+  visibility: hidden;
+}

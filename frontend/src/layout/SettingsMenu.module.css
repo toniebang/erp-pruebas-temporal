@@ -1,0 +1,131 @@
+.wrapper {
+  position: relative;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-height);
+  height: var(--button-height);
+  border-radius: var(--radius-field);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-nav-text);
+  cursor: pointer;
+}
+
+.trigger:hover,
+.trigger[aria-expanded='true'] {
+  color: var(--color-nav-strong);
+  background: var(--color-nav-raised);
+}
+
+/* Se abre hacia arriba: el botón está al pie del menú lateral. */
+.menu {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: 0;
+  z-index: 10;
+  width: calc(var(--nav-width) - 2 * var(--space-4));
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-block);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-popover);
+}
+
+/* Menú lateral plegado (D-192): el menú se abre al lado de la columna de iconos, fuera
+   de ella (si no, la columna lo recortaría). */
+@media (min-width: 761px) {
+  :global([data-nav='collapsed']) .menu {
+    position: fixed;
+    left: calc(var(--nav-width-collapsed) + var(--space-2));
+    bottom: var(--space-4);
+  }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--button-height);
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  line-height: 1.3;
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--color-surface-2);
+}
+
+/* Más específico que el contorno amarillo del menú oscuro: aquí el fondo es claro. */
+.menu .item:focus-visible {
+  outline-color: var(--color-primary);
+  outline-offset: -2px;
+}
+
+.item[aria-checked='true'] {
+  font-weight: 600;
+}
+
+.icon {
+  flex: none;
+  color: var(--color-ink-2);
+}
+
+/* Código del idioma (ES, FR, EN), del mismo ancho que la muestra del tema. */
+.code {
+  width: 32px;
+  flex: none;
+  color: var(--color-ink-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.check {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-primary);
+}
+
+.separator {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background: var(--color-border-row);
+}
+
+.groupLabel {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  font-size: var(--font-size-help);
+  font-weight: 600;
+  color: var(--color-ink-3);
+}
+
+.preview {
+  width: 32px;
+  height: 22px;
+  flex: none;
+  border: 1px solid var(--color-border-input);
+  border-radius: 5px;
+  background: var(--preview-bioko);
+}
+.preview[data-palette='atlantico'] {
+  background: var(--preview-atlantico);
+}
+.preview[data-palette='ureka'] {
+  background: var(--preview-ureka);
+}
+.preview[data-palette='dark'] {
+  background: var(--preview-ebano);
+}

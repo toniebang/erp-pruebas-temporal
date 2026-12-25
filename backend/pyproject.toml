@@ -1,0 +1,31 @@
+[project]
+name = "erp-backend"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+testpaths = ["tests"]
+# En paralelo (pytest-xdist): un proceso por núcleo y una base de pruebas por proceso
+# (test_<base>_gw0, …). Reparto "worksteal": un proceso libre toma pruebas del final de
+# la cola de otro; las "exclusive" van juntas al principio (tests/conftest.py). En
+# serie: pytest -n 0.
+addopts = "--strict-markers -ra -n auto --dist worksteal"
+markers = [
+    "exclusive: en paralelo, su ejecución espera a que no haya otras pruebas en marcha (depende del tiempo: rendimiento, esperas de bloqueos; tests/conftest.py)",
+    "slow: prueba lenta (propiedades, migraciones, rendimiento); se ejecuta siempre, se salta con -m \"not slow\"",
+    "no_fiscal_years: las empresas creadas en la prueba no reciben los ejercicios de prueba (tests/conftest.py)",
+    "test_fiscal_years(first_year): primer año de los ejercicios de prueba de las empresas creadas en la prueba",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "SIM"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]

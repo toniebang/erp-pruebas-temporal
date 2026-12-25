@@ -1,0 +1,242 @@
+/*
+ * Tokens de diseño de OhadaERP (docs/diseno.md). Único sitio con valores de color:
+ * los componentes usan siempre estas variables, nunca hexadecimales sueltos.
+ */
+:root {
+  /* Bioko */
+  --color-canvas: #f2f0e6;
+  --color-card: #ffffff;
+  --color-badge: #94671e;
+  --preview-bioko: linear-gradient(90deg, #0c241d 30%, #dab569 30% 38%, #f2f0e6 38%);
+  --preview-atlantico: linear-gradient(90deg, #111a23 30%, #bd8050 30% 38%, #f4f0e7 38%);
+  --preview-ebano: linear-gradient(90deg, #0b0f12 30%, #d4ad72 30% 38%, #2c343d 38%);
+  --preview-ureka: linear-gradient(90deg, #141416 30%, #3a3a41 30% 38%, #e6e6e9 38%);
+  --color-ink: #192421;
+  --color-ink-2: #43504b;
+  --color-ink-3: #606d65;
+  --color-primary: #15553f;
+  --color-primary-hover: #103f30;
+  --color-bg: #ffffff;
+  --color-surface: #f8f7f2;
+  --color-surface-2: #edece3;
+  --color-border: #dfded2;
+  --color-border-row: #e6e1d5;
+  --color-table-heading: #fbf6f7;
+  --font-table: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', Consolas, monospace;
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --list-max-width: 1540px;
+  --color-border-input: #b7b9ab;
+  --color-nav-text: #d2ded7;
+  --color-nav-muted: #a6bcb1;
+  --color-nav-raised: #223a31;
+  --color-row-active: #fff1c7;
+  --color-ok: #1c6e4f;
+  --color-warn-bg: #fff6dc;
+  --color-warn-border: #d9a93a;
+  --color-warn-text: #5a4210;
+  --color-error: #b3261e;
+  /* Velo detrás de los diálogos modales: --color-ink al 50 % (docs/diseno.md). */
+  --color-backdrop: rgb(23 32 43 / 50%);
+  /* Contorno de foco sobre el menú oscuro (docs/diseno.md, «Teclado»). */
+  --color-focus-on-dark: #dab569;
+  /* Texto sobre --color-primary (botón principal, módulo activo, opción pulsada). */
+  --color-on-primary: #ffffff;
+  /* Menú lateral: fondo y texto destacado (marca, hover). */
+  --color-nav-bg: #0c241d;
+  --color-nav-strong: #ffffff;
+  /* Módulo activo del menú: fondo y marca lateral. */
+  --color-nav-active: var(--color-nav-raised);
+  --nav-active-mark: inset 3px 0 var(--color-focus-on-dark);
+  /* Barra superior: por defecto, el mismo fondo que el contenido. */
+  --color-topbar: var(--color-canvas);
+  /* Tarjetas y tablas: planas salvo en los temas que las elevan (Ureka). */
+  --shadow-card: none;
+  --radius-card: var(--radius-block);
+  /* Selector de periodo del dashboard: pista y opción elegida. */
+  --color-segment: var(--color-surface);
+  --color-segment-on: var(--color-card);
+  --color-segment-on-text: var(--color-primary);
+  /* Marca «POR VERIFICAR» de las tarjetas de cifras. */
+  --color-mark-pending-bg: var(--color-surface-2);
+  --color-mark-pending-text: var(--color-ink);
+  /* Separación de los elementos flotantes (menús, listas de opciones): funcional. */
+  --shadow-popover: 0 8px 24px rgb(23 32 43 / 16%);
+  --shadow-dialog: 0 24px 64px rgb(23 32 43 / 28%);
+  /* Panel lateral (facturas): velo más ligero que el de los diálogos, para que la lista
+     siga a la vista detrás del desenfoque, y sombra que lo separa del fondo. */
+  --color-backdrop-panel: rgb(23 32 43 / 30%);
+  --shadow-panel: -16px 0 40px rgb(23 32 43 / 18%);
+  /* Gráficos del dashboard (docs/diseno.md, «Gráficos»): dos series, con colores del
+     tema. Los meses futuros se dibujan con el mismo color atenuado (30 %). */
+  --color-chart-revenue: var(--color-primary);
+  --color-chart-expenses: var(--color-badge);
+  /* Acceso (D-251): fondo claro e ilustraciones de las esquinas. */
+  --color-login-bg: #f3f4f2;
+  --color-login-paper: #ffffff;
+  --color-login-shade: #dfe2df;
+  --color-login-line: #e1e8e4;
+  --color-login-soft: #d4e6dd;
+  --color-login-rule: #9fc4b4;
+  --color-login-key: #e2e8e5;
+  --color-login-accent: #e6b54c;
+  --color-login-accent-light: #efc867;
+  --color-login-wood: #f3d9a6;
+  --color-login-lead: #10291f;
+
+  color-scheme: light;
+
+  /* Tipografía */
+  --font-family: 'Inter Variable', system-ui, sans-serif;
+  --font-size-h1: 28px;
+  --font-size-h2: 17px;
+  --font-size-subtitle: 15px;
+  --font-size-base: 15px;
+  --font-size-table: 14px;
+  --font-size-label: 13px;
+  --font-size-help: 12px;
+  --font-size-total: 17px;
+  --line-height-base: 1.45;
+  --letter-spacing-h1: -0.015em;
+
+  /* Espaciado (múltiplos de 4) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-10: 40px;
+
+  /* Radios */
+  --radius-block: 10px;
+  --radius-field: 10px;
+
+  /* Estructura */
+  --nav-width: 240px;
+  /* Menú plegado (D-192): iconos de 16 px con su relleno y el del menú. */
+  --nav-width-collapsed: 72px;
+  --nav-transition: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  --content-max-width: 1000px;
+  --focus-ring-width: 3px;
+  --button-height: 40px;
+  --button-height-header: 44px;
+  --topbar-height: 64px;
+  --icon-size: 20px;
+}
+
+:root[data-theme='atlantico'] {
+  --color-canvas: #f4f0e7;
+  --color-badge: #9b5834;
+  --color-ink: #202831;
+  --color-ink-2: #45505d;
+  --color-ink-3: #606d7a;
+  --color-primary: #32566d;
+  --color-primary-hover: #1c3043;
+  --color-nav-bg: #111a23;
+  --color-nav-text: #d3dadc;
+  --color-nav-muted: #a4b4ba;
+  --color-nav-raised: #29333d;
+  --color-focus-on-dark: #d2a46d;
+  --color-surface: #faf8f2;
+  --color-surface-2: #eeeae1;
+  --color-login-bg: #f2f3f4;
+  --color-login-line: #e0e6ea;
+  --color-login-soft: #d5e2ea;
+  --color-login-rule: #a6bfcd;
+  --color-login-key: #e1e7ea;
+  --color-login-accent: #d2a46d;
+  --color-login-accent-light: #e0bb8c;
+}
+
+/* Ureka: menú negro grafito, fondos grises y tarjetas blancas; el color, en los detalles. */
+:root[data-theme='ureka'] {
+  --color-canvas: #e6e6e9;
+  --color-topbar: #f4f4f6;
+  --color-ink: #18181b;
+  --color-ink-2: #46464f;
+  --color-ink-3: #585861;
+  --color-surface: #f4f4f6;
+  --color-surface-2: #ededf0;
+  --color-border: #dcdce1;
+  --color-border-row: #ededf0;
+  --color-table-heading: #ededf0;
+  --color-border-input: #b4b4bc;
+  --color-nav-bg: #141416;
+  --color-nav-text: #c9c9cf;
+  --color-nav-muted: #a9a9b2;
+  --color-nav-raised: #2a2a2f;
+  --color-nav-active: #3a3a41;
+  --nav-active-mark: none;
+  --color-segment: #d3d3d9;
+  --color-segment-on: #2b2b30;
+  --color-segment-on-text: #ffffff;
+  --color-mark-pending-bg: #fff3d1;
+  --color-mark-pending-text: #6b4a0e;
+  /* Etiqueta «Descarga» de Auditoría. */
+  --color-info-bg: #e4edf5;
+  --color-info-text: #2b4f69;
+  --color-backdrop: rgb(24 24 27 / 50%);
+  --color-backdrop-panel: rgb(24 24 27 / 30%);
+  --radius-card: 14px;
+  --shadow-card: 0 1px 2px rgb(24 24 27 / 5%), 0 6px 16px -8px rgb(24 24 27 / 10%);
+  --color-login-bg: #f1f1f3;
+  --color-login-shade: #dcdce1;
+  --color-login-line: #e4e4e7;
+  --color-login-key: #e4e4e7;
+}
+
+/* Ébano */
+:root[data-theme='dark'] {
+  --color-topbar-caption: #ffffff;
+  --color-topbar-action-icon: #43504b;
+  --color-canvas: #101418;
+  --color-card: #191f25;
+  --color-badge: #976227;
+  --color-focus-on-dark: #d4ad72;
+  --color-ink: #e8e6e1;
+  --color-ink-2: #c7c8c6;
+  --color-ink-3: #a6adb3;
+  --color-primary: #d4ad72;
+  --color-primary-hover: #e5c38d;
+  --color-on-primary: #101418;
+  --color-bg: #101418;
+  --color-surface: #191f25;
+  --color-surface-2: #222930;
+  --color-border: #363e46;
+  --color-border-row: #303942;
+  --color-table-heading: #222930;
+  --color-border-input: #4a576a;
+  --color-nav-bg: #0b0f12;
+  --color-nav-strong: #ffffff;
+  --color-nav-text: #dde2ea;
+  --color-nav-muted: #aeb7c6;
+  --color-nav-raised: #222930;
+  --color-row-active: #3a3220;
+  --color-ok: #58b99a;
+  --color-warn-bg: #2f2714;
+  --color-warn-border: #b88a2a;
+  --color-warn-text: #f2d68e;
+  --color-error: #e17c70;
+  --color-backdrop: rgb(0 0 0 / 60%);
+  --shadow-popover: 0 8px 24px rgb(0 0 0 / 45%);
+  --shadow-dialog: 0 24px 64px rgb(0 0 0 / 60%);
+  --color-backdrop-panel: rgb(0 0 0 / 50%);
+  --shadow-panel: -16px 0 40px rgb(0 0 0 / 55%);
+  /* En Ébano el principal ya es dorado: las cargas van en gris para distinguirse. */
+  --color-chart-expenses: var(--color-ink-3);
+  --color-login-bg: var(--color-bg);
+  --color-login-paper: #191f25;
+  --color-login-shade: #0b0f12;
+  --color-login-line: #2a3138;
+  --color-login-soft: #26323a;
+  --color-login-rule: #4a5a66;
+  --color-login-key: #222930;
+  --color-login-accent: #d4ad72;
+  --color-login-accent-light: #e5c38d;
+  --color-login-wood: #c9a978;
+  --color-login-lead: #e8e6e1;
+
+  color-scheme: dark;
+}

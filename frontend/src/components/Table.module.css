@@ -1,0 +1,139 @@
+.scroll {
+  /* Contiene los textos ocultos (`visually-hidden`), que si no ensanchan la página. */
+  position: relative;
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  background: var(--color-card);
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--font-table);
+  font-size: 13px;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.4;
+}
+
+.caption {
+  text-align: left;
+  font-size: var(--font-size-h2);
+  font-weight: 600;
+  padding: var(--space-3) var(--space-4);
+}
+
+.table th,
+.table td {
+  padding: 12px clamp(10px, 1vw, 16px);
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.table thead th {
+  background: var(--color-table-heading);
+  color: var(--color-ink-2);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: normal;
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.sort svg {
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+.table th[aria-sort] .sort,
+.sort:hover {
+  color: var(--color-primary);
+}
+.table th[aria-sort] .sort svg,
+.sort:hover svg {
+  opacity: 1;
+}
+
+.table tbody tr + tr td,
+.table tfoot :is(td, th) {
+  border-top: 1px solid var(--color-border-row);
+}
+
+.table tbody tr:hover {
+  background: var(--color-surface);
+}
+
+.table tbody td {
+  height: 48px;
+}
+
+.table a {
+  text-decoration: none;
+}
+
+.table a:hover,
+.table a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Fila con el foco (p. ej. en uno de sus botones): fondo de fila activa. */
+.table tbody tr:focus-within td {
+  background: var(--color-row-active);
+}
+
+.table tbody .numeric,
+.table tfoot .numeric,
+.table :global(.num) {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  font-feature-settings:
+    'tnum' 1,
+    'zero' 1;
+}
+
+.table a:global(.num),
+.table :global(.ledger-code) {
+  color: var(--color-primary);
+}
+
+.table .numeric {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalRow th,
+.totalRow td {
+  font-weight: 700;
+}
+
+.totalLabel {
+  font-weight: 700;
+}
+
+.total {
+  font-size: var(--font-size-total);
+  /* Doble subrayado de los totales, como en el papel. */
+  border-bottom: 4px double var(--color-ink);
+}

@@ -1,0 +1,89 @@
+.bar,
+.segment,
+.advanced summary {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 13px;
+}
+.segment {
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  max-width: 100%;
+  overflow: auto;
+}
+.segment button {
+  border: 0;
+  cursor: pointer;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.segment button span {
+  font-size: 11px;
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+.segment button[aria-pressed='true'] {
+  background: var(--color-ink);
+  color: var(--color-bg);
+  font-weight: 600;
+}
+.segment button:focus-visible {
+  outline-offset: 1px;
+}
+.month,
+.advanced summary {
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-field);
+  background: transparent;
+  padding-inline: 12px;
+}
+.month {
+  width: 150px;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+.month option {
+  background: var(--color-card);
+}
+.advanced {
+  display: contents;
+}
+.advanced summary {
+  cursor: pointer;
+  list-style: none;
+}
+.advanced summary::-webkit-details-marker {
+  display: none;
+}
+.advanced[open] summary {
+  background: var(--color-card);
+}
+.advanced > div {
+  flex-basis: 100%;
+  padding-block: 10px;
+}
+@media (max-width: 620px) {
+  .segment {
+    width: 100%;
+  }
+  .segment button {
+    flex: 1;
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .month {
+    flex: 1;
+  }
+}

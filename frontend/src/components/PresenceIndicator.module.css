@@ -1,0 +1,24 @@
+/* Indicador de conexión (docs/diseno.md): punto de 8 px y texto; el texto da el significado. */
+.presence {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+  color: var(--color-ink-2);
+}
+
+.presence[data-dot='online'] {
+  color: var(--color-ink);
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-ink-3);
+}
+
+.presence[data-dot='online'] .dot {
+  background: var(--color-ok);
+}

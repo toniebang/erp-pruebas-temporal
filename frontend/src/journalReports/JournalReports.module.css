@@ -1,0 +1,118 @@
+.page {
+  max-width: var(--content-max-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.snapshot,
+.note {
+  font-size: var(--font-size-help);
+  color: var(--color-ink-3);
+}
+
+.toolbar {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.secondary {
+  display: block;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}
+
+.strong {
+  font-weight: 600;
+}
+
+/* Fila de cabecera de un asiento dentro del libro diario. */
+.entryRow td {
+  background: var(--color-surface);
+}
+
+/* Subtotal de un mes en la centralización (no es un total final: sin doble subrayado). */
+.monthTotal td {
+  font-weight: 700;
+  border-bottom: 1px solid var(--color-ink);
+}
+
+.accountPicker {
+  position: relative;
+  order: -1;
+  flex: 0 1 300px;
+  min-width: 200px;
+  margin-inline-end: auto;
+}
+
+/* La cuenta del mayor ocupa el sitio y el aspecto del buscador de las demás listas. */
+.accountPicker > svg {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: var(--space-3);
+  color: var(--color-ink-2);
+  pointer-events: none;
+}
+
+:global([data-list-bar]) .accountPicker input[role='combobox'] {
+  width: 100%;
+  padding-inline-start: 38px;
+  border-color: var(--color-border-input);
+  background: var(--color-card);
+}
+
+.zero {
+  align-self: center;
+  max-width: 16rem;
+}
+
+.account {
+  min-width: 13rem;
+  overflow-wrap: anywhere;
+}
+
+.account[data-depth='2'] {
+  padding-inline-start: var(--space-3);
+}
+
+.account[data-depth='3'] {
+  padding-inline-start: var(--space-6);
+}
+
+.account[data-depth='4'] {
+  padding-inline-start: calc(var(--space-3) * 3);
+}
+
+.account[data-depth='5'] {
+  padding-inline-start: calc(var(--space-3) * 4);
+}
+
+.subtotal td {
+  background: var(--color-surface);
+  font-weight: 600;
+}
+
+.balance thead th[scope='col'] {
+  white-space: normal;
+}
+
+.account[data-focused] {
+  box-shadow: inset 3px 0 var(--color-primary);
+  background: var(--color-surface-2);
+  padding-inline-start: var(--space-3);
+}

@@ -1,0 +1,407 @@
+/* Dashboard de Inicio (docs/dashboard.md §3; docs/diseno.md, «Dashboard de Inicio»). */
+
+/* Escritorio: rejilla principal y, para los administradores, la columna de actividad de
+   unos 320 px. Tableta: la actividad pasa debajo. Móvil: una columna. */
+.page {
+  max-width: var(--list-max-width);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 1360px) {
+  .page[data-activity] {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+  /* Los gráficos y la fila inferior se reparten según el ancho del contenido, no de la
+     ventana: con la columna de actividad al lado queda menos sitio. */
+  container-type: inline-size;
+}
+
+.kpis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-4);
+}
+
+.bottom {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@container (max-width: 860px) {
+  .charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bottom {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 600px) {
+  .bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Bloques de la fila inferior y columna de actividad: la tarjeta de KpiCard y ChartCard. */
+.block,
+.activity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.blockTitle {
+  margin: 0;
+  font-size: var(--font-size-h2);
+  font-weight: 600;
+}
+
+.muted {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}
+
+.footnote {
+  margin: 0;
+  font-size: var(--font-size-help);
+  line-height: 1.4;
+  color: var(--color-ink-3);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--color-error);
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.footLink {
+  align-self: flex-start;
+  font-size: var(--font-size-label);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-1);
+}
+.headerButton {
+  display: inline-grid;
+  place-items: center;
+  width: var(--button-height);
+  height: var(--button-height);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-block);
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+.headerButton:hover:not(:disabled) {
+  border-color: var(--color-border-input);
+  color: var(--color-ink);
+}
+.headerButton[aria-pressed='true'] {
+  color: var(--color-primary);
+}
+.headerButton:disabled {
+  cursor: progress;
+  color: var(--color-ink-3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .headerButton[aria-busy='true'] svg {
+    animation: refreshSpin 1s linear infinite;
+  }
+}
+@keyframes refreshSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Velo de las cifras ocultas: bloque neutro, sin cifras debajo. */
+.veil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 160px;
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border-input);
+  border-radius: var(--radius-block);
+  color: var(--color-ink-2);
+  text-align: center;
+}
+
+.veil p {
+  margin: 0;
+}
+
+.veil strong {
+  color: var(--color-ink);
+}
+
+/* Filas (últimos asientos, tareas): regla de 1 px entre filas, como las tablas. */
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border-row);
+}
+
+.rows > li {
+  border-bottom: 1px solid var(--color-border-row);
+}
+
+.rowLink {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-1);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.rowLink:hover {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.rowLink .code {
+  color: var(--color-primary);
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowText {
+  font-size: var(--font-size-table);
+  overflow-wrap: anywhere;
+}
+
+.rowHint {
+  font-size: var(--font-size-help);
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.rowDate {
+  flex: none;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tareas: icono y texto; el estado va escrito («Revisión manual»), nunca solo el icono. */
+.task {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1);
+  font-size: var(--font-size-table);
+}
+
+.taskIcon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-ink-3);
+}
+
+.task[data-status='done'] .taskIcon {
+  color: var(--color-ok);
+}
+
+.task[data-status='pending'] .taskIcon {
+  color: var(--color-warn-border);
+}
+
+/* Periodos: casillas de mes en rejilla. */
+.periods {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-2);
+}
+
+.period {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.period:hover {
+  border-color: var(--color-primary);
+  color: var(--color-ink);
+}
+
+.period[data-overdue] {
+  background: var(--color-warn-bg);
+  border-color: var(--color-warn-border);
+  color: var(--color-warn-text);
+}
+
+.periodMonth {
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.periodMonth::first-letter {
+  text-transform: uppercase;
+}
+
+.periodStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-help);
+}
+
+.periodDeadline {
+  font-size: var(--font-size-help);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Columna de actividad. */
+.activityList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border-row);
+}
+
+.activityItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border-row);
+  font-size: var(--font-size-table);
+  overflow-wrap: anywhere;
+}
+
+.activityWho {
+  font-weight: 600;
+}
+
+.periodBar,
+.periodChoices,
+.kpiLink,
+.delta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.periodBar,
+.delta {
+  flex-wrap: wrap;
+  color: var(--color-ink-2);
+  font-size: var(--font-size-help);
+}
+.periodBar {
+  justify-content: space-between;
+}
+.periodChoices {
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-segment);
+}
+.periodChoices button {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 6px 10px;
+}
+.periodChoices button:is(:hover, [aria-pressed='true']) {
+  background: var(--color-card);
+  color: var(--color-primary);
+  border-color: var(--color-border);
+}
+.periodChoices button[aria-pressed='true'] {
+  background: var(--color-segment-on);
+  color: var(--color-segment-on-text);
+}
+.kpiLink {
+  color: inherit;
+  text-decoration: none;
+}
+.kpiLink svg {
+  color: var(--color-primary);
+}
+.kpiLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+.kpiLink:is(:hover, :focus-visible)::after {
+  outline: 2px solid var(--color-primary);
+}
+.delta {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.delta span {
+  font-weight: 400;
+  color: var(--color-ink-2);
+}
+.delta[data-tone='positive'] {
+  color: var(--color-ok);
+}
+.delta[data-tone='negative'] {
+  color: var(--color-error);
+}

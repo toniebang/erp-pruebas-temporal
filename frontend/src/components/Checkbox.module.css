@@ -1,0 +1,53 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--button-height);
+}
+
+.input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.label {
+  font-weight: 500;
+}
+
+.input:disabled + .label {
+  color: var(--color-ink-2);
+}
+
+.hint {
+  font-size: var(--font-size-help);
+  color: var(--color-ink-3);
+}
+
+.error {
+  font-size: var(--font-size-label);
+  color: var(--color-error);
+}
+
+:global([data-list-bar]) .row {
+  min-height: 36px;
+}
+
+:global([data-list-bar]) .input {
+  width: 16px;
+  height: 16px;
+}
+
+:global([data-list-bar]) .label {
+  color: var(--color-ink-2);
+  font-weight: 400;
+  font-size: var(--font-size-label);
+  white-space: nowrap;
+}

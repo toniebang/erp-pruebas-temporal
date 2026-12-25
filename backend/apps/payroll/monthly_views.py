@@ -1,0 +1,284 @@
+from django.db import transaction
+from django.db.models import Q, Sum
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
+from rest_framework import serializers
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
+from apps.core import audit
+from apps.core.access_log import access_change
+from apps.core.fields import (
+    JSONIntegerField,
+    NoQueryParamsSerializer,
+    StrictBooleanField,
+    StrictCharField,
+    StrictFieldsMixin,
+    StrictQueryParamsMixin,
+)
+from apps.core.memberships import company_members
+from apps.core.models import AuditAction, Company, Role
+from apps.core.permissions import require_company_role
+from apps.core.tenancy import require_current_company_id
+from apps.core.text import no_control_chars
+
+from . import monthly, payments, review_notices
+from .models import PayrollApproval, Payslip, SalaryPayment
+from .payslip_pdf import render
+from .permissions import PAYROLL_ROLES
+from .serializers import HistoryFilter
+from .views import PayrollViewSet
+
+
+class Output(serializers.ModelSerializer):
+    paid = serializers.DecimalField(max_digits=20, decimal_places=0, read_only=True, default=0)
+    payment_version = serializers.IntegerField(read_only=True, default=0)
+
+    class Meta:
+        model = Payslip
+        fields = (
+            "paid",
+            "payment_version",
+            "id",
+            "month",
+            "source",
+            "inputs",
+            "gross",
+            "deductions",
+            "net",
+            "reviewed",
+        )
+
+
+class ListOutput(Output):
+    # Avisos para quien revisa (D-252); vacíos en un mes aprobado.
+    changes = serializers.SerializerMethodField()
+    manual_by = serializers.SerializerMethodField()
+
+    class Meta(Output.Meta):
+        fields = (*Output.Meta.fields, "changes", "manual_by")
+
+    def get_changes(self, row):
+        return getattr(row, "changes", [])
+
+    def get_manual_by(self, row):
+        return getattr(row, "manual_by", None)
+
+
+class FirstDay(serializers.DateField):
+    def to_internal_value(self, value):
+        day = super().to_internal_value(value)
+        if day.day != 1:
+            raise serializers.ValidationError("Indica el primer día del mes.")
+        return day
+
+
+class Month(StrictFieldsMixin, serializers.Serializer):
+    month = FirstDay()
+
+
+class Approval(Month):
+    version = JSONIntegerField(min_value=1)
+
+
+class Listing(HistoryFilter):
+    month = FirstDay()
+    search = StrictCharField(max_length=100, required=False, validators=[no_control_chars])
+
+
+class Review(StrictFieldsMixin, serializers.Serializer):
+    loan_ids = serializers.ListField(child=JSONIntegerField(min_value=1), required=False)
+    excluded_overtime = serializers.ListField(
+        child=JSONIntegerField(min_value=1), required=False, max_length=500
+    )
+    method = serializers.ChoiceField(choices=("cash", "transfer"))
+
+    def get_fields(self):
+        # Solo los importes manuales; los calculados (D-234) no se aceptan.
+        return {
+            **super().get_fields(),
+            **{
+                k: serializers.DecimalField(max_digits=14, decimal_places=0, min_value=0)
+                for k in monthly.MANUAL
+            },
+        }
+
+
+class Language(StrictQueryParamsMixin, serializers.Serializer):
+    lang = serializers.ChoiceField(choices=("es", "fr", "en"))
+
+
+class Delegation(StrictFieldsMixin, serializers.Serializer):
+    enabled = StrictBooleanField()
+
+
+def body(request, cls):
+    NoQueryParamsSerializer(data=request.query_params).is_valid(raise_exception=True)
+    data = cls(data=request.data)
+    data.is_valid(raise_exception=True)
+    return data.validated_data
+
+
+def candidates():
+    return company_members().filter(user__is_active=True).exclude(role__in=PAYROLL_ROLES)
+
+
+class MonthlyViewSet(PayrollViewSet):
+    action_roles = dict.fromkeys(
+        (
+            "list",
+            "generate",
+            "review",
+            "approve",
+            "receipt",
+            "access",
+            "delegate",
+            "payments",
+            "voucher",
+            "pay",
+        ),
+        PAYROLL_ROLES,
+    )
+    action_roles.update(dict.fromkeys(PayrollViewSet.admin_actions, (Role.ADMIN,)))
+    write_actions = frozenset(
+        {"generate", "review", "approve", "delegate", "pay", "reverse_payment"}
+    )
+    serializer_class = Output
+
+    def list(self, request):
+        params = Listing(data=request.query_params)
+        params.is_valid(raise_exception=True)
+        month = params.validated_data["month"]
+        version = monthly.version(month)
+        rows = payments.balances(month)
+        shown = rows
+        if term := params.validated_data.get("search"):
+            shown = rows.filter(Q(source__name__icontains=term) | Q(employee__code__icontains=term))
+        page = self.paginate_queryset(shown.order_by("source__name", "id"))
+        approved = PayrollApproval.objects.filter(month=month).exists()
+        if not approved:
+            review_notices.attach(month, page)
+        response = self.get_paginated_response(ListOutput(page, many=True).data)
+        response.data.update(
+            version=version,
+            approved=approved,
+            # Todos los recibos del mes: ``count`` es lo que se enseña, con la búsqueda.
+            employees=rows.count(),
+            totals=monthly.summary(monthly.latest(month)),
+            paid=str(
+                SalaryPayment.objects.filter(payslip__month=month, reversal__isnull=True).aggregate(
+                    total=Sum("amount", default=0)
+                )["total"]
+            ),
+            reviewed=rows.filter(reviewed=True).count(),
+            # Revisadas por quien consulta: con alguna, no puede aprobar el mes (D-252).
+            own_reviews=rows.filter(reviewed=True, created_by=request.user).count(),
+        )
+        return response
+
+    @action(detail=False, methods=["post"])
+    def generate(self, request):
+        return Response({"changed": monthly.generate(request.user, body(request, Month)["month"])})
+
+    @action(detail=True, methods=["post"])
+    def review(self, request, pk=None):
+        lists = ("loan_ids", "excluded_overtime")
+        inputs = {k: v if k in lists else str(v) for k, v in body(request, Review).items()}
+        return Response(Output(monthly.review(request.user, pk, inputs)).data)
+
+    @action(detail=False, methods=["post"])
+    def approve(self, request):
+        data = body(request, Approval)
+        monthly.approve(request.user, data["month"], data["version"])
+        return Response(status=204)
+
+    @action(detail=True, methods=["get"])
+    def receipt(self, request, pk=None):
+        params = Language(data=request.query_params)
+        params.is_valid(raise_exception=True)
+        lang = params.validated_data["lang"]
+        month = get_object_or_404(Payslip.objects.only("month"), pk=pk).month
+        row = get_object_or_404(monthly.latest(month), pk=pk, reviewed=True)
+        approved = PayrollApproval.objects.filter(month=month).exists()
+        response = HttpResponse(render(row, lang, approved), content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="pay-{month}-{row.pk}.pdf"'
+        audit.record(
+            user=request.user, obj=row, action=AuditAction.EXPORT, changes={"language": lang}
+        )
+        return response
+
+    @action(detail=False, methods=["get"])
+    def access(self, request):
+        HistoryFilter(data=request.query_params).is_valid(raise_exception=True)
+        page = self.paginate_queryset(candidates().order_by("user__email", "pk"))
+        return self.get_paginated_response(
+            [
+                dict(
+                    id=m.pk,
+                    name=m.user.full_name or m.user.email,
+                    email=m.user.email,
+                    enabled=m.can_manage_payroll,
+                )
+                for m in page
+            ]
+        )
+
+    @action(detail=True, methods=["post"])
+    @transaction.atomic
+    def delegate(self, request, pk=None):
+        enabled = body(request, Delegation)["enabled"]
+        Company.objects.select_for_update(no_key=True).get(pk=require_current_company_id())
+        require_company_role(request.user, (Role.ADMIN,))
+        member = get_object_or_404(candidates().select_for_update(of=("self",)), pk=pk)
+        if member.can_manage_payroll != enabled:
+            member.can_manage_payroll = enabled
+            with access_change("app", actor=request.user, audited=True):
+                member.save(update_fields=["can_manage_payroll"])
+            audit.record(
+                user=request.user,
+                obj=member,
+                action=AuditAction.UPDATE,
+                changes={"can_manage_payroll": [not enabled, enabled]},
+            )
+        return Response(status=204)
+
+    @action(detail=False, methods=["post"])
+    def pay(self, request):
+        data = body(request, payments.PaymentInput)
+        return Response({"count": payments.register(request.user, **data)})
+
+    @action(detail=True, methods=["get"])
+    def payments(self, request, pk=None):
+        HistoryFilter(data=request.query_params).is_valid(raise_exception=True)
+        slip = get_object_or_404(Payslip.objects.all(), pk=pk)
+        rows = (
+            SalaryPayment.objects.filter(payslip__employee_id=slip.employee_id)
+            .select_related("payslip", "reversal")
+            .order_by("-date", "-id")
+        )
+        return self.get_paginated_response(
+            payments.PaymentOutput(self.paginate_queryset(rows), many=True).data
+        )
+
+    @action(detail=True, methods=["get"])
+    def voucher(self, request, pk=None):
+        from .payslip_pdf import voucher
+
+        params = Language(data=request.query_params)
+        params.is_valid(raise_exception=True)
+        lang = params.validated_data["lang"]
+        payment = get_object_or_404(
+            SalaryPayment.objects.select_related("payslip", "reversal"), pk=pk
+        )
+        response = HttpResponse(voucher(payment, lang), content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="payment-{payment.pk}.pdf"'
+        audit.record(
+            user=request.user, obj=payment, action=AuditAction.EXPORT, changes={"language": lang}
+        )
+        return response
+
+    @action(detail=True, methods=["post"], url_path="reverse")
+    def reverse_payment(self, request, pk=None):
+        data = body(request, payments.ReverseInput)
+        reversal = payments.reverse_payment(request.user, pk, data["reason"])
+        return Response(payments.ReversalOutput(reversal).data, status=201)

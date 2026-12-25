@@ -1,0 +1,116 @@
+/* Una línea entre la barra superior y la tabla (D-271). El aspecto discreto de cada campo
+   está en su propia hoja, bajo [data-list-bar]. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.search {
+  position: relative;
+  flex: 1 1 200px;
+  max-width: 300px;
+}
+
+.search > svg {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  translate: 0 -50%;
+  color: var(--color-ink-2);
+  pointer-events: none;
+}
+
+.status {
+  flex: none;
+  font-weight: 600;
+  font-size: var(--font-size-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.filters {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
+/* El buscador va entre los filtros (la cuenta del mayor): ocupan toda la línea. */
+.filters:has([data-list-search]) {
+  flex: 1 1 0;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Sin filtros a su izquierda (y en el móvil), la acción se va al borde derecho. */
+.actions:not(.filters + .actions) {
+  margin-inline-start: auto;
+}
+
+.actions button {
+  min-height: 36px;
+}
+
+/* «+»: añade una fila. */
+.add {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+}
+
+.bar .toggle {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--color-ink-2);
+  font-size: var(--font-size-label);
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .bar .toggle {
+    display: inline-flex;
+  }
+
+  .filters:is([data-collapsible], :has([data-list-search])) {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    margin-inline-start: 0;
+    order: 1;
+  }
+
+  .filters[data-collapsed] {
+    display: none;
+  }
+
+  .actions {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+  }
+
+  .filters[data-collapsible] + .actions {
+    margin-inline-start: auto;
+  }
+}

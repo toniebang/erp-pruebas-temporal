@@ -1,0 +1,62 @@
+.panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-block);
+  overflow-wrap: anywhere;
+}
+
+.panel summary {
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--font-size-h2);
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--color-primary);
+}
+
+.panel summary span {
+  margin-inline-start: var(--space-2);
+}
+
+.body,
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.panel .body {
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+.panel ul,
+.panel p {
+  margin: 0;
+  padding: 0;
+}
+
+.row,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel li {
+  border-top: 1px solid var(--color-border-row);
+  padding: var(--space-3) 0;
+}
+
+.info {
+  gap: var(--space-1);
+  flex: 1 1 16rem;
+}
+
+.info span,
+.panel summary span,
+.panel p {
+  font-weight: 400;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}

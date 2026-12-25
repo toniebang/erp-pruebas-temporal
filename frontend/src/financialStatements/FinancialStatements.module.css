@@ -1,0 +1,128 @@
+.page {
+  max-width: var(--content-max-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.company {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: 600;
+}
+
+.taxId,
+.note {
+  font-size: var(--font-size-help);
+  font-weight: 400;
+  color: var(--color-ink-3);
+}
+
+.unassigned {
+  margin: var(--space-2) 0 0;
+  padding-inline-start: var(--space-4);
+}
+
+.ref {
+  color: var(--color-ink-3);
+}
+
+/* Las columnas de importe ocupan lo justo; el nombre de la línea se queda el resto. */
+.statement th:first-child,
+.statement td:first-child {
+  width: 1%;
+  padding-inline-end: 0;
+}
+
+.statement th:nth-child(2) {
+  min-width: 16rem;
+}
+
+.statement tbody td {
+  height: 42px;
+}
+
+.toggle,
+.plain {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* Mismo comienzo de texto que las líneas con flecha. */
+.plain {
+  padding-inline-start: 24px;
+}
+
+.toggle svg {
+  flex: none;
+  color: var(--color-ink-2);
+  transition: rotate 120ms ease;
+}
+
+.toggle[aria-expanded='true'] svg {
+  rotate: 90deg;
+}
+
+.toggle:hover {
+  color: var(--color-primary);
+}
+
+.account {
+  display: inline-block;
+  padding-inline-start: 24px;
+}
+
+.accountRow td {
+  background: var(--color-surface);
+  font-size: var(--font-size-help);
+}
+
+/* AD, AI, AQ y BG: encabezan sus líneas y llevan la suma. */
+.group td {
+  font-weight: 600;
+}
+
+.total td {
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+/* Total que cierra el estado: doble subrayado, como en el papel. */
+.grand_total td {
+  font-weight: 700;
+}
+
+.grand_total td:nth-child(n + 3) {
+  border-bottom: 4px double var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle svg {
+    transition: none;
+  }
+}

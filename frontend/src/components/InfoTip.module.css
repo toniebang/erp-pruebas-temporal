@@ -1,0 +1,40 @@
+.wrapper {
+  position: relative;
+  flex: none;
+}
+
+.button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+.button:is(:hover, [aria-expanded='true']) {
+  color: var(--color-primary);
+}
+
+.text {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 10;
+  width: min(320px, 60vw);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-block);
+  background: var(--color-bg);
+  color: var(--color-ink-2);
+  font-size: var(--font-size-label);
+  box-shadow: var(--shadow-popover);
+}
+
+.text[hidden] {
+  display: none;
+}

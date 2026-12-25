@@ -1,0 +1,1150 @@
+{
+  "date_from": "2026-01-01",
+  "date_to": "2026-12-31",
+  "currency": "XAF",
+  "last_posting_number": 19,
+  "last_registration_number": 19,
+  "generated_at": "2026-12-09T09:30:00+01:00",
+  "company": { "name": "Empresa Demo SA", "tax_id": "GE-000123" },
+  "fiscal_year": { "id": 2, "start_date": "2026-01-01", "end_date": "2026-12-31", "months": 12 },
+  "previous_fiscal_year": {
+    "id": 1,
+    "start_date": "2025-01-01",
+    "end_date": "2025-12-31",
+    "months": 12
+  },
+  "provisional": true,
+  "assets": [
+    {
+      "ref": "AD",
+      "kind": "group",
+      "label": "Inmovilizaciones intangibles",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "AE",
+      "kind": "line",
+      "label": "Gastos de desarrollo y prospección",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "AF",
+      "kind": "line",
+      "label": "Patentes, licencias, programas y derechos similares",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "AG",
+      "kind": "line",
+      "label": "Fondo de comercio y derecho de arrendamiento",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "AH",
+      "kind": "line",
+      "label": "Otras inmovilizaciones intangibles",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "AI",
+      "kind": "group",
+      "label": "Inmovilizaciones materiales",
+      "sign": "",
+      "gross": "6000000",
+      "depreciation": "1800000",
+      "amount": "4200000",
+      "previous": "5400000",
+      "accounts": []
+    },
+    {
+      "ref": "AJ",
+      "kind": "line",
+      "label": "Terrenos",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "AK",
+      "kind": "line",
+      "label": "Edificios",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "AL",
+      "kind": "line",
+      "label": "Acondicionamientos e instalaciones",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "AM",
+      "kind": "line",
+      "label": "Material, mobiliario y activos biológicos",
+      "sign": "",
+      "gross": "6000000",
+      "depreciation": "1800000",
+      "amount": "4200000",
+      "previous": "5400000",
+      "accounts": [
+        {
+          "account": 1,
+          "code": "2441",
+          "name": "Material de oficina",
+          "gross": "6000000",
+          "depreciation": "0",
+          "amount": "6000000",
+          "previous": "6000000"
+        },
+        {
+          "account": 2,
+          "code": "2844",
+          "name": "Amortizaciones de material y mobiliario",
+          "gross": "0",
+          "depreciation": "1800000",
+          "amount": "-1800000",
+          "previous": "-600000"
+        }
+      ]
+    },
+    {
+      "ref": "AN",
+      "kind": "line",
+      "label": "Material de transporte",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "AP",
+      "kind": "line",
+      "label": "Anticipos sobre inmovilizaciones",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "AQ",
+      "kind": "group",
+      "label": "Inmovilizaciones financieras",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "AR",
+      "kind": "line",
+      "label": "Títulos de participación",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "AS",
+      "kind": "line",
+      "label": "Otras inmovilizaciones financieras",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "AZ",
+      "kind": "total",
+      "label": "Total activo inmovilizado",
+      "sign": "",
+      "gross": "6000000",
+      "depreciation": "1800000",
+      "amount": "4200000",
+      "previous": "5400000",
+      "accounts": []
+    },
+    {
+      "ref": "BA",
+      "kind": "line",
+      "label": "Activo circulante HAO",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "BB",
+      "kind": "line",
+      "label": "Existencias y producción en curso",
+      "sign": "",
+      "gross": "1050000",
+      "depreciation": "0",
+      "amount": "1050000",
+      "previous": "1400000",
+      "accounts": [
+        {
+          "account": 3,
+          "code": "31",
+          "name": "Mercaderías",
+          "gross": "1050000",
+          "depreciation": "0",
+          "amount": "1050000",
+          "previous": "1400000"
+        }
+      ]
+    },
+    {
+      "ref": "BG",
+      "kind": "group",
+      "label": "Créditos y asimilados",
+      "sign": "",
+      "gross": "21427500",
+      "depreciation": "0",
+      "amount": "21427500",
+      "previous": "15605000",
+      "accounts": []
+    },
+    {
+      "ref": "BH",
+      "kind": "line",
+      "label": "Anticipos a proveedores",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "BI",
+      "kind": "line",
+      "label": "Clientes",
+      "sign": "",
+      "gross": "17235000",
+      "depreciation": "0",
+      "amount": "17235000",
+      "previous": "14375000",
+      "accounts": [
+        {
+          "account": 4,
+          "code": "4111",
+          "name": "Clientes",
+          "gross": "17235000",
+          "depreciation": "0",
+          "amount": "17235000",
+          "previous": "14375000"
+        }
+      ]
+    },
+    {
+      "ref": "BJ",
+      "kind": "line",
+      "label": "Otros créditos",
+      "sign": "",
+      "gross": "4192500",
+      "depreciation": "0",
+      "amount": "4192500",
+      "previous": "1230000",
+      "accounts": [
+        {
+          "account": 5,
+          "code": "4452",
+          "name": "IVA soportado sobre compras",
+          "gross": "4192500",
+          "depreciation": "0",
+          "amount": "4192500",
+          "previous": "1230000"
+        }
+      ]
+    },
+    {
+      "ref": "BK",
+      "kind": "total",
+      "label": "Total activo circulante",
+      "sign": "",
+      "gross": "22477500",
+      "depreciation": "0",
+      "amount": "22477500",
+      "previous": "17005000",
+      "accounts": []
+    },
+    {
+      "ref": "BQ",
+      "kind": "line",
+      "label": "Títulos de inversión a corto plazo",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "BR",
+      "kind": "line",
+      "label": "Valores por cobrar",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "BS",
+      "kind": "line",
+      "label": "Bancos, caja y asimilados",
+      "sign": "",
+      "gross": "20905000",
+      "depreciation": "0",
+      "amount": "20905000",
+      "previous": "17200000",
+      "accounts": [
+        {
+          "account": 6,
+          "code": "521",
+          "name": "Bancos locales",
+          "gross": "20905000",
+          "depreciation": "0",
+          "amount": "20905000",
+          "previous": "17200000"
+        }
+      ]
+    },
+    {
+      "ref": "BT",
+      "kind": "total",
+      "label": "Total tesorería de activo",
+      "sign": "",
+      "gross": "20905000",
+      "depreciation": "0",
+      "amount": "20905000",
+      "previous": "17200000",
+      "accounts": []
+    },
+    {
+      "ref": "BU",
+      "kind": "line",
+      "label": "Diferencias de conversión, activo",
+      "sign": "",
+      "gross": "0",
+      "depreciation": "0",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "BZ",
+      "kind": "grand_total",
+      "label": "Total activo",
+      "sign": "",
+      "gross": "49382500",
+      "depreciation": "1800000",
+      "amount": "47582500",
+      "previous": "39605000",
+      "accounts": []
+    }
+  ],
+  "liabilities": [
+    {
+      "ref": "CA",
+      "kind": "line",
+      "label": "Capital",
+      "sign": "",
+      "amount": "25000000",
+      "previous": "25000000",
+      "accounts": [
+        {
+          "account": 7,
+          "code": "1013",
+          "name": "Capital suscrito, exigido y desembolsado",
+          "amount": "25000000",
+          "previous": "25000000"
+        }
+      ]
+    },
+    {
+      "ref": "CB",
+      "kind": "line",
+      "label": "Capital suscrito no exigido",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "CD",
+      "kind": "line",
+      "label": "Primas ligadas al capital",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "CE",
+      "kind": "line",
+      "label": "Diferencias de revalorización",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "CF",
+      "kind": "line",
+      "label": "Reservas no disponibles",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "CG",
+      "kind": "line",
+      "label": "Reservas libres",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "CH",
+      "kind": "line",
+      "label": "Resultados anteriores pendientes de aplicación",
+      "sign": "",
+      "amount": "3000000",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "CJ",
+      "kind": "line",
+      "label": "Resultado neto del ejercicio",
+      "sign": "",
+      "amount": "3955000",
+      "previous": "3000000",
+      "accounts": []
+    },
+    {
+      "ref": "CL",
+      "kind": "line",
+      "label": "Subvenciones de inversión",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "CM",
+      "kind": "line",
+      "label": "Provisiones reglamentadas",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "CP",
+      "kind": "total",
+      "label": "Total fondos propios y asimilados",
+      "sign": "",
+      "amount": "31955000",
+      "previous": "28000000",
+      "accounts": []
+    },
+    {
+      "ref": "DA",
+      "kind": "line",
+      "label": "Préstamos y deudas financieras diversas",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "DB",
+      "kind": "line",
+      "label": "Deudas por arrendamiento financiero",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "DC",
+      "kind": "line",
+      "label": "Provisiones para riesgos y gastos",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "DD",
+      "kind": "total",
+      "label": "Total deudas financieras y asimiladas",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "DF",
+      "kind": "total",
+      "label": "Total recursos estables",
+      "sign": "",
+      "amount": "31955000",
+      "previous": "28000000",
+      "accounts": []
+    },
+    {
+      "ref": "DH",
+      "kind": "line",
+      "label": "Deudas circulantes HAO",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "DI",
+      "kind": "line",
+      "label": "Anticipos de clientes",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "DJ",
+      "kind": "line",
+      "label": "Proveedores de explotación",
+      "sign": "",
+      "amount": "8142500",
+      "previous": "9430000",
+      "accounts": [
+        {
+          "account": 8,
+          "code": "4011",
+          "name": "Proveedores",
+          "amount": "8142500",
+          "previous": "9430000"
+        }
+      ]
+    },
+    {
+      "ref": "DK",
+      "kind": "line",
+      "label": "Deudas fiscales y sociales",
+      "sign": "",
+      "amount": "7785000",
+      "previous": "2175000",
+      "accounts": [
+        {
+          "account": 9,
+          "code": "422",
+          "name": "Personal, remuneraciones debidas",
+          "amount": "450000",
+          "previous": "300000"
+        },
+        {
+          "account": 10,
+          "code": "4431",
+          "name": "IVA repercutido sobre ventas",
+          "amount": "7335000",
+          "previous": "1875000"
+        }
+      ]
+    },
+    {
+      "ref": "DM",
+      "kind": "line",
+      "label": "Otras deudas",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "DN",
+      "kind": "line",
+      "label": "Provisiones para riesgos a corto plazo",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "DP",
+      "kind": "total",
+      "label": "Total pasivo circulante",
+      "sign": "",
+      "amount": "15927500",
+      "previous": "11605000",
+      "accounts": []
+    },
+    {
+      "ref": "DQ",
+      "kind": "line",
+      "label": "Bancos, créditos de descuento",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "DR",
+      "kind": "line",
+      "label": "Bancos, entidades financieras y créditos de tesorería",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "DT",
+      "kind": "total",
+      "label": "Total tesorería de pasivo",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "DV",
+      "kind": "line",
+      "label": "Diferencias de conversión, pasivo",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "DZ",
+      "kind": "grand_total",
+      "label": "Total pasivo",
+      "sign": "",
+      "amount": "47882500",
+      "previous": "39605000",
+      "accounts": []
+    }
+  ],
+  "income": [
+    {
+      "ref": "TA",
+      "kind": "line",
+      "label": "Ventas de mercancías",
+      "sign": "+",
+      "amount": "31200000",
+      "previous": "12500000",
+      "accounts": [
+        {
+          "account": 11,
+          "code": "701",
+          "name": "Ventas de mercaderías",
+          "amount": "31200000",
+          "previous": "12500000"
+        }
+      ]
+    },
+    {
+      "ref": "RA",
+      "kind": "line",
+      "label": "Compras de mercancías",
+      "sign": "-",
+      "amount": "-19750000",
+      "previous": "-8200000",
+      "accounts": [
+        {
+          "account": 12,
+          "code": "601",
+          "name": "Compras de mercaderías",
+          "amount": "-19750000",
+          "previous": "-8200000"
+        }
+      ]
+    },
+    {
+      "ref": "RB",
+      "kind": "line",
+      "label": "Variación de existencias de mercancías",
+      "sign": "-/+",
+      "amount": "-350000",
+      "previous": "1400000",
+      "accounts": [
+        {
+          "account": 13,
+          "code": "6031",
+          "name": "Variaciones de existencias de mercaderías",
+          "amount": "-350000",
+          "previous": "1400000"
+        }
+      ]
+    },
+    {
+      "ref": "XA",
+      "kind": "total",
+      "label": "Margen comercial",
+      "sign": "",
+      "amount": "11100000",
+      "previous": "5700000",
+      "accounts": []
+    },
+    {
+      "ref": "TB",
+      "kind": "line",
+      "label": "Ventas de productos fabricados",
+      "sign": "+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "TC",
+      "kind": "line",
+      "label": "Trabajos y servicios vendidos",
+      "sign": "+",
+      "amount": "5200000",
+      "previous": "0",
+      "accounts": [
+        {
+          "account": 14,
+          "code": "7061",
+          "name": "Servicios vendidos en la región",
+          "amount": "5200000",
+          "previous": "0"
+        }
+      ]
+    },
+    {
+      "ref": "TD",
+      "kind": "line",
+      "label": "Ingresos accesorios",
+      "sign": "+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "XB",
+      "kind": "total",
+      "label": "Volumen de negocio",
+      "sign": "",
+      "amount": "36400000",
+      "previous": "12500000",
+      "accounts": []
+    },
+    {
+      "ref": "TE",
+      "kind": "line",
+      "label": "Variación de la producción almacenada",
+      "sign": "-/+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "TF",
+      "kind": "line",
+      "label": "Producción inmovilizada",
+      "sign": "+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "TG",
+      "kind": "line",
+      "label": "Subvenciones de explotación",
+      "sign": "+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "TH",
+      "kind": "line",
+      "label": "Otros ingresos",
+      "sign": "+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "TI",
+      "kind": "line",
+      "label": "Transferencias de gastos de explotación",
+      "sign": "+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "RC",
+      "kind": "line",
+      "label": "Compras de materias primas y suministros",
+      "sign": "-",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "RD",
+      "kind": "line",
+      "label": "Variación de existencias de materias primas y suministros",
+      "sign": "-/+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "RE",
+      "kind": "line",
+      "label": "Otras compras",
+      "sign": "-",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "RF",
+      "kind": "line",
+      "label": "Variación de existencias de otros aprovisionamientos",
+      "sign": "-/+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "RG",
+      "kind": "line",
+      "label": "Transportes",
+      "sign": "-",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "RH",
+      "kind": "line",
+      "label": "Servicios exteriores",
+      "sign": "-",
+      "amount": "-3745000",
+      "previous": "0",
+      "accounts": [
+        {
+          "account": 15,
+          "code": "6222",
+          "name": "Alquileres de edificios",
+          "amount": "-3600000",
+          "previous": "0"
+        },
+        {
+          "account": 16,
+          "code": "631",
+          "name": "Gastos bancarios",
+          "amount": "-145000",
+          "previous": "0"
+        }
+      ]
+    },
+    {
+      "ref": "RI",
+      "kind": "line",
+      "label": "Impuestos y tasas",
+      "sign": "-",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "RJ",
+      "kind": "line",
+      "label": "Otros gastos",
+      "sign": "-",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "XC",
+      "kind": "total",
+      "label": "Valor añadido",
+      "sign": "",
+      "amount": "12555000",
+      "previous": "5700000",
+      "accounts": []
+    },
+    {
+      "ref": "RK",
+      "kind": "line",
+      "label": "Gastos de personal",
+      "sign": "-",
+      "amount": "-7400000",
+      "previous": "-2100000",
+      "accounts": [
+        {
+          "account": 17,
+          "code": "661",
+          "name": "Remuneraciones del personal nacional",
+          "amount": "-7400000",
+          "previous": "-2100000"
+        }
+      ]
+    },
+    {
+      "ref": "XD",
+      "kind": "total",
+      "label": "Excedente bruto de explotación",
+      "sign": "",
+      "amount": "5155000",
+      "previous": "3600000",
+      "accounts": []
+    },
+    {
+      "ref": "TJ",
+      "kind": "line",
+      "label": "Reversiones de amortizaciones, provisiones y deterioros",
+      "sign": "+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "RL",
+      "kind": "line",
+      "label": "Dotaciones a amortizaciones, provisiones y deterioros",
+      "sign": "-",
+      "amount": "-1200000",
+      "previous": "-600000",
+      "accounts": [
+        {
+          "account": 18,
+          "code": "6813",
+          "name": "Dotaciones a la amortización de inmovilizaciones materiales",
+          "amount": "-1200000",
+          "previous": "-600000"
+        }
+      ]
+    },
+    {
+      "ref": "XE",
+      "kind": "total",
+      "label": "Resultado de explotación",
+      "sign": "",
+      "amount": "3955000",
+      "previous": "3000000",
+      "accounts": []
+    },
+    {
+      "ref": "TK",
+      "kind": "line",
+      "label": "Ingresos financieros y asimilados",
+      "sign": "+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "TL",
+      "kind": "line",
+      "label": "Reversiones de provisiones y deterioros financieros",
+      "sign": "+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "TM",
+      "kind": "line",
+      "label": "Transferencias de gastos financieros",
+      "sign": "+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "RM",
+      "kind": "line",
+      "label": "Gastos financieros y asimilados",
+      "sign": "-",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "RN",
+      "kind": "line",
+      "label": "Dotaciones a provisiones y deterioros financieros",
+      "sign": "-",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "XF",
+      "kind": "total",
+      "label": "Resultado financiero",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "XG",
+      "kind": "total",
+      "label": "Resultado de las actividades ordinarias",
+      "sign": "",
+      "amount": "3955000",
+      "previous": "3000000",
+      "accounts": []
+    },
+    {
+      "ref": "TN",
+      "kind": "line",
+      "label": "Ingresos por venta de inmovilizado",
+      "sign": "+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "TO",
+      "kind": "line",
+      "label": "Otros ingresos HAO",
+      "sign": "+",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "RO",
+      "kind": "line",
+      "label": "Valor contable del inmovilizado vendido",
+      "sign": "-",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "RP",
+      "kind": "line",
+      "label": "Otros gastos HAO",
+      "sign": "-",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "XH",
+      "kind": "total",
+      "label": "Resultado fuera de las actividades ordinarias",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "RQ",
+      "kind": "line",
+      "label": "Participación de los trabajadores",
+      "sign": "-",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "RS",
+      "kind": "line",
+      "label": "Impuestos sobre el resultado",
+      "sign": "-",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "XI",
+      "kind": "grand_total",
+      "label": "Resultado neto",
+      "sign": "",
+      "amount": "3955000",
+      "previous": "3000000",
+      "accounts": []
+    }
+  ],
+  "unassigned": [
+    {
+      "account": 19,
+      "code": "585",
+      "name": "Traspasos de fondos",
+      "reason": "no_line",
+      "balance": "300000",
+      "previous": "0"
+    }
+  ],
+  "shared_accounts": [],
+  "checks": {
+    "difference": "-300000",
+    "pending_result": "3000000",
+    "customers_in_credit": "500000",
+    "suppliers_in_debit": "0"
+  },
+  "previous_checks": {
+    "difference": "0",
+    "pending_result": "0",
+    "customers_in_credit": "0",
+    "suppliers_in_debit": "0"
+  },
+  "closing_entries": [{ "id": 12, "number": "OD-2026-000012" }],
+  "mixed_entries": []
+}

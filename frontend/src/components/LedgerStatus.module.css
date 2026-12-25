@@ -1,0 +1,28 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: var(--space-2);
+  color: var(--color-ok);
+  font-family: var(--font-table);
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.status svg {
+  flex: none;
+}
+.status[data-state='inactive'] {
+  color: var(--color-ink-2);
+}
+.status[data-state='draft'] {
+  color: color-mix(in srgb, var(--color-warn-text) 70%, var(--color-warn-border));
+}
+.status[data-state='reversal'] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--color-error);
+  white-space: normal;
+  font-weight: 500;
+}

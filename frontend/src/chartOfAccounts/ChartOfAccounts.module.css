@@ -1,0 +1,166 @@
+.page {
+  max-width: var(--content-max-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.toolbar {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.search {
+  flex: 1 1 280px;
+}
+
+.count {
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+  margin-top: calc(-1 * var(--space-3));
+}
+
+/* Código sangrado según la profundidad en el plan (16 px por nivel). */
+.code {
+  display: inline-block;
+  font-weight: 600;
+}
+
+.code[data-depth='1'] {
+  padding-left: var(--space-4);
+}
+
+.code[data-depth='2'] {
+  padding-left: calc(2 * var(--space-4));
+}
+
+.code[data-depth='3'] {
+  padding-left: calc(3 * var(--space-4));
+}
+
+.code[data-depth='4'] {
+  padding-left: calc(4 * var(--space-4));
+}
+
+.code[data-depth='5'] {
+  padding-left: calc(5 * var(--space-4));
+}
+
+.code[data-depth='6'] {
+  padding-left: calc(6 * var(--space-4));
+}
+
+/* Flecha de cada rama; ocupa lo mismo que el hueco de las cuentas sin subcuentas. */
+.branch,
+.branchGap {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: var(--space-1);
+  vertical-align: middle;
+}
+
+.branch {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+.branch:hover {
+  background: var(--color-surface-2, var(--color-border));
+  color: var(--color-ink);
+}
+
+.branch svg {
+  transition: rotate 120ms ease;
+}
+
+.branch[aria-expanded='true'] svg {
+  rotate: 90deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .branch svg {
+    transition: none;
+  }
+}
+
+/* Cuentas de primer nivel (clases): nombre en negrita, como en el plan impreso. */
+.className {
+  font-weight: 600;
+}
+
+.rowActions {
+  display: inline-flex;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.rowButton {
+  padding: 0 var(--space-3);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.muted {
+  color: var(--color-ink-2);
+}
+
+.warning {
+  font-size: var(--font-size-label);
+  color: var(--color-error);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-block);
+}
+
+.emptyActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+/* «Ver más» bajo una búsqueda larga. */
+.more {
+  align-self: center;
+}
+
+/* Cuentas de la empresa que no reciben subcuentas oficiales o que cambian de sitio. */
+.skipped {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: 240px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.skipped li {
+  display: flex;
+  flex-direction: column;
+}
+
+.skippedCodes {
+  color: var(--color-ink-2);
+  font-size: var(--font-size-label);
+}
