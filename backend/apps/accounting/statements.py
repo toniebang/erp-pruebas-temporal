@@ -31,7 +31,7 @@ from __future__ import annotations
 
 import datetime
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 
 from django.db.models import F, Q, Sum
@@ -39,7 +39,7 @@ from django.db.models.functions import Substr
 
 from apps.core.models import Company, User
 
-from . import reports
+from . import cash_flow, reports
 from . import statement_layout as layout
 from .models import ZERO, Account, FiscalYear, JournalEntry, JournalEntryLine, PeriodStatus
 
@@ -115,6 +115,7 @@ class YearChecks:
     pending_result: Decimal  # resultados anteriores sin aplicar, dentro de CH
     customers_in_credit: Decimal
     suppliers_in_debit: Decimal
+    cash_difference: Decimal = ZERO  # tesorería del balance − la de los flujos (ZH)
 
 
 @dataclass(frozen=True)
@@ -128,10 +129,12 @@ class FinancialStatements:
     previous_year: FiscalYear | None
     closing_entries: list[EntryRef]  # del ejercicio, fuera de la cuenta de resultados
     mixed_entries: list[EntryRef]  # del ejercicio, dudosos: ver ``_classify_entries``
+    cash_entries: list[EntryRef]  # del ejercicio, dudosos en los flujos: ``cash_flow``
     provisional: bool  # el ejercicio tiene periodos sin cerrar
     assets: list[StatementRow]
     liabilities: list[StatementRow]
     income: list[StatementRow]
+    cash_flows: list[StatementRow]
     unassigned: list[Unassigned]
     shared_accounts: list[str]  # deterioros que podrían repartirse entre varias líneas
     checks: YearChecks
@@ -172,19 +175,25 @@ def _classify_entries(ctx, year: FiscalYear) -> tuple[list[int], list[EntryRef],
     - Dudoso: mezcla clases 6 a 8 con 11, 12 o 13 y no es un cierre (saldar contra la 12,
       o con el impuesto dentro). No se adivina: cuenta como operación y se avisa.
     Los que ya están anulados del todo no se citan."""
-    originals = JournalEntryLine.objects.filter(
-        company_id=ctx.company_id,
-        entry_id__in=reports._lines(ctx)
+    # Por pasos y no con subconsultas: con las tablas recién cargadas (sin estadísticas)
+    # PostgreSQL cruza las líneas consigo mismas y tarda minutos con cientos de asientos.
+    # Son pocos asientos: los que tocan 11, 12 o 13.
+    equity = list(
+        Account.objects.filter(company_id=ctx.company_id)
+        .annotate(group=Substr("code", 1, 2))
+        .filter(group__in=("11", "12", YEAR_RESULT))
+        .values_list("id", flat=True)
+    )
+    candidates = set(
+        reports._lines(ctx)
         .filter(
             entry__date__lte=year.end_date,
             entry__reversal_of__isnull=True,
-            account_id__in=Account.objects.filter(company_id=ctx.company_id)
-            .annotate(group=Substr("code", 1, 2))
-            .filter(group__in=("11", "12", YEAR_RESULT))
-            .values("id"),
+            account_id__in=equity,
         )
-        .values("entry_id"),
+        .values_list("entry_id", flat=True)
     )
+    originals = JournalEntryLine.objects.filter(company_id=ctx.company_id, entry_id__in=candidates)
     codes: dict[int, set[str]] = defaultdict(set)
     for entry_id, code in originals.values_list("entry_id", "account__code"):
         codes[entry_id].add(code)
@@ -198,21 +207,23 @@ def _classify_entries(ctx, year: FiscalYear) -> tuple[list[int], list[EntryRef],
         reports._entries(ctx).filter(reversal_of_id__in=closing).values_list("id", flat=True)
     )
 
-    def refs(ids: set[int]) -> list[EntryRef]:
-        entries = (
-            reports._entries(ctx)
-            .filter(pk__in=ids, date__gte=year.start_date, date__lte=year.end_date)
-            .exclude(
-                pk__in=JournalEntry.objects.filter(
-                    company_id=ctx.company_id, reversal_of_id__in=ids, is_partial=False
-                ).values("reversal_of_id")
-            )
-            .select_related("journal")
-            .order_by("date", "posting_number")[:MAX_LISTED_ENTRIES]
-        )
-        return [EntryRef(entry.pk, entry.number) for entry in entries]
+    return sorted(closing | corrections), _refs(ctx, year, closing), _refs(ctx, year, mixed)
 
-    return sorted(closing | corrections), refs(closing), refs(mixed)
+
+def _refs(ctx, year: FiscalYear, ids: set[int]) -> list[EntryRef]:
+    """Asientos del ejercicio que se citan en un aviso, sin los anulados del todo."""
+    entries = (
+        reports._entries(ctx)
+        .filter(pk__in=ids, date__gte=year.start_date, date__lte=year.end_date)
+        .exclude(
+            pk__in=JournalEntry.objects.filter(
+                company_id=ctx.company_id, reversal_of_id__in=ids, is_partial=False
+            ).values("reversal_of_id")
+        )
+        .select_related("journal")
+        .order_by("date", "posting_number")[:MAX_LISTED_ENTRIES]
+    )
+    return [EntryRef(entry.pk, entry.number) for entry in entries]
 
 
 def _net(condition: Q | None = None) -> Sum:
@@ -220,8 +231,9 @@ def _net(condition: Q | None = None) -> Sum:
 
 
 def _party_nets(ctx, year: FiscalYear, previous: FiscalYear | None) -> dict:
-    """``{cuenta: [(saldo, saldo anterior), ...]}``, un par por tercero (y otro para las
-    líneas sin tercero), de las cuentas que lo exigen, de proveedores y de clientes."""
+    """``{cuenta: [(saldo, anterior, al empezar el anterior), ...]}``, uno por tercero (y
+    otro para las líneas sin tercero), de las cuentas que lo exigen, de proveedores y de
+    clientes."""
     rows = (
         reports._lines(ctx)
         .filter(
@@ -234,17 +246,22 @@ def _party_nets(ctx, year: FiscalYear, previous: FiscalYear | None) -> dict:
         .annotate(
             closing=_net(),
             before=_net(_until(previous)),
+            origin=_net(_before(previous)),
         )
         .order_by()
     )
-    result: dict[int, list[tuple[Decimal, Decimal]]] = defaultdict(list)
+    result: dict[int, list[tuple[Decimal, ...]]] = defaultdict(list)
     for row in rows:
-        result[row["account_id"]].append((row["closing"], row["before"]))
+        result[row["account_id"]].append((row["closing"], row["before"], row["origin"]))
     return result
 
 
 def _until(year: FiscalYear | None) -> Q:
     return Q(entry__date__lte=year.end_date if year else datetime.date.min)
+
+
+def _before(year: FiscalYear | None) -> Q:
+    return Q(entry__date__lt=year.start_date if year else datetime.date.min)
 
 
 def _shared_target(
@@ -359,6 +376,7 @@ def financial_statements(*, user: User, fiscal_year: int) -> FinancialStatements
         .annotate(
             closing=_net(),
             before=_net(_until(previous)),
+            origin=_net(_before(previous)),
             result=_net(within(year)),
             result_before=_net(within(previous)),
         )
@@ -373,7 +391,20 @@ def financial_statements(*, user: User, fiscal_year: int) -> FinancialStatements
     by_party = _party_nets(ctx, year, previous)
 
     with reports._exact():
-        report = _build(accounts, sums, by_party, has_previous=previous is not None)
+        columns, report = _build(accounts, sums, by_party, has_previous=previous is not None)
+        # Cada ejercicio empieza donde acaba el anterior: columnas [pedido, anterior, origen].
+        flows = [
+            cash_flow.flows(ctx, accounts, item, closing_ids, columns[n + 1], columns[n])
+            for n, item in enumerate(filter(None, (year, previous)))
+        ]
+        report["cash_flows"] = [
+            StatementRow(row, *(Amounts(value=item.values[row.ref]) for item in flows), [])
+            if previous
+            else StatementRow(row, Amounts(value=flows[0].values[row.ref]), NOTHING, [])
+            for row in layout.CASH_FLOWS
+        ]
+        for key, item in zip(("checks", "previous_checks"), flows, strict=False):
+            report[key] = replace(report[key], cash_difference=reports._amount(item.difference))
     return FinancialStatements(
         company_name=company.name,
         tax_id=company.tax_id,
@@ -384,12 +415,14 @@ def financial_statements(*, user: User, fiscal_year: int) -> FinancialStatements
         previous_year=previous,
         closing_entries=closing_entries,
         mixed_entries=mixed_entries,
+        cash_entries=_refs(ctx, year, flows[0].mixed_entries),
         provisional=year.periods.exclude(status=PeriodStatus.CLOSED).exists(),
         **report,
     )
 
 
-def _build(accounts: dict, sums: list[dict], by_party: dict, *, has_previous: bool) -> dict:
+def _build(accounts: dict, sums: list[dict], by_party: dict, *, has_previous: bool) -> tuple:
+    """Columnas [ejercicio, anterior, inicio del anterior] y las partes del informe."""
     codes = {account["code"] for account in accounts.values()}
     doubtful: set[str] = set()
 
@@ -417,7 +450,8 @@ def _build(accounts: dict, sums: list[dict], by_party: dict, *, has_previous: bo
     columns = []
     checks = []
     for index, (closing_key, result_key) in enumerate(
-        (("closing", "result"), ("before", "result_before"))
+        # Del inicio del ejercicio anterior solo se usa el balance, para los flujos.
+        (("closing", "result"), ("before", "result_before"), ("origin", None))
     ):
         column = _Column()
         contra_ref = contra_ref_for(closing_key)
@@ -429,7 +463,7 @@ def _build(accounts: dict, sums: list[dict], by_party: dict, *, has_previous: bo
             account = accounts[account_id]
             code, net = account["code"], row[closing_key]
             if code.startswith(RESULT_CLASSES):
-                movement = row[result_key]
+                movement = row[result_key] if result_key else ZERO
                 unclosed += net
                 year_result += movement
                 ref, _ = layout.match(layout.RESULT, code)
@@ -469,10 +503,7 @@ def _build(accounts: dict, sums: list[dict], by_party: dict, *, has_previous: bo
                 suppliers_in_debit=reports._amount(suppliers),
             )
         )
-        if not has_previous:
-            columns.append((_Column(), _column_values(_Column())))
-            break
-    (current, values), (before, values_before) = columns
+    (current, values), (before, values_before), _origin = columns
 
     details: dict[str, list[AccountDetail]] = defaultdict(list)
     for ref, account_id in sorted(
@@ -506,7 +537,7 @@ def _build(accounts: dict, sums: list[dict], by_party: dict, *, has_previous: bo
             key=lambda key: (accounts[key[0]]["code"], key[1]),
         )
     ]
-    return {
+    return columns, {
         "assets": rows(layout.ASSETS),
         "liabilities": rows(layout.LIABILITIES),
         "income": rows(layout.INCOME),

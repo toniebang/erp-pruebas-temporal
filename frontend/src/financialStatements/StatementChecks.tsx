@@ -16,20 +16,21 @@ import styles from './FinancialStatements.module.css';
 
 /**
  * Avisos sobre las cifras: qué se ha quedado fuera o conviene revisar, y cómo. Los que solo
- * tocan líneas del balance no salen en la cuenta de resultados.
+ * tocan un estado salen solo en su pestaña.
  */
 export function StatementChecks({
   report,
-  balance,
+  tab,
 }: {
   report: FinancialStatements;
-  balance: boolean;
+  tab: 'balance' | 'income' | 'cash';
 }) {
   const { t } = useTranslation();
   const format = useFormat();
   const amount = (value: string) =>
     format.amount(value, { currency: report.currency, withCurrencyCode: true });
-  const { checks, unassigned, sharedAccounts, mixedEntries, closingEntries } = report;
+  const { checks, unassigned, sharedAccounts, mixedEntries, closingEntries, cashEntries } = report;
+  const balance = tab === 'balance';
   const line = (statement: 'assets' | 'liabilities', ref: string) =>
     lineByRef(report[statement], ref).label;
   const describe = (account: UnassignedAccount) => {
@@ -68,10 +69,22 @@ export function StatementChecks({
           </p>
         </Notice>
       )}
-      {!balance && closingEntries.length > 0 && (
+      {tab === 'income' && closingEntries.length > 0 && (
         <Notice>
           <p>
             {t('statements.checks.closing')} <EntryLinks entries={closingEntries} />
+          </p>
+        </Notice>
+      )}
+      {tab === 'cash' && !isZeroAmount(checks.cashDifference) && (
+        <Notice variant="warning">
+          {t('statements.checks.cashDifference', { amount: amount(checks.cashDifference) })}
+        </Notice>
+      )}
+      {tab === 'cash' && cashEntries.length > 0 && (
+        <Notice variant="warning">
+          <p>
+            {t('statements.checks.cash')} <EntryLinks entries={cashEntries} />
           </p>
         </Notice>
       )}

@@ -680,6 +680,195 @@ INCOME = (
     ),
 )
 
+# Modelo de la p. 997. Los pagos van en negativo. Cálculo: ``apps.accounting.cash_flow``.
+CASH_FLOWS = (
+    Row(
+        "ZA",
+        TOTAL,
+        "Tesorería neta al empezar el ejercicio",
+        "Trésorerie nette au 1er janvier",
+        "Net cash at the start of the year",
+    ),
+    Row(
+        "FA",
+        LINE,
+        "Capacidad de autofinanciación global",
+        "Capacité d'autofinancement globale (CAFG)",
+        "Cash flow from operations before working capital",
+    ),
+    Row(
+        "FB",
+        LINE,
+        "Variación del activo circulante HAO",
+        "Variation de l'actif circulant HAO",
+        "Change in non-ordinary (HAO) current assets",
+    ),
+    Row("FC", LINE, "Variación de existencias", "Variation des stocks", "Change in inventories"),
+    Row("FD", LINE, "Variación de créditos", "Variation des créances", "Change in receivables"),
+    Row(
+        "FE",
+        LINE,
+        "Variación del pasivo circulante",
+        "Variation du passif circulant",
+        "Change in current liabilities",
+    ),
+    Row(
+        "ZB",
+        TOTAL,
+        "Flujo de las actividades operativas",
+        "Flux de trésorerie provenant des activités opérationnelles",
+        "Cash flow from operating activities",
+        (
+            "FA",
+            "FB",
+            "FC",
+            "FD",
+            "FE",
+        ),
+    ),
+    Row(
+        "FF",
+        LINE,
+        "Pagos por compra de inmovilizado intangible",
+        "Décaissements liés aux acquisitions d'immobilisations incorporelles",
+        "Payments for intangible assets",
+    ),
+    Row(
+        "FG",
+        LINE,
+        "Pagos por compra de inmovilizado material",
+        "Décaissements liés aux acquisitions d'immobilisations corporelles",
+        "Payments for property, plant and equipment",
+    ),
+    Row(
+        "FH",
+        LINE,
+        "Pagos por compra de inmovilizado financiero",
+        "Décaissements liés aux acquisitions d'immobilisations financières",
+        "Payments for financial fixed assets",
+    ),
+    Row(
+        "FI",
+        LINE,
+        "Cobros por venta de inmovilizado intangible y material",
+        "Encaissements liés aux cessions d'immobilisations incorporelles et corporelles",
+        "Proceeds from sale of intangible and tangible assets",
+    ),
+    Row(
+        "FJ",
+        LINE,
+        "Cobros por venta de inmovilizado financiero",
+        "Encaissements liés aux cessions d'immobilisations financières",
+        "Proceeds from financial fixed assets",
+    ),
+    Row(
+        "ZC",
+        TOTAL,
+        "Flujo de las actividades de inversión",
+        "Flux de trésorerie provenant des activités d'investissement",
+        "Cash flow from investing activities",
+        (
+            "FF",
+            "FG",
+            "FH",
+            "FI",
+            "FJ",
+        ),
+    ),
+    Row(
+        "FK",
+        LINE,
+        "Ampliaciones de capital con aportaciones nuevas",
+        "Augmentations de capital par apports nouveaux",
+        "Capital increases from new contributions",
+    ),
+    Row(
+        "FL",
+        LINE,
+        "Subvenciones de inversión cobradas",
+        "Subventions d'investissement reçues",
+        "Investment grants received",
+    ),
+    Row(
+        "FM", LINE, "Retiradas de capital", "Prélèvements sur le capital", "Withdrawals of capital"
+    ),
+    Row("FN", LINE, "Dividendos pagados", "Dividendes versés", "Dividends paid"),
+    Row(
+        "ZD",
+        TOTAL,
+        "Flujo de los fondos propios",
+        "Flux de trésorerie provenant des capitaux propres",
+        "Cash flow from equity",
+        (
+            "FK",
+            "FL",
+            "FM",
+            "FN",
+        ),
+    ),
+    Row("FO", LINE, "Préstamos recibidos", "Emprunts", "Loans received"),
+    Row(
+        "FP",
+        LINE,
+        "Otras deudas financieras recibidas",
+        "Autres dettes financières",
+        "Other financial liabilities received",
+    ),
+    Row(
+        "FQ",
+        LINE,
+        "Devoluciones de préstamos y otras deudas financieras",
+        "Remboursements des emprunts et autres dettes financières",
+        "Repayments of loans and other financial liabilities",
+    ),
+    Row(
+        "ZE",
+        TOTAL,
+        "Flujo de la financiación ajena",
+        "Flux de trésorerie provenant des capitaux étrangers",
+        "Cash flow from borrowings",
+        (
+            "FO",
+            "FP",
+            "FQ",
+        ),
+    ),
+    Row(
+        "ZF",
+        TOTAL,
+        "Flujo de las actividades de financiación",
+        "Flux de trésorerie provenant des activités de financement",
+        "Cash flow from financing activities",
+        (
+            "ZD",
+            "ZE",
+        ),
+    ),
+    Row(
+        "ZG",
+        TOTAL,
+        "Variación de la tesorería neta",
+        "Variation de la trésorerie nette de la période",
+        "Net change in cash",
+        (
+            "ZB",
+            "ZC",
+            "ZF",
+        ),
+    ),
+    Row(
+        "ZH",
+        GRAND_TOTAL,
+        "Tesorería neta al cierre del ejercicio",
+        "Trésorerie nette au 31 décembre",
+        "Net cash at the end of the year",
+        (
+            "ZA",
+            "ZG",
+        ),
+    ),
+)
+
 
 def _by_prefix(table: dict[str | None, str]) -> dict[str, str | None]:
     return {prefix: ref for ref, prefixes in table.items() for prefix in prefixes.split()}

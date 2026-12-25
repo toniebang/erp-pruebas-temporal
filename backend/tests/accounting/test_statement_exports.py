@@ -114,7 +114,7 @@ class Sheets:
 # ------------------------------------------------------------------------ cifras
 
 
-def test_pdf_has_the_three_statements_with_heading_on_every_page(api, trading):
+def test_pdf_has_every_statement_with_heading_on_every_page(api, trading):
     response = get(api, trading.year(2026))
     assert response.status_code == 200
     assert response["Content-Type"] == "application/pdf"
@@ -124,9 +124,11 @@ def test_pdf_has_the_three_statements_with_heading_on_every_page(api, trading):
         response["Content-Disposition"],
     )
     texts = pages(response)
-    assert len(texts) == 3
+    assert len(texts) == 4
     for text, title in zip(
-        texts, ("Balance: activo", "Balance: pasivo", "Cuenta de resultados"), strict=True
+        texts,
+        ("Balance: activo", "Balance: pasivo", "Cuenta de resultados", "Flujos de tesorería"),
+        strict=True,
     ):
         assert title in text
         assert trading.company.name in text
@@ -142,7 +144,7 @@ def test_pdf_and_excel_show_the_figures_of_the_report(api, trading):
     report = trading.report()
     text = " ".join(pages(get(api, year)))
     book = Sheets(get(api, year, file_type="xlsx").content)
-    assert book.names == ["Activo", "Pasivo", "Resultados", "Detalle por cuenta"]
+    assert book.names == ["Activo", "Pasivo", "Resultados", "Flujos", "Detalle por cuenta"]
     for statement, sheet in zip(statement_exports.STATEMENTS, book.names, strict=False):
         for item in getattr(report, statement):
             values = [item.current.value, item.previous.value]
@@ -217,6 +219,16 @@ def test_notices_go_apart_and_every_page_says_so(api, trading):
     assert any("475 Cuenta 475" in row[0] for row in book.rows("Avisos") if row)
 
 
+def test_cash_flow_notices(api, books):
+    books.move("585", "521", 700)
+    mixed = books.entry(("2441", 100), ("521", -20), ("162", -80))
+    text = pages(get(api, books.year(2026)))[-1]
+    assert "no coincide con la del balance. Diferencia: -700 XAF" in text
+    assert f"movimientos del año: {mixed.number}." in text
+    book = Sheets(get(api, books.year(2026), file_type="xlsx").content)
+    assert book.line("Flujos", "FG")[2:] == [D(-100), None]
+
+
 def test_line_cited_by_a_notice_is_printed_even_at_zero(api, books):
     first, second = (_party(books, name, is_customer=True) for name in ("C1", "C2"))
     with company_context(books.company):
@@ -248,9 +260,9 @@ def test_notices_are_computed_once_per_file(api, books, monkeypatch):
         lambda self: calls.append(1) or original(self),
     )
     books.move("585", "701", 1_000)
-    assert len(pages(get(api, books.year(2026)))) == 4
+    assert len(pages(get(api, books.year(2026)))) == 5
     # Una por cada estado, otra para contar las filas de cada uno y una para los avisos.
-    assert len(calls) == 7
+    assert len(calls) == 9
 
 
 def test_long_statement_repeats_the_heading(api, trading, monkeypatch):
@@ -274,7 +286,10 @@ def test_languages(api, trading, language):
     book = Sheets(get(api, trading.year(2026), language=language, file_type="xlsx").content)
     assert book.names == [
         texts[key]
-        for key in ("assets_sheet", "liabilities_sheet", "income_sheet", "accounts_sheet")
+        for key in (
+            *(f"{statement}_sheet" for statement in statement_exports.STATEMENTS),
+            "accounts_sheet",
+        )
     ]
 
 

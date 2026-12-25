@@ -1107,11 +1107,12 @@
   },
   "statements": {
     "title": "États financiers",
-    "intro": "Bilan et compte de résultat d’un exercice selon le SYSCOHADA, avec l’exercice précédent en regard.",
+    "intro": "Bilan, compte de résultat et flux de trésorerie d’un exercice selon le SYSCOHADA, avec l’exercice précédent en regard.",
     "tabs": {
       "label": "États financiers",
       "balance": "Bilan",
-      "income": "Compte de résultat"
+      "income": "Compte de résultat",
+      "cash": "Flux de trésorerie"
     },
     "year": "Exercice",
     "zero": "Lignes sans montant",
@@ -1133,6 +1134,7 @@
     "accounts": "Comptes de « {{name}} »",
     "empty": "Aucun montant pour cet exercice.",
     "incomeNote": "Les produits sont en positif et les charges en négatif.",
+    "cashNote": "Les encaissements sont en positif et les décaissements en négatif.",
     "kpi": {
       "summary": "Résumé des états financiers",
       "assets": "Total actif",
@@ -1152,7 +1154,9 @@
       "suppliers": "Des fournisseurs ont un solde débiteur de {{amount}}, actuellement déduit de « {{line}} ». Pour le présenter à part, virez-le au compte 409.",
       "shared": "La dépréciation de ces comptes peut concerner plusieurs lignes et figure dans celle au montant le plus élevé : {{codes}}. Pour la répartir, utilisez des sous-comptes avec la même terminaison que le bien (29193 pour le 2193).",
       "mixed": "Ces écritures mêlent des charges ou des produits aux comptes 11, 12 ou 13. Elles comptent comme opérations de l’exercice et peuvent fausser le résultat. Pour l’écriture d’ouverture, c’est normal ; une écriture de clôture ne doit utiliser que le 13 et les classes 6 à 8 :",
-      "closing": "Les écritures qui soldent les charges et les produits par le compte 13 ne sont pas comptées :"
+      "closing": "Les écritures qui soldent les charges et les produits par le compte 13 ne sont pas comptées :",
+      "cashDifference": "La trésorerie issue des flux ne correspond pas à celle du bilan. Écart : {{amount}}. Il vient en général de comptes sans ligne : il disparaît une fois ceux-ci corrigés.",
+      "cash": "On ne sait pas quelle part de ces écritures a été payée ou encaissée : elles mêlent de la trésorerie et d’autres opérations d’investissement ou de financement, ou passent directement des comptes 11, 12 ou 13 à la trésorerie. Leurs montants comptent en entier. Pour l’écriture d’ouverture, ses soldes apparaissent comme des mouvements de l’année ; sinon, séparez-la en plusieurs écritures :"
     },
     "download": {
       "button": "Télécharger",

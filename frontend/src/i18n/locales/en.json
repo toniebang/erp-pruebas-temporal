@@ -1107,11 +1107,12 @@
   },
   "statements": {
     "title": "Financial statements",
-    "intro": "Balance sheet and income statement for a fiscal year under SYSCOHADA, with the previous year alongside.",
+    "intro": "Balance sheet, income statement and cash flows for a fiscal year under SYSCOHADA, with the previous year alongside.",
     "tabs": {
       "label": "Financial statements",
       "balance": "Balance sheet",
-      "income": "Income statement"
+      "income": "Income statement",
+      "cash": "Cash flows"
     },
     "year": "Fiscal year",
     "zero": "Lines without amounts",
@@ -1133,6 +1134,7 @@
     "accounts": "Accounts in “{{name}}”",
     "empty": "There are no amounts for this year.",
     "incomeNote": "Income is shown as positive and expenses as negative.",
+    "cashNote": "Receipts are shown as positive and payments as negative.",
     "kpi": {
       "summary": "Financial statements summary",
       "assets": "Total assets",
@@ -1152,7 +1154,9 @@
       "suppliers": "Some suppliers have debit balances of {{amount}}, currently deducted from “{{line}}”. To show them separately, move them to account 409.",
       "shared": "The impairment in these accounts may belong to several lines and is shown in the largest one: {{codes}}. To split it, use subaccounts ending like the asset (29193 for 2193).",
       "mixed": "These entries mix income or expenses with accounts 11, 12 or 13. They count as transactions of the year and may distort the result. For the opening entry this is normal; a closing entry must only use account 13 and classes 6 to 8:",
-      "closing": "Entries that close income and expenses to account 13 are not counted:"
+      "closing": "Entries that close income and expenses to account 13 are not counted:",
+      "cashDifference": "Cash according to the cash flows does not match the balance sheet. Difference: {{amount}}. It usually comes from accounts with no line, and goes away once they are fixed.",
+      "cash": "It is not known what part of these entries was paid or received: they mix cash with other investing or financing transactions, or go straight from accounts 11, 12 or 13 to cash. Their full amounts are counted. For the opening entry, its balances appear as movements of the year; otherwise, split it into several entries:"
     },
     "download": {
       "button": "Download",

@@ -5,8 +5,16 @@
   "last_posting_number": 19,
   "last_registration_number": 19,
   "generated_at": "2026-12-09T09:30:00+01:00",
-  "company": { "name": "Empresa Demo SA", "tax_id": "GE-000123" },
-  "fiscal_year": { "id": 2, "start_date": "2026-01-01", "end_date": "2026-12-31", "months": 12 },
+  "company": {
+    "name": "Empresa Demo SA",
+    "tax_id": "GE-000123"
+  },
+  "fiscal_year": {
+    "id": 2,
+    "start_date": "2026-01-01",
+    "end_date": "2026-12-31",
+    "months": 12
+  },
   "previous_fiscal_year": {
     "id": 1,
     "start_date": "2025-01-01",
@@ -1122,6 +1130,233 @@
       "accounts": []
     }
   ],
+  "cash_flows": [
+    {
+      "ref": "ZA",
+      "kind": "total",
+      "label": "Tesorería neta al empezar el ejercicio",
+      "sign": "",
+      "amount": "17200000",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "FA",
+      "kind": "line",
+      "label": "Capacidad de autofinanciación global",
+      "sign": "",
+      "amount": "5155000",
+      "previous": "3600000",
+      "accounts": []
+    },
+    {
+      "ref": "FB",
+      "kind": "line",
+      "label": "Variación del activo circulante HAO",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "FC",
+      "kind": "line",
+      "label": "Variación de existencias",
+      "sign": "",
+      "amount": "350000",
+      "previous": "-1400000",
+      "accounts": []
+    },
+    {
+      "ref": "FD",
+      "kind": "line",
+      "label": "Variación de créditos",
+      "sign": "",
+      "amount": "-5822500",
+      "previous": "-15605000",
+      "accounts": []
+    },
+    {
+      "ref": "FE",
+      "kind": "line",
+      "label": "Variación del pasivo circulante",
+      "sign": "",
+      "amount": "4322500",
+      "previous": "11605000",
+      "accounts": []
+    },
+    {
+      "ref": "ZB",
+      "kind": "total",
+      "label": "Flujo de las actividades operativas",
+      "sign": "",
+      "amount": "4005000",
+      "previous": "-1800000",
+      "accounts": []
+    },
+    {
+      "ref": "FF",
+      "kind": "line",
+      "label": "Pagos por compra de inmovilizado intangible",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "FG",
+      "kind": "line",
+      "label": "Pagos por compra de inmovilizado material",
+      "sign": "",
+      "amount": "0",
+      "previous": "-6000000",
+      "accounts": []
+    },
+    {
+      "ref": "FH",
+      "kind": "line",
+      "label": "Pagos por compra de inmovilizado financiero",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "FI",
+      "kind": "line",
+      "label": "Cobros por venta de inmovilizado intangible y material",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "FJ",
+      "kind": "line",
+      "label": "Cobros por venta de inmovilizado financiero",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "ZC",
+      "kind": "total",
+      "label": "Flujo de las actividades de inversión",
+      "sign": "",
+      "amount": "0",
+      "previous": "-6000000",
+      "accounts": []
+    },
+    {
+      "ref": "FK",
+      "kind": "line",
+      "label": "Ampliaciones de capital con aportaciones nuevas",
+      "sign": "",
+      "amount": "0",
+      "previous": "25000000",
+      "accounts": []
+    },
+    {
+      "ref": "FL",
+      "kind": "line",
+      "label": "Subvenciones de inversión cobradas",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "FM",
+      "kind": "line",
+      "label": "Retiradas de capital",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "FN",
+      "kind": "line",
+      "label": "Dividendos pagados",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "ZD",
+      "kind": "total",
+      "label": "Flujo de los fondos propios",
+      "sign": "",
+      "amount": "0",
+      "previous": "25000000",
+      "accounts": []
+    },
+    {
+      "ref": "FO",
+      "kind": "line",
+      "label": "Préstamos recibidos",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "FP",
+      "kind": "line",
+      "label": "Otras deudas financieras recibidas",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "FQ",
+      "kind": "line",
+      "label": "Devoluciones de préstamos y otras deudas financieras",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "ZE",
+      "kind": "total",
+      "label": "Flujo de la financiación ajena",
+      "sign": "",
+      "amount": "0",
+      "previous": "0",
+      "accounts": []
+    },
+    {
+      "ref": "ZF",
+      "kind": "total",
+      "label": "Flujo de las actividades de financiación",
+      "sign": "",
+      "amount": "0",
+      "previous": "25000000",
+      "accounts": []
+    },
+    {
+      "ref": "ZG",
+      "kind": "total",
+      "label": "Variación de la tesorería neta",
+      "sign": "",
+      "amount": "4005000",
+      "previous": "17200000",
+      "accounts": []
+    },
+    {
+      "ref": "ZH",
+      "kind": "grand_total",
+      "label": "Tesorería neta al cierre del ejercicio",
+      "sign": "",
+      "amount": "21205000",
+      "previous": "17200000",
+      "accounts": []
+    }
+  ],
   "unassigned": [
     {
       "account": 19,
@@ -1137,14 +1372,22 @@
     "difference": "-300000",
     "pending_result": "3000000",
     "customers_in_credit": "500000",
-    "suppliers_in_debit": "0"
+    "suppliers_in_debit": "0",
+    "cash_difference": "-300000"
   },
   "previous_checks": {
     "difference": "0",
     "pending_result": "0",
     "customers_in_credit": "0",
-    "suppliers_in_debit": "0"
+    "suppliers_in_debit": "0",
+    "cash_difference": "0"
   },
-  "closing_entries": [{ "id": 12, "number": "OD-2026-000012" }],
-  "mixed_entries": []
+  "closing_entries": [
+    {
+      "id": 12,
+      "number": "OD-2026-000012"
+    }
+  ],
+  "mixed_entries": [],
+  "cash_entries": []
 }

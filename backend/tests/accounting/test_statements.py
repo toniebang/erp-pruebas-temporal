@@ -595,8 +595,15 @@ def test_api_response(books, api):
     assert next(r for r in data["income"] if r["ref"] == "XI")["amount"] == "250"
     assert data["checks"] == {
         **{"difference": "0", "pending_result": "0"},
-        **{"customers_in_credit": "0", "suppliers_in_debit": "0"},
+        **{"customers_in_credit": "0", "suppliers_in_debit": "0", "cash_difference": "0"},
     }
+    flows = {r["ref"]: (r["amount"], r["previous"]) for r in data["cash_flows"]}
+    assert (flows["ZA"], flows["FA"], flows["ZH"]) == (
+        ("1000", "0"),
+        ("250", "0"),
+        ("1250", "1000"),
+    )
+    assert data["cash_entries"] == []
     with company_context(books.company):
         assert AuditLog.objects.count() == audits
 
@@ -651,6 +658,7 @@ def test_api_denies_non_members(books, company_a, admin_b, client_for):
 
 def test_api_query_count_does_not_grow_with_the_books(books, api):
     books.move("521", "701", 100)
+    books.move("2441", "521", 10)  # sin inversiones, los flujos se ahorran dos consultas por año
     url = f"{URL}?fiscal_year={books.year(2026).pk}"
 
     def count():

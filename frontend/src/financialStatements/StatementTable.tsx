@@ -63,6 +63,8 @@ export function StatementTable({
         ? line.accounts.map((account) => ({ key: `${line.ref}-${account.id}`, line, account }))
         : []),
     ]);
+  // Los flujos no se abren por cuentas: sin flechas, el texto empieza con el encabezado.
+  const expandable = lines.some((line) => line.accounts.length > 0);
   const cell = (row: Row, field: (typeof FIELDS)[number]) => {
     const value = (row.account ?? row.line)[field];
     if (value === null || (isZeroAmount(value) && !isSum(row.line))) return '';
@@ -89,6 +91,8 @@ export function StatementTable({
           <Link className={styles.account} to={ledgerPath(row.account.code, report.period)}>
             <span className="num">{row.account.code}</span> <SafeText text={row.account.name} />
           </Link>
+        ) : !expandable ? (
+          row.line.label
         ) : (
           <LineName line={row.line} open={open.has(row.line.ref)} onToggle={onToggle} />
         ),

@@ -1,4 +1,4 @@
-"""Balance y cuenta de resultados en PDF y Excel (función 9.3).
+"""Balance, cuenta de resultados y flujos de tesorería en PDF y Excel (9.3 y 9.4).
 
 Solo formato: las cifras salen de ``statements.financial_statements``, las mismas que ve
 la pantalla. Permisos, límite de frecuencia y auditoría, como las exportaciones CSV
@@ -51,6 +51,18 @@ TEXTS: dict[str, dict[str, str]] = {
         "assets": "Balance: activo",
         "liabilities": "Balance: pasivo",
         "income": "Cuenta de resultados",
+        "cash_flows": "Flujos de tesorería",
+        "cash_flows_sheet": "Flujos",
+        "cash_flows_note": "Los cobros van en positivo y los pagos en negativo.",
+        "cash_difference": (
+            "La tesorería al cierre del {date} no coincide con la del balance. Diferencia: "
+            "{amount}. Suele venir de cuentas sin línea."
+        ),
+        "cash_entries": (
+            "No se sabe qué parte de estos asientos se pagó o se cobró, y sus importes cuentan "
+            "enteros en los flujos. Si es el de apertura, sus saldos salen como movimientos del"
+            " año: {entries}."
+        ),
         "assets_sheet": "Activo",
         "liabilities_sheet": "Pasivo",
         "income_sheet": "Resultados",
@@ -113,6 +125,18 @@ TEXTS: dict[str, dict[str, str]] = {
         "assets": "Bilan : actif",
         "liabilities": "Bilan : passif",
         "income": "Compte de résultat",
+        "cash_flows": "Flux de trésorerie",
+        "cash_flows_sheet": "Flux",
+        "cash_flows_note": "Les encaissements sont en positif et les décaissements en négatif.",
+        "cash_difference": (
+            "La trésorerie à la clôture du {date} ne correspond pas à celle du bilan. Écart : "
+            "{amount}. Il vient en général de comptes sans ligne."
+        ),
+        "cash_entries": (
+            "On ne sait pas quelle part de ces écritures a été payée ou encaissée, et leurs "
+            "montants comptent en entier dans les flux. Pour l’écriture d’ouverture, ses soldes"
+            " apparaissent comme des mouvements de l’année : {entries}."
+        ),
         "assets_sheet": "Actif",
         "liabilities_sheet": "Passif",
         "income_sheet": "Résultat",
@@ -177,6 +201,18 @@ TEXTS: dict[str, dict[str, str]] = {
         "assets": "Balance sheet: assets",
         "liabilities": "Balance sheet: equity and liabilities",
         "income": "Income statement",
+        "cash_flows": "Cash flow statement",
+        "cash_flows_sheet": "Cash flows",
+        "cash_flows_note": "Receipts are shown as positive and payments as negative.",
+        "cash_difference": (
+            "Cash at the close of {date} does not match the balance sheet. Difference: "
+            "{amount}. It usually comes from accounts with no line."
+        ),
+        "cash_entries": (
+            "It is not known what part of these entries was paid or received, and their full "
+            "amounts count in the cash flows. For the opening entry, its balances appear as "
+            "movements of the year: {entries}."
+        ),
         "assets_sheet": "Assets",
         "liabilities_sheet": "Equity and liabilities",
         "income_sheet": "Income statement",
@@ -239,7 +275,8 @@ TEXTS: dict[str, dict[str, str]] = {
     },
 }
 
-STATEMENTS = ("assets", "liabilities", "income")
+STATEMENTS = ("assets", "liabilities", "income", "cash_flows")
+NOTES = {"income": "income_note", "cash_flows": "cash_flows_note"}  # al pie del estado
 SUMS = (layout.TOTAL, layout.GRAND_TOTAL)
 
 
@@ -338,12 +375,9 @@ class _Document:
             (report.fiscal_year, report.checks),
             (report.previous_year, report.previous_checks),
         ):
-            if checks is not None and checks.difference:
-                found.append(
-                    t["difference"].format(
-                        date=self.date(year.end_date), amount=money(checks.difference)
-                    )
-                )
+            for key in ("difference", "cash_difference"):
+                if checks is not None and (value := getattr(checks, key)):
+                    found.append(t[key].format(date=self.date(year.end_date), amount=money(value)))
         if report.unassigned:
             found.append(t["unassigned"])
             for account in report.unassigned:
@@ -352,11 +386,15 @@ class _Document:
                     reason = f"{t['previous_only']}; {reason}"
                 amount = money(account.current or account.previous)
                 found.append(f"   {account.code} {clean_text(account.name)}: {amount} ({reason})")
-        if report.mixed_entries:
-            numbers = ", ".join(clean_text(entry.number) for entry in report.mixed_entries)
-            found.append(t["mixed"].format(entries=numbers))
-            if len(report.mixed_entries) >= statements.MAX_LISTED_ENTRIES:
-                found[-1] += " " + t["limited"].format(n=statements.MAX_LISTED_ENTRIES)
+        for key, entries in (
+            ("mixed", report.mixed_entries),
+            ("cash_entries", report.cash_entries),
+        ):
+            if entries:
+                numbers = ", ".join(clean_text(entry.number) for entry in entries)
+                found.append(t[key].format(entries=numbers))
+                if len(entries) >= statements.MAX_LISTED_ENTRIES:
+                    found[-1] += " " + t["limited"].format(n=statements.MAX_LISTED_ENTRIES)
         for key, ref, value in self.cited_lines():
             if value:
                 found.append(t[key].format(line=label[ref], amount=money(value)))
@@ -515,13 +553,13 @@ class _Pages:
                 self.rule(top, INK, 0.8)
                 self.rule(self.y, INK, 0.8)
                 self.rule(self.y - 2, INK, 0.8)
-        if statement == "income":
+        if statement in NOTES:
             self.y -= 14
             if self.y < self.bottom:
                 self.c.showPage()
                 header()
                 self.y -= 14
-            self.text(pdf.MARGIN, self.y, d.t["income_note"], size=7.5, color=pdf.MUTED_COLOR)
+            self.text(pdf.MARGIN, self.y, d.t[NOTES[statement]], size=7.5, color=pdf.MUTED_COLOR)
         self.c.showPage()
 
     def notices(self, notices: list[str]) -> None:
@@ -659,8 +697,8 @@ class _Workbook:
             )
             for column, value in enumerate(values, start=2):
                 self.amount(sheet, row, column, value, **style)
-        if statement == "income":
-            sheet.write_string(row + 2, 0, d.t["income_note"], self.style(italic=True))
+        if statement in NOTES:
+            sheet.write_string(row + 2, 0, d.t[NOTES[statement]], self.style(italic=True))
 
     def accounts(self) -> None:
         """Una fila por cuenta, para filtrar: de dónde sale cada línea."""
@@ -749,7 +787,7 @@ def export(
     language: str = exports.DEFAULT_LANGUAGE,
     include_zero: bool = False,
 ) -> exports.ExportFile:
-    """Balance y cuenta de resultados de un ejercicio en un archivo (y su auditoría)."""
+    """Los estados de un ejercicio en un archivo (y su auditoría)."""
     report = statements.financial_statements(user=user, fiscal_year=fiscal_year)
     document = _Document(report=report, language=language, include_zero=include_zero)
     content = {PDF: render_pdf, XLSX: render_xlsx}[file_type](document)

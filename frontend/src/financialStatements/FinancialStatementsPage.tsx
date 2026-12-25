@@ -29,10 +29,10 @@ import { StatementChecks } from './StatementChecks';
 import { StatementKpis } from './StatementKpis';
 import { StatementTable } from './StatementTable';
 
-const TAB_IDS = ['balance', 'income'] as const;
+const TAB_IDS = ['balance', 'income', 'cash'] as const;
 type TabId = (typeof TAB_IDS)[number];
 
-/** Balance y cuenta de resultados de un ejercicio, con el anterior al lado. */
+/** Balance, cuenta de resultados y flujos de tesorería, con el ejercicio anterior al lado. */
 export function FinancialStatementsPage() {
   const { t } = useTranslation();
   const company = useCompany();
@@ -148,8 +148,8 @@ function Statements({ years }: { years: readonly FiscalYear[] }) {
             {(report) => (
               <div className={styles.report}>
                 <Heading report={report} />
-                <StatementChecks report={report} balance={tab === 'balance'} />
-                {tab === 'balance' ? (
+                <StatementChecks report={report} tab={tab} />
+                {tab === 'balance' && (
                   <>
                     <StatementTable
                       report={report}
@@ -165,7 +165,8 @@ function Statements({ years }: { years: readonly FiscalYear[] }) {
                       {...table}
                     />
                   </>
-                ) : (
+                )}
+                {tab === 'income' && (
                   <>
                     <StatementTable
                       report={report}
@@ -174,6 +175,17 @@ function Statements({ years }: { years: readonly FiscalYear[] }) {
                       {...table}
                     />
                     <p className={styles.note}>{t('statements.incomeNote')}</p>
+                  </>
+                )}
+                {tab === 'cash' && (
+                  <>
+                    <StatementTable
+                      report={report}
+                      name={t('statements.tabs.cash')}
+                      lines={report.cashFlows}
+                      {...table}
+                    />
+                    <p className={styles.note}>{t('statements.cashNote')}</p>
                   </>
                 )}
               </div>

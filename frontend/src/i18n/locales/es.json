@@ -1107,11 +1107,12 @@
   },
   "statements": {
     "title": "Estados financieros",
-    "intro": "Balance y cuenta de resultados de un ejercicio según el SYSCOHADA, con el ejercicio anterior al lado.",
+    "intro": "Balance, cuenta de resultados y flujos de tesorería de un ejercicio según el SYSCOHADA, con el ejercicio anterior al lado.",
     "tabs": {
       "label": "Estados financieros",
       "balance": "Balance",
-      "income": "Cuenta de resultados"
+      "income": "Cuenta de resultados",
+      "cash": "Flujos de tesorería"
     },
     "year": "Ejercicio",
     "zero": "Líneas sin importe",
@@ -1133,6 +1134,7 @@
     "accounts": "Cuentas de «{{name}}»",
     "empty": "No hay importes en este ejercicio.",
     "incomeNote": "Los ingresos van en positivo y los gastos en negativo.",
+    "cashNote": "Los cobros van en positivo y los pagos en negativo.",
     "kpi": {
       "summary": "Resumen de los estados financieros",
       "assets": "Total activo",
@@ -1152,7 +1154,9 @@
       "suppliers": "Hay proveedores con saldo deudor por {{amount}}, que ahora se restan de «{{line}}». Para mostrarlos aparte, pásalos a la cuenta 409.",
       "shared": "El deterioro de estas cuentas puede corresponder a varias líneas y se ha puesto en la de mayor importe: {{codes}}. Para repartirlo, usa subcuentas con la misma terminación que el bien (29193 para la 2193).",
       "mixed": "Estos asientos mezclan gastos o ingresos con las cuentas 11, 12 o 13. Cuentan como operaciones del ejercicio y pueden falsear el resultado. Si es el de apertura, está bien; si es un cierre, debe usar solo la 13 y las clases 6 a 8:",
-      "closing": "No se cuentan los asientos que saldan los gastos y los ingresos contra la cuenta 13:"
+      "closing": "No se cuentan los asientos que saldan los gastos y los ingresos contra la cuenta 13:",
+      "cashDifference": "La tesorería que dan los flujos no coincide con la del balance. Diferencia: {{amount}}. Suele venir de cuentas sin línea: al corregirlas, desaparece.",
+      "cash": "No se sabe qué parte de estos asientos se pagó o se cobró: mezclan dinero con otras operaciones de inversión o financiación, o llevan las cuentas 11, 12 o 13 directamente a la tesorería. Sus importes cuentan enteros. Si es el de apertura, sus saldos salen como movimientos del año; si no, sepáralo en varios asientos:"
     },
     "download": {
       "button": "Descargar",

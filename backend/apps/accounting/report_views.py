@@ -393,7 +393,7 @@ class TrialBalanceView(ReportView):
 
 
 class FinancialStatementsView(ReportView):
-    """Balance y cuenta de resultados de un ejercicio, con el anterior al lado
+    """Balance, cuenta de resultados y flujos de tesorería, con el ejercicio anterior al lado
     (``apps.accounting.statements``). Un ejercicio de otra empresa o inexistente: 404."""
 
     params_serializer = FinancialStatementsParamsSerializer
@@ -442,6 +442,7 @@ class FinancialStatementsView(ReportView):
             "pending_result": self.money(checks.pending_result),
             "customers_in_credit": self.money(checks.customers_in_credit),
             "suppliers_in_debit": self.money(checks.suppliers_in_debit),
+            "cash_difference": self.money(checks.cash_difference),
         }
 
     def build(self, request, fiscal_year, language) -> dict:
@@ -469,6 +470,7 @@ class FinancialStatementsView(ReportView):
             "assets": self.rows(report.assets, language, asset=True),
             "liabilities": self.rows(report.liabilities, language),
             "income": self.rows(report.income, language),
+            "cash_flows": self.rows(report.cash_flows, language),
             "unassigned": [
                 {
                     "account": item.account_id,
@@ -483,6 +485,7 @@ class FinancialStatementsView(ReportView):
             "shared_accounts": report.shared_accounts,
             "closing_entries": [vars(entry) for entry in report.closing_entries],
             "mixed_entries": [vars(entry) for entry in report.mixed_entries],
+            "cash_entries": [vars(entry) for entry in report.cash_entries],
             "checks": self.checks(report.checks),
             "previous_checks": self.checks(report.previous_checks),
         }

@@ -56,6 +56,10 @@ test('balance y cuenta de resultados: abrir una línea, cambiar de pestaña y m�
   await expect(page.getByRole('row', { name: /Resultado neto/ })).toBeVisible();
   await expect(page).toHaveURL(/tab=income/);
   await page.screenshot({ path: testInfo.outputPath('resultados.png'), fullPage: true });
+  await page.getByRole('tab', { name: 'Flujos de tesorería' }).click();
+  await expect(page.getByRole('row', { name: /Tesorería neta al cierre/ })).toBeVisible();
+  await expect(page).toHaveURL(/tab=cash/);
+  await page.screenshot({ path: testInfo.outputPath('flujos.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: testInfo.outputPath('movil.png') });
   const width = await page

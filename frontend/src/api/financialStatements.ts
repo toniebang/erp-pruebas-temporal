@@ -1,5 +1,5 @@
 /**
- * Balance y cuenta de resultados de un ejercicio (backend/apps/accounting/statements.py).
+ * Balance, cuenta de resultados y flujos de tesorería de un ejercicio (backend/apps/accounting/statements.py).
  * El servidor calcula todo; aquí solo se comprueba que lo recibido es coherente.
  */
 import { compareDecimals, subtractDecimals } from '../format/decimalMath';
@@ -56,6 +56,8 @@ export interface StatementChecks {
   pendingResult: string;
   customersInCredit: string;
   suppliersInDebit: string;
+  /** Tesorería del balance al cierre menos la que dan los flujos. */
+  cashDifference: string;
 }
 
 export interface StatementEntry {
@@ -84,12 +86,15 @@ export interface FinancialStatements {
   assets: StatementLine[];
   liabilities: StatementLine[];
   income: StatementLine[];
+  cashFlows: StatementLine[];
   unassigned: UnassignedAccount[];
   sharedAccounts: string[];
   /** Asientos que saldan las clases 6 a 8 contra la 13: no cuentan en los resultados. */
   closingEntries: StatementEntry[];
   /** Mezclan las clases 6 a 8 con las cuentas 11, 12 o 13 sin ser un cierre. */
   mixedEntries: StatementEntry[];
+  /** Mezclan dinero con otras operaciones de inversión o financiación. */
+  cashEntries: StatementEntry[];
   checks: StatementChecks;
 }
 
@@ -196,6 +201,7 @@ export function parseFinancialStatements(
     assets: parseLines(requireArray(body, 'assets'), true, hasPrevious),
     liabilities: parseLines(requireArray(body, 'liabilities'), false, hasPrevious),
     income: parseLines(requireArray(body, 'income'), false, hasPrevious),
+    cashFlows: parseLines(requireArray(body, 'cash_flows'), false, hasPrevious),
     unassigned: requireArray(body, 'unassigned').map((item) => {
       const account = record(item);
       const reason = account['reason'];
@@ -215,16 +221,22 @@ export function parseFinancialStatements(
     }),
     closingEntries: parseEntries(requireArray(body, 'closing_entries')),
     mixedEntries: parseEntries(requireArray(body, 'mixed_entries')),
+    cashEntries: parseEntries(requireArray(body, 'cash_entries')),
     checks: {
       difference: requireDecimal(checks, 'difference'),
       pendingResult: requireDecimal(checks, 'pending_result'),
       customersInCredit: requireDecimal(checks, 'customers_in_credit'),
       suppliersInDebit: requireDecimal(checks, 'suppliers_in_debit'),
+      cashDifference: requireDecimal(checks, 'cash_difference'),
     },
   };
   // El sello de cuadre y el resultado se enseñan tal cual: deben coincidir con las líneas.
   const totalAssets = lineByRef(result.assets, 'BZ').amount;
   const totalLiabilities = lineByRef(result.liabilities, 'DZ').amount;
+  const cash = subtractDecimals(
+    lineByRef(result.assets, 'BT').amount,
+    lineByRef(result.liabilities, 'DT').amount,
+  );
   check(
     result.currency === currency &&
       year.id === fiscalYearId &&
@@ -232,6 +244,10 @@ export function parseFinancialStatements(
       year.dateTo === header.period.dateTo &&
       compareDecimals(subtractDecimals(totalAssets, totalLiabilities), result.checks.difference) ===
         0 &&
+      compareDecimals(
+        subtractDecimals(cash, lineByRef(result.cashFlows, 'ZH').amount),
+        result.checks.cashDifference,
+      ) === 0 &&
       compareDecimals(
         lineByRef(result.income, 'XI').amount,
         lineByRef(result.liabilities, 'CJ').amount,

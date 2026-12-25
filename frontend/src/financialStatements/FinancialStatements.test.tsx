@@ -133,6 +133,30 @@ describe('Estados financieros', () => {
     );
   });
 
+  it('los flujos de tesorería van en su pestaña, con sus propios avisos', async () => {
+    const user = userEvent.setup();
+    setup(() => json({ ...statements, cash_entries: [{ id: 8, number: 'OD-2026-000008' }] }));
+    await screen.findByRole('table', { name: /^Activo/ });
+    expect(screen.queryByText(/La tesorería que dan los flujos/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Flujos de tesorería' }));
+    const flows = screen.getByRole('table', { name: 'Flujos de tesorería al 31/12/2026, en XAF' });
+    expect(cellsOf(rowOf(flows, /^FG /))).toEqual([
+      'FG',
+      'Pagos por compra de inmovilizado material',
+      '',
+      '-6.000.000',
+    ]);
+    expect(cellsOf(rowOf(flows, /^ZH /)).slice(2)).toEqual(['21.205.000', '17.200.000']);
+    expect(screen.getByText(/La tesorería que dan los flujos.*-300.000 XAF/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'OD-2026-000008' })).toHaveAttribute(
+      'href',
+      '/entries/8',
+    );
+    // Los del balance y los de la cuenta de resultados se quedan en su pestaña.
+    expect(screen.queryByText(/Hay clientes con saldo a su favor/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/No se cuentan los asientos que saldan/)).not.toBeInTheDocument();
+  });
+
   it('cita los asientos que mezclan resultados y fondos propios', async () => {
     setup(() => json({ ...statements, mixed_entries: [{ id: 7, number: 'OD-2026-000007' }] }));
     expect(await screen.findByText(/mezclan gastos o ingresos/)).toBeVisible();
@@ -158,7 +182,7 @@ describe('Estados financieros', () => {
         request.url.includes('fiscal_year=1&')
           ? {
               ...body((data) => {
-                for (const lines of [data.assets, data.liabilities, data.income])
+                for (const lines of [data.assets, data.liabilities, data.income, data.cash_flows])
                   for (const line of lines) {
                     Object.assign(line, { previous: null });
                     for (const account of line.accounts) Object.assign(account, { previous: null });
@@ -196,7 +220,7 @@ describe('Estados financieros', () => {
     await i18n.changeLanguage('fr');
     const labels = (data: typeof statements) => {
       // El servidor manda los nombres en el idioma pedido.
-      for (const lines of [data.assets, data.liabilities, data.income])
+      for (const lines of [data.assets, data.liabilities, data.income, data.cash_flows])
         for (const line of lines) line.label = `Ligne ${line.ref}`;
     };
     const { requests } = setup(() => json(body(labels)));
@@ -220,6 +244,7 @@ describe('contrato de los estados financieros', () => {
     ['otra moneda', (data) => (data.currency = 'EUR')],
     ['otro ejercicio', (data) => (data.fiscal_year.id = 9)],
     ['descuadre que no es el de las líneas', (data) => (data.checks.difference = '0')],
+    ['tesorería distinta de la del balance', (data) => (data.checks.cash_difference = '0')],
     ['resultado distinto del balance', (data) => (line(data.income, 'XI').amount = '1')],
     ['neto que no es bruto menos amortización', (data) => (line(data.assets, 'AM').amount = '1')],
     ['falta el total', (data) => void data.assets.pop()],
