@@ -6,6 +6,7 @@ from . import (
     invitations,
     memberships,
     password_reset,
+    profile,
     two_factor_views,
     views,
 )
@@ -60,6 +61,7 @@ urlpatterns = [
         name="membership-reset-two-factor",
     ),
     path("me/", views.MeView.as_view(), name="me"),
+    path("me/name/", profile.ProfileNameView.as_view(), name="me-name"),
     path("memberships/", memberships.MemberList.as_view(), name="membership-list"),
     path("memberships/<int:pk>/", memberships.MemberDetail.as_view(), name="membership-detail"),
     # Acceso al dashboard de Inicio (D-186): solo administradores.

@@ -1,3 +1,5 @@
+import { DASHBOARD_ACCESS_PATH } from '../dashboard/links';
+
 /** Módulos del menú lateral, en orden. Los que no tienen pantalla llevan a «Próximamente». */
 export const ACCOUNTING_MODULES = [
   { path: '/chart-of-accounts', labelKey: 'nav.chartOfAccounts', icon: 'accounts' },
@@ -55,6 +57,12 @@ export const ADMIN_MODULES = [
   },
   { path: '/users', labelKey: 'nav.users', icon: 'users', permission: 'manageUsers' },
   { path: '/audit', labelKey: 'nav.audit', icon: 'audit', permission: 'viewAuditLog' },
+  {
+    path: DASHBOARD_ACCESS_PATH,
+    labelKey: 'nav.dashboardAccess',
+    icon: 'dashboard',
+    permission: 'manageDashboard',
+  },
 ] as const;
 
 export type AdminModuleDefinition = (typeof ADMIN_MODULES)[number];

@@ -19,7 +19,27 @@
 }
 
 .identityText {
+  flex: 1;
   min-width: 0;
+}
+
+/* Cambiar el nombre: icono sin fondo hasta señalarlo, como en la ficha del empleado. */
+.edit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-height);
+  height: var(--button-height);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.edit:hover {
+  background: var(--color-surface-2);
 }
 
 .name {

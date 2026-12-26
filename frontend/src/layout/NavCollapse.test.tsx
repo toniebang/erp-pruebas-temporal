@@ -42,6 +42,28 @@ afterEach(async () => {
 });
 
 describe('menú lateral plegable', () => {
+  it('«Administración» se pliega sola, se recuerda y no esconde la página abierta', async () => {
+    const user = userEvent.setup();
+    const { nav, unmount } = await openApp('/audit');
+    const title = within(nav).getByRole('button', { name: 'Administración' });
+    expect(title).toHaveAttribute('aria-expanded', 'true');
+    expect(within(nav).getByRole('link', { name: 'Usuarios' })).toBeInTheDocument();
+    await user.click(title);
+    expect(title).toHaveAttribute('aria-expanded', 'false');
+    expect(within(nav).queryByRole('link', { name: 'Usuarios' })).toBeNull();
+    expect(within(nav).getByRole('link', { name: 'Auditoría' })).toBeInTheDocument();
+    unmount();
+
+    const again = (await openApp()).nav;
+    expect(within(again).queryByRole('link', { name: 'Auditoría' })).toBeNull();
+    // En la columna de iconos no hay título que pulsar: salen todas las entradas.
+    await user.click(screen.getByRole('button', { name: 'Plegar menú' }));
+    expect(within(again).getByRole('link', { name: 'Auditoría' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Desplegar menú' }));
+    await user.click(within(again).getByRole('button', { name: 'Administración' }));
+    expect(within(again).getByRole('link', { name: 'Auditoría' })).toBeInTheDocument();
+  });
+
   it('desplegado por defecto: el botón dice «Plegar menú», controla el menú y está expandido', async () => {
     const { nav } = await openApp();
     const toggle = screen.getByRole('button', { name: 'Plegar menú' });

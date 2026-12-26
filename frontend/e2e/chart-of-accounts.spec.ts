@@ -88,6 +88,7 @@ test('abre el plan de cuentas desde el menú y busca una cuenta (API simulada)',
 test('recuerda el inglés y conserva los nombres de cuentas guardados', async ({ page }) => {
   await page.goto('/ledger');
   await page.getByRole('button', { name: /^(Ajustes|Settings|Paramètres)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(Idioma|Language|Langue)/ }).click();
   await page.getByRole('menuitemradio', { name: /English/ }).click();
   // El cambio se aplica detrás del velo de transición: esperar a que esté hecho antes de
   // recargar, o la recarga puede llegar antes de que se guarde el idioma.

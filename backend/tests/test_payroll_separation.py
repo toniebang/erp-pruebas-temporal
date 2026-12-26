@@ -1,5 +1,8 @@
 """Quien prepara una nómina o una incidencia no la aprueba, sin excepciones (D-252)."""
 
+import datetime
+import uuid
+
 import pytest
 
 from apps.core.models import AuditLog, Membership, Role
@@ -72,6 +75,19 @@ def _review(client, slip):
     body = dict(dict.fromkeys(MANUAL, "0"), method="cash")
     response = client.post(f"{MONTHLY}{slip['id']}/review/", body, format="json")
     assert response.status_code == 200, response.data
+
+
+def _pay(client, slip, amount=None):
+    body = dict(
+        MONTH,
+        date="2026-04-01",
+        method="cash",
+        reference=uuid.uuid4().hex,
+        request_key=uuid.uuid4().hex,
+        lines=[dict(id=slip["id"], version=slip["payment_version"], amount=amount or slip["net"])],
+    )
+    response = client.post(f"{MONTHLY}pay/", body, format="json")
+    assert response.status_code in (200, 201, 204), response.data
 
 
 def _approve(client):
@@ -273,17 +289,60 @@ def test_the_list_says_who_reviewed_each_slip(api, second, hr, admin_a):
     _employee(api)
     slip = _month(api, MONTH["month"])
     assert slip["reviewed_by"] is None
+    admin_a.full_name = "Ana Nguema"
+    admin_a.save()
     _review(api, slip)
     mine = _slips(api)["results"][0]["reviewed_by"]
-    assert (mine["author"], mine["own"]) == (admin_a.full_name or admin_a.email, True)
+    assert (mine["email"], mine["own"]) == (admin_a.email, True)
+    assert mine["author"] == "Ana Nguema"
     assert mine["at"]
     theirs = _slips(hr)["results"][0]["reviewed_by"]
     assert theirs == {**mine, "own": False}
 
     # Con el mes aprobado se sigue viendo, también si quien revisó ya no tiene acceso.
     assert _approve(second).status_code == 204
+    # Su correo deja de verse, y si después se cambia el nombre sigue el que se conocía.
     Membership.objects.filter(user=admin_a).delete()
-    assert _slips(hr)["results"][0]["reviewed_by"] == theirs
+    type(admin_a).objects.filter(pk=admin_a.pk).update(full_name="Otra Persona")
+    assert _slips(hr)["results"][0]["reviewed_by"] == {**theirs, "email": None}
+
+
+def test_the_bar_says_which_months_wait_for_something(
+    api, second, hr, client_for, admin_b, company_b, monkeypatch
+):
+    # Solo mira el último año: la fecha de hoy no puede ser la del reloj.
+    today = datetime.date(2026, 6, 30)
+    monkeypatch.setattr("django.utils.timezone.localdate", lambda *args, **kwargs: today)
+    pending = f"{MONTHLY}pending/"
+    month = MONTH["month"]
+    for code in ("EMP-1", "EMP-2"):
+        _employee(api, code)
+    _month(api, month)
+    empty = {"ready": [], "unpaid": []}
+    first, last = _slips(api)["results"]
+    _review(api, first)
+    assert api.get(pending).json() == empty  # falta uno por revisar
+    _review(api, last)
+    ready = {"month": month, "employees": 2, "own": True}
+    assert api.get(pending).json() == {"ready": [ready], "unpaid": []}
+    assert hr.get(pending).json()["ready"] == [{**ready, "own": False}]
+    assert client_for(admin_b, company_b).get(pending).json() == empty
+
+    assert _approve(second).status_code == 204
+    assert api.get(pending).json() == {"ready": [], "unpaid": [{"month": month, "employees": 2}]}
+    _pay(api, _slips(api)["results"][0], "100")  # un pago parcial sigue pendiente
+    assert api.get(pending).json()["unpaid"][0]["employees"] == 2
+    slip = _slips(api)["results"][0]
+    _pay(api, slip, str(int(slip["net"]) - 100))
+    assert api.get(pending).json()["unpaid"][0]["employees"] == 1
+    _pay(api, _slips(api)["results"][1])
+    assert api.get(pending).json() == empty
+
+
+def test_only_payroll_people_see_the_pending_months(client_for, make_user, company_a):
+    user = make_user("contable@example.com")
+    Membership.objects.create(user=user, company=company_a, role=Role.ACCOUNTANT)
+    assert client_for(user, company_a).get(f"{MONTHLY}pending/").status_code == 403
 
 
 def test_a_recalculated_slip_loses_its_reviewer(api, second):

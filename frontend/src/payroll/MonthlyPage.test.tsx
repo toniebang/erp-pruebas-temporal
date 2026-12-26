@@ -661,7 +661,12 @@ it('las filas revisadas se distinguen de las pendientes hasta aprobar el mes (D-
       method: 'cash',
     },
   };
-  const mark = { author: 'Ana Nsue', at: '2026-07-20T10:00:00Z', own: false };
+  const mark = {
+    author: 'Ana Nsue',
+    email: 'ana@ejemplo.test',
+    at: '2026-07-20T10:00:00Z',
+    own: false,
+  };
   const results = [
     { ...checked, id: 1, reviewed_by: { ...mark, own: true } },
     {

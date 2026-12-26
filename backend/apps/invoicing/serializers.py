@@ -28,6 +28,7 @@ from apps.core.fields import (
     StrictIntegerField,
     StrictQueryParamsMixin,
 )
+from apps.core.member_names import member_names
 from apps.core.permissions import can_see_internal_user_emails
 from apps.core.text import no_control_chars
 from apps.parties.models import Party
@@ -466,7 +467,8 @@ class InvoiceInternalListSerializer(InvoiceSerializer):
 
     def get_recorded_by(self, invoice):
         actor = invoice.issued_by or invoice.created_by
-        return actor.full_name.strip() or actor.email
+        known = member_names(self.context, invoice.company_id)
+        return known.of(actor).strip() or known.email(actor) or "—"
 
 
 class InvoiceDetailSerializer(InvoiceSerializer):

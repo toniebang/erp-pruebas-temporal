@@ -84,6 +84,8 @@
 
 /* Código del idioma (ES, FR, EN), del mismo ancho que la muestra del tema. */
 .code {
+  display: grid;
+  place-items: center;
   width: 32px;
   flex: none;
   color: var(--color-ink-2);
@@ -105,11 +107,63 @@
   background: var(--color-border-row);
 }
 
-.groupLabel {
-  padding: var(--space-2) var(--space-3) var(--space-1);
-  font-size: var(--font-size-help);
-  font-weight: 600;
+/* Idioma y tema: plegados en una fila; al abrirlos, sus opciones en una caja encima. */
+.section[data-expanded='true'] {
+  margin-bottom: var(--space-1);
+}
+
+.options {
+  margin-bottom: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-row);
+  border-radius: var(--radius-field);
+  background: var(--color-card);
+  animation: unfold 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.options .item {
+  min-height: 38px;
+  padding-inline: var(--space-2);
+}
+
+.current {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
   color: var(--color-ink-3);
+  font-size: var(--font-size-help);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Hacia arriba plegado (las opciones salen encima), hacia abajo desplegado. */
+.chevron {
+  flex: none;
+  margin-left: calc(-1 * var(--space-2));
+  color: var(--color-ink-3);
+  transform: rotate(180deg);
+  transition: transform 160ms ease;
+}
+
+[aria-expanded='true'] > .chevron {
+  transform: none;
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .options {
+    animation: none;
+  }
+
+  .chevron {
+    transition: none;
+  }
 }
 
 .preview {

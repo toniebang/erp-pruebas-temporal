@@ -16,6 +16,7 @@ from apps.core.fields import (
     StrictFieldsMixin,
     StrictQueryParamsMixin,
 )
+from apps.core.member_names import member_names
 from apps.core.memberships import company_members
 from apps.core.models import AuditAction, Company, Role
 from apps.core.permissions import require_company_role
@@ -76,8 +77,13 @@ class ListOutput(Output):
         if not row.reviewed:
             return None
         author = row.created_by
+        known = member_names(self.context, row.company_id)
+        # Dos personas pueden llamarse igual: el nombre lo elige cada una (D-293). El correo,
+        # solo mientras quien revisó siga en la empresa.
+        email = known.email(author)
         return {
-            "author": author.full_name or author.email,
+            "author": known.of(author) or email or "—",
+            "email": email,
             "at": row.created_at,
             "own": author.pk == self.context["request"].user.pk,
         }
@@ -145,6 +151,7 @@ class MonthlyViewSet(PayrollViewSet):
     action_roles = dict.fromkeys(
         (
             "list",
+            "pending",
             "generate",
             "review",
             "approve",
@@ -199,6 +206,12 @@ class MonthlyViewSet(PayrollViewSet):
             own_reviews=rows.filter(reviewed=True, created_by=request.user).count(),
         )
         return response
+
+    @action(detail=False, methods=["get"])
+    def pending(self, request):
+        """Meses que esperan algo (icono de la barra superior, D-294)."""
+        NoQueryParamsSerializer(data=request.query_params).is_valid(raise_exception=True)
+        return Response(monthly.pending(request.user))
 
     @action(detail=False, methods=["post"])
     def generate(self, request):

@@ -295,7 +295,19 @@
       "removed": "Document retiré de la fiche."
     }
   },
+  "payrollAlert": {
+    "ready": "À approuver",
+    "readyLabel_one": "La paie de {{month}} est vérifiée et prête à être approuvée.",
+    "readyLabel_other": "Les {{count}} paies de {{month}} sont vérifiées et prêtes à être approuvées.",
+    "unpaid": "À payer",
+    "unpaidLabel_one": "Il reste {{count}} paie de {{month}} à payer.",
+    "unpaidLabel_other": "Il reste {{count}} paies de {{month}} à payer.",
+    "byOther": "Vous en avez vérifié : un autre administrateur doit les approuver.",
+    "byAdmin": "Un administrateur doit les approuver."
+  },
   "nav": {
+    "system": "Administration",
+    "dashboardAccess": "Accès au tableau de bord",
     "payroll": "Paie",
     "advances": "Avances et prêts",
     "incidents": "Éléments variables de paie",
@@ -1324,10 +1336,15 @@
       "ureka": "Ureka",
       "dark": "Ébano",
       "system": "Selon le système"
-    },
-    "dashboardAccess": "Accès au tableau de bord"
+    }
   },
   "profile": {
+    "name": {
+      "title": "Modifier votre nom",
+      "label": "Nom",
+      "hint": "C’est ainsi que les autres vous voient. Il change dans toutes les entreprises auxquelles vous accédez.",
+      "save": "Enregistrer"
+    },
     "open": "Votre profil : {{name}}",
     "title": "Votre profil",
     "close": "Retour",

@@ -75,7 +75,10 @@ import {
   Circle,
   CircleDashed,
   TriangleAlert,
+  ClipboardCheck,
   ClipboardList,
+  Palette,
+  Gauge,
   SlidersHorizontal,
   Info,
 } from 'lucide-react';
@@ -160,6 +163,9 @@ const icons = {
   pending: CircleDashed,
   overdue: TriangleAlert,
   review: ClipboardList,
+  approve: ClipboardCheck,
+  theme: Palette,
+  dashboard: Gauge,
 };
 export type IconName = keyof typeof icons;
 

@@ -96,6 +96,7 @@ describe('estructura principal', () => {
     await screen.findByRole('link', { name: 'Libro mayor' });
     expect(screen.queryByRole('group', { name: 'Idioma' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Ajustes' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Idioma, Español' }));
     await user.click(screen.getByRole('menuitemradio', { name: /Français/ }));
     // Velo de carga de unos 3 s, con el texto ya en el idioma de destino.
     expect(screen.getByText('Passage au français').closest('[role="status"]')).not.toBeNull();
@@ -104,6 +105,7 @@ describe('estructura principal', () => {
       timeout: LANGUAGE_TRANSITION_MS + 1000,
     });
     await user.click(screen.getByRole('button', { name: 'Paramètres' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Langue, Français' }));
     expect(screen.getByRole('menuitemradio', { name: /Français/ })).toHaveAttribute(
       'aria-checked',
       'true',

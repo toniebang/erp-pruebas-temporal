@@ -50,6 +50,7 @@ from rest_framework.views import APIView
 
 from .api import CompanyScopedMixin
 from .fields import MAX_ID, StrictIntegerField, StrictQueryParamsMixin
+from .member_names import MemberNames
 from .models import AuditAction, AuditLog, Membership, Role
 from .permissions import require_company_role
 from .tenancy import require_current_company_id
@@ -238,6 +239,7 @@ def recent_activity(*, user, before: int | None = None) -> dict:
     more = len(page) > ACTIVITY_PAGE_SIZE
     page = page[:ACTIVITY_PAGE_SIZE]
     date_time = serializers.DateTimeField()
+    known = MemberNames(company_id)
     results = []
     for row in page:
         object_type = row["object_type"]
@@ -246,7 +248,7 @@ def recent_activity(*, user, before: int | None = None) -> dict:
                 "id": row["id"],
                 "user": {
                     "id": row["user_id"],
-                    "full_name": row["user__full_name"],
+                    "full_name": known.name(row["user_id"], row["user__full_name"]),
                     # Solo administradores ven esta lista: ya ven los emails internos
                     # de los miembros (VIEW_INTERNAL_USER_EMAIL_ROLES). De un antiguo
                     # miembro, no (B2): solo el nombre.

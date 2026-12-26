@@ -1,2 +1,2 @@
-/** Ajustes › «Dashboard de Inicio»: quién ve el dashboard (solo administradores). */
-export const DASHBOARD_ACCESS_PATH = '/settings/dashboard';
+/** Administración › «Acceso al dashboard»: quién lo ve (solo administradores). */
+export const DASHBOARD_ACCESS_PATH = '/settings/dashboard' as const;

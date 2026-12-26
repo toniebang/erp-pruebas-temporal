@@ -20,6 +20,7 @@ export const apiConfig = {
     passwordReset: '/auth/password/reset/',
     passwordChange: '/auth/password/change/',
     me: '/me/',
+    meName: '/me/name/',
     // Contabilidad (backend/apps/accounting/urls.py). La empresa es la del Host.
     accounts: '/accounting/accounts/',
     loadChartTemplate: '/accounting/accounts/load-template/',

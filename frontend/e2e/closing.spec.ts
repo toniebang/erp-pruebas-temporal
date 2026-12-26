@@ -127,6 +127,7 @@ test('cierre del ejercicio, vista rápida y acceso a borradores', async ({ page 
   await expect(page.getByRole('progressbar')).toHaveAttribute('value', '4');
   await page.screenshot({ path: testInfo.outputPath('close.png'), fullPage: true });
   await page.getByRole('button', { name: 'Ajustes', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Tema/ }).click();
   for (const [name, theme] of [
     ['Atlántico', 'atlantico'],
     ['Ureka', 'ureka'],
@@ -161,11 +162,13 @@ test('cierre del ejercicio, vista rápida y acceso a borradores', async ({ page 
   await panel.getByRole('link', { name: /Ver todas/ }).click();
   await expect(page).toHaveURL(/\/closing$/);
   await page.getByRole('button', { name: /^(Ajustes|Settings|Paramètres)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(Idioma|Language|Langue)/ }).click();
   await page.getByRole('menuitemradio', { name: /English/ }).click();
   await expect(page.getByRole('heading', { name: 'Closing tasks' })).toBeVisible();
   // El velo del cambio de idioma tapa la página hasta que termina.
   await expect(page.getByText('Switching to English')).toBeHidden();
   await page.getByRole('button', { name: /^(Ajustes|Settings|Paramètres)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(Idioma|Language|Langue)/ }).click();
   await page.getByRole('menuitemradio', { name: /Français/ }).click();
   await expect(page.getByRole('heading', { name: 'Travaux de clôture' })).toBeVisible();
   await expect(page.getByText('Passage au français')).toBeHidden();

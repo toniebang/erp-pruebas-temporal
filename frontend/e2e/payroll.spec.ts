@@ -63,7 +63,12 @@ const slips = loans.map((l, i) => ({
   payment_version: i,
   changes: [],
   manual_by: null,
-  reviewed_by: { author: 'Ana Nsue', at: '2026-12-26T05:40:00Z', own: i % 2 === 0 },
+  reviewed_by: {
+    author: 'Ana Nsue',
+    email: 'ana@example.com',
+    at: '2026-12-26T05:40:00Z',
+    own: i % 2 === 0,
+  },
   reviewed: true,
 }));
 test('nómina y préstamos con datos simulados', async ({ page }, info) => {

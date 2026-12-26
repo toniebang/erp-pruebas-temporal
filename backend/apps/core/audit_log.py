@@ -13,7 +13,8 @@ algún registro, para el filtro de personas.
 Se buscan de una vez para toda la página, siempre dentro de la empresa.
 
 Autor de un registro: el email, solo si sigue siendo miembro ACTIVO (como la actividad
-reciente, B2); el nombre, solo si tiene o tuvo acceso a la empresa. Un email que forma parte
+reciente, B2); el nombre, solo si tiene o tuvo acceso a la empresa, y el que tenía al dejarla
+(``MemberNames``). Un email que forma parte
 del propio cambio (una invitación, un cambio de correo) sí se ve: es lo que se audita.
 """
 
@@ -36,6 +37,7 @@ from .fields import (
     StrictIntegerField,
     StrictQueryParamsMixin,
 )
+from .member_names import MemberNames
 from .models import AuditAction, AuditLog, Membership, User
 from .tenancy import require_current_company_id
 from .text import no_control_chars
@@ -159,8 +161,11 @@ def _pks(queryset, field="pk"):
 def _search_filter(term: str) -> Q:
     """Registros cuyo autor o cuya referencia contienen el texto. Solo busca en lo que la
     lista enseña: objetos de la empresa y nombres de quienes tienen o tuvieron acceso."""
-    members = Membership.objects.filter(
-        company_id=require_current_company_id(), user__full_name__icontains=term
+    company_id = require_current_company_id()
+    former = MemberNames(company_id).former
+    known = [pk for pk, name in former.items() if term.casefold() in name.casefold()]
+    members = Membership.objects.filter(company_id=company_id).filter(
+        Q(user__full_name__icontains=term) & ~Q(user_id__in=former.keys()) | Q(user_id__in=known)
     )
     condition = (
         Q(user_id__in=members.values("user_id"))
@@ -307,13 +312,12 @@ class PageNames:
         members = Membership.objects.filter(company_id=company_id).filter(
             Q(pk__in=memberships) | Q(user_id__in=user_ids)
         )
-        self.active, self.people, self.member_users = set(), {}, {}
+        self.known = MemberNames(company_id)
+        self.people, self.member_users = {}, {}
         for member in members.select_related("user"):
-            if member.is_active:
-                self.active.add(member.user_id)
             self.member_users[member.pk] = member.user_id
-            email = member.user.email if member.is_active else ""
-            self.people[member.user_id] = member.user.full_name or email
+            user = member.user
+            self.people[user.pk] = self.known.of(user) or self.known.email(user) or ""
         self.texts = {
             label: {
                 obj.pk: REFERENCES[label][1](obj)
@@ -364,33 +368,29 @@ def serialize(rows: list[AuditLog], company_id: int) -> list[dict]:
                 "reference": names.reference(row),
                 "changes": {k: v for k, v in row.changes.items() if k not in HIDDEN_KEYS},
                 "names": names.names(row),
-                "user": person(
-                    row.user, member=row.user_id in names.people, active=row.user_id in names.active
-                ),
+                "user": person(row.user, names.known, member=row.user_id in names.people),
                 "created_at": date_time.to_representation(row.created_at),
             }
         )
     return out
 
 
-def person(user: User | None, *, member: bool, active: bool) -> dict | None:
+def person(user: User | None, known: MemberNames, *, member: bool) -> dict | None:
     if user is None:
         return None
     return {
         "id": user.pk,
-        "full_name": user.full_name if member else "",
-        "email": user.email if active else None,
+        "full_name": known.of(user) if member else "",
+        "email": known.email(user),
     }
 
 
 def people(company_id: int) -> list[dict]:
     """Quién tiene algún registro en la empresa activa, también antiguos miembros."""
-    members = dict(
-        Membership.objects.filter(company_id=company_id).values_list("user_id", "is_active")
+    known = MemberNames(company_id)
+    members = set(
+        Membership.objects.filter(company_id=company_id).values_list("user_id", flat=True)
     )
     authors = AuditLog.objects.filter(user__isnull=False).order_by().values("user_id")
     users = User.objects.filter(pk__in=authors.distinct()).order_by("full_name", "email")
-    return [
-        person(user, member=user.pk in members, active=members.get(user.pk, False))
-        for user in users
-    ]
+    return [person(user, known, member=user.pk in members) for user in users]

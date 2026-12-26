@@ -17,6 +17,7 @@ test('del balance al mayor en tres idiomas y con las mismas fechas', async ({ pa
   await expect(page.getByText('Total general', { exact: true })).toBeVisible({ timeout: 15000 });
   await page.screenshot({ path: testInfo.outputPath('balance.png') });
   await page.getByRole('button', { name: /^(Ajustes|Settings|Paramètres)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(Idioma|Language|Langue)/ }).click();
   await page.getByRole('menuitemradio', { name: /English/ }).click();
   await expect(page.getByRole('heading', { name: 'Trial balance' })).toBeVisible();
   await page.getByRole('link', { name: '5 Tesorería' }).click();
@@ -26,6 +27,7 @@ test('del balance al mayor en tres idiomas y con las mismas fechas', async ({ pa
   );
   await expect(page).toHaveURL(/date_from=2026-01-01&date_to=2026-06-30&account_code=5/);
   await page.getByRole('button', { name: /^(Ajustes|Settings|Paramètres)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(Idioma|Language|Langue)/ }).click();
   await page.getByRole('menuitemradio', { name: /Français/ }).click();
   await expect(page.getByRole('combobox', { name: 'Compte du grand livre' })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });

@@ -295,7 +295,19 @@
       "removed": "Documento retirado de la ficha."
     }
   },
+  "payrollAlert": {
+    "ready": "Por aprobar",
+    "readyLabel_one": "La nómina de {{month}} está revisada y lista para aprobar.",
+    "readyLabel_other": "Las {{count}} nóminas de {{month}} están revisadas y listas para aprobar.",
+    "unpaid": "Por pagar",
+    "unpaidLabel_one": "Queda {{count}} nómina de {{month}} por pagar.",
+    "unpaidLabel_other": "Quedan {{count}} nóminas de {{month}} por pagar.",
+    "byOther": "Has revisado alguna: debe aprobarlas otro administrador.",
+    "byAdmin": "Debe aprobarlas un administrador."
+  },
   "nav": {
+    "system": "Administración",
+    "dashboardAccess": "Acceso al dashboard",
     "payroll": "Nóminas",
     "advances": "Anticipos y préstamos",
     "incidents": "Incidencias laborales",
@@ -1324,10 +1336,15 @@
       "ureka": "Ureka",
       "dark": "Ébano",
       "system": "Según el sistema"
-    },
-    "dashboardAccess": "Acceso al dashboard"
+    }
   },
   "profile": {
+    "name": {
+      "title": "Cambiar tu nombre",
+      "label": "Nombre",
+      "hint": "Es como te ven los demás. Cambia en todas las empresas a las que entras.",
+      "save": "Guardar"
+    },
     "open": "Tu perfil: {{name}}",
     "title": "Tu perfil",
     "close": "Volver",

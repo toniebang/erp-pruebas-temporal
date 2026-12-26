@@ -64,6 +64,7 @@ const PAGES: Partial<Record<ModulePath, ComponentType>> = {
 const ADMIN_PAGES: Record<(typeof ADMIN_MODULES)[number]['path'], ComponentType> = {
   '/users': UsersPage,
   '/audit': AuditPage,
+  [DASHBOARD_ACCESS_PATH]: DashboardAccessPage,
   '/payroll/employees': EmployeesPage,
   '/payroll/incidents': IncidentsPage,
   '/payroll/monthly': MonthlyPage,
@@ -125,9 +126,6 @@ export function AppRoutes() {
         })}
         {canManagePayroll(state.user) && (
           <Route path="/payroll/employees/:employeeId" element={<EmployeePage />} />
-        )}
-        {can(state.user.company.role, 'manageDashboard') && (
-          <Route path={DASHBOARD_ACCESS_PATH} element={<DashboardAccessPage />} />
         )}
         {state.user.company.role !== 'hr' && (
           <>

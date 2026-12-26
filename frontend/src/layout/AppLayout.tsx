@@ -1,7 +1,7 @@
 import { LogoutDialog } from '../layout/LogoutDialog';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import {
   ACCOUNTING_MODULES,
   ADMIN_MODULES,
@@ -19,13 +19,14 @@ import { ChangePasswordDialog } from '../password/ChangePasswordDialog';
 import { TwoFactorDialog } from '../twoFactor/TwoFactorDialog';
 import { TwoFactorReminder } from '../twoFactor/TwoFactorReminder';
 import styles from './AppLayout.module.css';
+import { ChangeNameDialog } from './ChangeNameDialog';
 import { LanguageTransitionOverlay } from './LanguageTransitionOverlay';
 import { ProfileDialog } from './ProfileDialog';
 import { SearchDialog } from './SearchDialog';
 import { SettingsMenu } from './SettingsMenu';
 import { TitleSlotContext } from './titleSlot';
 import { TopBar } from './TopBar';
-import { useNavCollapsed } from './useNavCollapsed';
+import { useNavCollapsed, useNavSystemClosed } from './useNavCollapsed';
 import { useShortcut } from './useShortcut';
 
 /**
@@ -47,12 +48,15 @@ export function AppLayout() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [twoFactorOpen, setTwoFactorOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
-  /** Al cerrar la contraseña o la 2FA se vuelve al perfil, si se abrieron desde él. */
+  const [nameOpen, setNameOpen] = useState(false);
+  /** Al cerrar el nombre, la contraseña o la 2FA se vuelve al perfil, si se abrieron desde él. */
   const [backToProfile, setBackToProfile] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, toggleCollapsed] = useNavCollapsed();
+  const [systemClosed, toggleSystem] = useNavSystemClosed();
+  const { pathname } = useLocation();
   const toggleLabel = collapsed ? t('nav.expand') : t('nav.collapse');
 
   const openSearch = useCallback(() => setSearchOpen(true), []);
@@ -64,6 +68,7 @@ export function AppLayout() {
     open(true);
   };
   const closeSecurity = () => {
+    setNameOpen(false);
     setPasswordOpen(false);
     setTwoFactorOpen(false);
     setProfileOpen(backToProfile);
@@ -90,10 +95,22 @@ export function AppLayout() {
     <li key={module.path}>{navLink(module.path, module.icon, t(module.labelKey))}</li>
   );
 
+  /** Gestión del sistema: usuarios, auditoría y acceso al dashboard (D-295). */
+  const systemModules = ADMIN_MODULES.filter(
+    (module) => module.permission !== 'managePayroll' && can(user.company.role, module.permission),
+  );
+  // Plegada solo deja a la vista la página en la que se está. En la columna de iconos no hay
+  // título que pulsar, así que ahí salen todas.
+  const systemOpen = collapsed || !systemClosed;
+  const visibleSystem = systemOpen
+    ? systemModules
+    : systemModules.filter(({ path }) => pathname === path || pathname.startsWith(`${path}/`));
+
   const onLogout = () => {
     setConfirming(false);
     setLoggingOut(true);
     setProfileOpen(false);
+    setNameOpen(false);
     setTwoFactorOpen(false);
     setPasswordOpen(false);
     void logout();
@@ -164,10 +181,30 @@ export function AppLayout() {
                 </ul>
               </li>
             )}
-            {ADMIN_MODULES.filter(
-              (module) =>
-                module.permission !== 'managePayroll' && can(user.company.role, module.permission),
-            ).map(moduleLink)}
+            {systemModules.length > 0 && (
+              <li className={styles.invoiceGroup}>
+                <h2 id="nav-system" className={styles.groupTitle}>
+                  {collapsed ? (
+                    t('nav.system')
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.groupToggle}
+                      aria-expanded={systemOpen}
+                      onClick={toggleSystem}
+                    >
+                      {t('nav.system')}
+                      <Icon name="chevronDown" size={14} />
+                    </button>
+                  )}
+                </h2>
+                {visibleSystem.length > 0 && (
+                  <ul className={styles.navList} aria-labelledby="nav-system">
+                    {visibleSystem.map(moduleLink)}
+                  </ul>
+                )}
+              </li>
+            )}
           </ul>
         </nav>
         <div className={styles.accountActions}>
@@ -205,10 +242,12 @@ export function AppLayout() {
       {profileOpen && !loggingOut && (
         <ProfileDialog
           onClose={() => setProfileOpen(false)}
+          onOpenName={fromProfile(setNameOpen)}
           onOpenPassword={fromProfile(setPasswordOpen)}
           onOpenTwoFactor={fromProfile(setTwoFactorOpen)}
         />
       )}
+      {nameOpen && !loggingOut && <ChangeNameDialog onClose={closeSecurity} />}
       {passwordOpen && !loggingOut && <ChangePasswordDialog onClose={closeSecurity} />}
       {twoFactorOpen && !loggingOut && <TwoFactorDialog onClose={closeSecurity} />}
     </div>

@@ -3,10 +3,11 @@ de nómina del mes (D-232 a D-234); la retención y los demás importes se revis
 
 import calendar
 import datetime
+from collections import Counter
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import transaction
-from django.db.models import Max, Min, Q, Sum
+from django.db.models import Count, F, Max, Min, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import serializers
@@ -45,6 +46,41 @@ def latest(month):
     rows = Payslip.objects.filter(month=month, employee__void__isnull=True)
     ids = rows.order_by("employee_id", "-id").distinct("employee_id").values("id")
     return rows.filter(pk__in=ids).exclude(source={})
+
+
+def pending(user):
+    """Meses del último año con todo revisado y sin aprobar, y aprobados sin pagar del todo."""
+    today = timezone.localdate()
+    since = today.replace(year=today.year - 1, day=1)
+    rows = Payslip.objects.filter(month__gte=since, employee__void__isnull=True)
+    ids = rows.order_by("month", "employee_id", "-id").distinct("month", "employee_id")
+    rows = Payslip.objects.filter(pk__in=ids.values("id")).exclude(source={})
+    approved = set(PayrollApproval.objects.filter(month__gte=since).values_list("month", flat=True))
+    ready = [
+        {"month": r["month"], "employees": r["employees"], "own": r["own"] > 0}
+        for r in rows.exclude(month__in=approved)
+        .order_by()
+        .values("month")
+        .annotate(
+            employees=Count("id"),
+            checked=Count("id", filter=Q(reviewed=True)),
+            own=Count("id", filter=Q(reviewed=True, created_by=user)),
+        )
+        .order_by("month")
+        if r["checked"] == r["employees"]
+    ]
+    unpaid = Counter(
+        rows.filter(month__in=approved)
+        .annotate(
+            paid=Sum("payments__amount", filter=Q(payments__reversal__isnull=True), default=0)
+        )
+        .filter(paid__lt=F("net"))
+        .values_list("month", flat=True)
+    )
+    return {
+        "ready": ready,
+        "unpaid": [{"month": m, "employees": n} for m, n in sorted(unpaid.items())],
+    }
 
 
 def version(month):

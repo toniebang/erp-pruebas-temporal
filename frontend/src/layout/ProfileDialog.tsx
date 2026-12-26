@@ -24,15 +24,17 @@ const SHOWN_PERMISSIONS = [
 
 /**
  * Perfil del usuario de la sesión: quién es, en qué empresa, con qué rol y qué le
- * permite ese rol. Los datos son de solo lectura (`/api/me/` y los ejercicios). Desde aquí
- * se cambia la contraseña y se gestiona la verificación en dos pasos.
+ * permite ese rol. Desde aquí se cambian el nombre y la contraseña y se gestiona la
+ * verificación en dos pasos; lo demás es de solo lectura (`/api/me/` y los ejercicios).
  */
 export function ProfileDialog({
   onClose,
+  onOpenName,
   onOpenPassword,
   onOpenTwoFactor,
 }: {
   onClose: () => void;
+  onOpenName: () => void;
   onOpenPassword: () => void;
   onOpenTwoFactor: () => void;
 }) {
@@ -63,6 +65,15 @@ export function ProfileDialog({
             <bdi>{stripControlChars(user.email)}</bdi>
           </p>
         </div>
+        <button
+          type="button"
+          className={styles.edit}
+          aria-label={t('profile.name.title')}
+          title={t('profile.name.title')}
+          onClick={onOpenName}
+        >
+          <Icon name="edit" size={18} />
+        </button>
       </div>
 
       <dl className={styles.facts}>

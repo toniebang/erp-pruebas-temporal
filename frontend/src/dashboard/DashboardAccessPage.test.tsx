@@ -13,7 +13,7 @@ function fakeFor(anaRole: 'admin' | 'accountant' = 'admin') {
   return new FakeUsers({ members: { '1': members }, invitations: { '1': [] } });
 }
 
-function setup(fake: FakeUsers, path = DASHBOARD_ACCESS_PATH) {
+function setup(fake: FakeUsers, path: string = DASHBOARD_ACCESS_PATH) {
   return renderApp({ '/auth/refresh/': () => json({ access: 'R1' }), ...fake.routes() }, path);
 }
 
@@ -30,12 +30,12 @@ function rowOf(container: HTMLElement, text: string): HTMLElement {
 const accessWrites = (requests: RecordedRequest[]) =>
   requests.filter((r) => r.method === 'PATCH' && r.url.includes('/dashboard-access/'));
 
-describe('Ajustes › Dashboard de Inicio (D-186)', () => {
-  it('se abre desde el menú de Ajustes del administrador', async () => {
+describe('Administración › Acceso al dashboard (D-186)', () => {
+  it('se abre desde la sección Administración del menú lateral', async () => {
     setup(fakeFor(), '/ledger');
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Ajustes' }));
-    await user.click(screen.getByRole('menuitem', { name: 'Acceso al dashboard' }));
+    const section = await screen.findByRole('list', { name: 'Administración' });
+    await user.click(within(section).getByRole('link', { name: 'Acceso al dashboard' }));
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Dashboard de Inicio' }),
     ).toBeInTheDocument();
@@ -109,9 +109,9 @@ describe('Ajustes › Dashboard de Inicio (D-186)', () => {
 
   it('un contador no tiene la sección ni la entrada del menú', async () => {
     setup(fakeFor('accountant'), DASHBOARD_ACCESS_PATH);
-    const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Ajustes' }));
-    expect(screen.queryByRole('menuitem', { name: 'Acceso al dashboard' })).toBeNull();
+    await screen.findByRole('navigation', { name: 'Menú principal' });
+    expect(screen.queryByRole('link', { name: 'Acceso al dashboard' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Administración' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Dashboard de Inicio' })).toBeNull();
   });
 });

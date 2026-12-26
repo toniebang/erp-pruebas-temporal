@@ -297,6 +297,10 @@ TWO_FACTOR_WRITE_THROTTLE_RATE = throttle_rate(
 PASSWORD_CHANGE_THROTTLE_RATE = throttle_rate(
     "PASSWORD_CHANGE_THROTTLE_RATE", env("PASSWORD_CHANGE_THROTTLE_RATE", default="10/hour")
 )
+# Cambios del propio nombre, por usuario y empresa (cada uno deja una fila de auditoría).
+PROFILE_NAME_THROTTLE_RATE = throttle_rate(
+    "PROFILE_NAME_THROTTLE_RATE", env("PROFILE_NAME_THROTTLE_RATE", default="10/hour")
+)
 # Tiempo máximo por sentencia en las peticiones de informes (SET LOCAL, menor que
 # DB_STATEMENT_TIMEOUT): un informe demasiado grande da 503 con un mensaje propio.
 REPORT_STATEMENT_TIMEOUT = pg_duration(
