@@ -23,7 +23,7 @@ export function StatementChecks({
   tab,
 }: {
   report: FinancialStatements;
-  tab: 'balance' | 'income' | 'cash';
+  tab: 'balance' | 'income' | 'cash' | 'notes';
 }) {
   const { t } = useTranslation();
   const format = useFormat();

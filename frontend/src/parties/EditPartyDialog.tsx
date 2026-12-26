@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { type Party, partyEditBody, parsePartyValidationErrors } from '../api/contract';
 import { ApiErrorNotice } from '../components/ApiErrorNotice';
 import { Button } from '../components/Button';
-import { Dialog, DialogActions } from '../components/Dialog';
+import { Dialog, DialogActions, DialogCancel } from '../components/Dialog';
 import { Notice } from '../components/Notice';
 import { useFocusFirstInvalid } from '../components/useFocusFirstInvalid';
 import { useSubmitGuard } from '../components/useSubmitGuard';
@@ -90,9 +90,9 @@ export function EditPartyDialog({ companyId, party, onClose, onSaved }: EditPart
           withContact={withContact}
         />
         <DialogActions>
-          <Button onClick={onClose} disabled={mutation.isPending}>
+          <DialogCancel onClick={onClose} disabled={mutation.isPending}>
             {t('common.cancel')}
-          </Button>
+          </DialogCancel>
           <Button type="submit" variant="primary" disabled={mutation.isPending}>
             {mutation.isPending
               ? t('parties.editDialog.submitting')

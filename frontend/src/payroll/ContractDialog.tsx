@@ -9,7 +9,7 @@ import { changeContract, positionLabel, type Employee, type ContractChange } fro
 import { useServices } from '../app/servicesContext';
 import { ApiErrorNotice } from '../components/ApiErrorNotice';
 import { Button } from '../components/Button';
-import { Dialog, DialogActions } from '../components/Dialog';
+import { Dialog, DialogActions, DialogCancel } from '../components/Dialog';
 import { Field } from '../components/Field';
 import { Notice } from '../components/Notice';
 import { SelectField } from '../components/SelectField';
@@ -221,9 +221,9 @@ export function ContractDialog({ employee, companyId, close, saved }: Props) {
         )}
         <History employee={employee} companyId={companyId} />
         <DialogActions>
-          <Button disabled={save.isPending} onClick={close}>
+          <DialogCancel disabled={save.isPending} onClick={close}>
             {t(operation ? 'common.cancel' : 'common.close')}
-          </Button>
+          </DialogCancel>
           {operation && (
             <Button
               type="submit"

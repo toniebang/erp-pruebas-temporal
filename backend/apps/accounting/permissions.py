@@ -33,3 +33,7 @@ REPORT_ROLES = READ_ROLES
 # ejercicios y bloquea, desbloquea o cierra periodos; todos los roles los consultan.
 MANAGE_FISCAL_YEAR_ROLES = (Role.ADMIN,)
 CHANGE_PERIOD_STATUS_ROLES = (Role.ADMIN,)
+# Notas a los estados financieros (función 9.5): el contador redacta; la declaración de
+# conformidad con el SYSCOHADA la hace un administrador, en nombre de la empresa.
+WRITE_NOTES_ROLES = (Role.ADMIN, Role.ACCOUNTANT)
+DECLARE_NOTES_ROLES = (Role.ADMIN,)

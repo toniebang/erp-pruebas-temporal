@@ -52,6 +52,7 @@ OBJECTS = {
     "accounting.JournalEntry": ("accounting", "journal_entry"),
     "accounting.FiscalYear": ("accounting", "fiscal_year"),
     "accounting.AccountingPeriod": ("accounting", "period"),
+    "accounting.StatementNote": ("accounting", "statement_note"),
     "parties.Party": ("parties", "party"),
     "invoicing.Invoice": ("sales", "sales_invoice"),
     "invoicing.InvoicingSettings": ("sales", "sales_settings"),

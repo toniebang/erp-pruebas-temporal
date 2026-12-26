@@ -51,6 +51,9 @@ export const queryKeys = {
     [COMPANY_SCOPE, companyId, 'journal-reports', 'general', query] as const,
   centralization: (companyId: string, period: ReportPeriod | null) =>
     [COMPANY_SCOPE, companyId, 'journal-reports', 'centralization', period] as const,
+  /** Estados financieros de todos los ejercicios e idiomas. */
+  statements: (companyId: string) =>
+    [COMPANY_SCOPE, companyId, 'journal-reports', 'statements'] as const,
   financialStatements: (companyId: string, fiscalYearId: string, language: string) =>
     [COMPANY_SCOPE, companyId, 'journal-reports', 'statements', fiscalYearId, language] as const,
   /** Todo lo de compras de una empresa (lista, detalles, configuración y libro). */

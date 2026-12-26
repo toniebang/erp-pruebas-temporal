@@ -7,7 +7,9 @@ import {
   useId,
   useRef,
 } from 'react';
+import { LeaveDialog } from './Dialog';
 import { Icon } from './Icon';
+import { LeaveContext, useLeaveGuard } from './leaveGuard';
 import styles from './SidePanel.module.css';
 
 export interface SidePanelProps {
@@ -28,8 +30,6 @@ export interface SidePanelProps {
   returnFocus?: (() => HTMLElement | null | undefined) | undefined;
   /** Mientras se guarda no se puede cerrar. */
   busy?: boolean;
-  /** Hay cambios sin guardar: pulsar el fondo sin querer no los descarta. */
-  dirty?: boolean;
   children: ReactNode;
 }
 
@@ -47,7 +47,6 @@ export function SidePanel({
   footer,
   returnFocus,
   busy = false,
-  dirty = false,
   children,
 }: SidePanelProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -57,6 +56,7 @@ export function SidePanel({
   const returnFocusRef = useRef(returnFocus);
   const closedRef = useRef(false);
   const pressedBackdrop = useRef(false);
+  const { leave, ...guard } = useLeaveGuard(ref);
   useEffect(() => {
     onCloseRef.current = onClose;
     returnFocusRef.current = returnFocus;
@@ -79,8 +79,10 @@ export function SidePanel({
 
   const close = () => {
     if (busy || closedRef.current) return;
-    closedRef.current = true;
-    onCloseRef.current();
+    leave(() => {
+      closedRef.current = true;
+      onCloseRef.current();
+    });
   };
 
   /** El evento viene de este panel y no de un diálogo abierto dentro de él. */
@@ -111,7 +113,7 @@ export function SidePanel({
       onClick={(event) => {
         const backdrop = event.target === event.currentTarget && pressedBackdrop.current;
         pressedBackdrop.current = false;
-        if (backdrop && !dirty) close();
+        if (backdrop) close();
       }}
     >
       <div className={styles.frame}>
@@ -134,9 +136,12 @@ export function SidePanel({
             <Icon name="close" />
           </button>
         </header>
-        <div className={styles.body}>{children}</div>
-        {footer !== undefined && <footer className={styles.footer}>{footer}</footer>}
+        <LeaveContext value={leave}>
+          <div className={styles.body}>{children}</div>
+          {footer !== undefined && <footer className={styles.footer}>{footer}</footer>}
+        </LeaveContext>
       </div>
+      {guard.pending && <LeaveDialog stay={guard.stay} discard={guard.discard} />}
     </dialog>
   );
 }

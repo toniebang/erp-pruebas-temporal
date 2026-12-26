@@ -87,9 +87,19 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core.api import CompanyScopedMixin
-from apps.core.throttling import CompanyReadThrottle
+from apps.core.fields import MAX_ID
+from apps.core.permissions import can_see_internal_user_emails
+from apps.core.throttling import CompanyReadThrottle, CompanyWriteThrottle
 
-from . import exports, permissions, reports, statement_exports, statements
+from . import (
+    exports,
+    note_layout,
+    notes,
+    permissions,
+    reports,
+    statement_exports,
+    statements,
+)
 from .serializers import (
     FinancialStatementsExportParamsSerializer,
     FinancialStatementsParamsSerializer,
@@ -100,6 +110,7 @@ from .serializers import (
     PartyBalanceParamsSerializer,
     PartyLedgerParamsSerializer,
     PeriodParamsSerializer,
+    StatementNoteInputSerializer,
     TrialBalanceExportParamsSerializer,
     TrialBalanceParamsSerializer,
 )
@@ -488,7 +499,105 @@ class FinancialStatementsView(ReportView):
             "cash_entries": [vars(entry) for entry in report.cash_entries],
             "checks": self.checks(report.checks),
             "previous_checks": self.checks(report.previous_checks),
+            **self.notes(notes.build(report), request.membership.role, language),
         }
+
+    def notes(self, built: notes.Notes, role: str, language: str) -> dict:
+        def row(item: notes.NoteRow, percent: bool) -> dict:
+            def pair(current, previous) -> dict:
+                return {
+                    "amount": self.money(current),
+                    "previous": self.money(previous) if self.has_previous else None,
+                }
+
+            variation = item.variation
+            if variation is not None:
+                variation = str(variation) if percent else self.money(variation)
+            return {
+                "kind": item.kind,
+                "label": item.text.label(language),
+                **pair(item.current, item.previous),
+                "variation": variation,
+                "notable": item.notable,
+                "accounts": [
+                    {
+                        "account": detail.account_id,
+                        "code": detail.code,
+                        "name": detail.name,
+                        **pair(detail.current.value * item.sign, detail.previous.value * item.sign),
+                    }
+                    for detail in item.accounts
+                ],
+            }
+
+        return {
+            "notes": [
+                {
+                    "code": item.note.code,
+                    "label": item.note.text.label(language),
+                    "status": item.status,
+                    "percent": item.note.percent,
+                    "tables": [
+                        {
+                            "title": table.title.label(language) if table.title else "",
+                            "rows": [row(line, item.note.percent) for line in table.rows],
+                        }
+                        for table in item.tables
+                    ],
+                    "text": note_text(item.text, role),
+                }
+                for item in built.notes
+            ],
+            "mandatory": [
+                {
+                    "section": section,
+                    "label": text.label(language),
+                    **note_text(built.parts.get(section), role),
+                }
+                for section, text in note_layout.MANDATORY_PARTS.items()
+            ],
+            # ``expired``: se declaró, pero después cambió algo. ``basis``: lo que hay que
+            # devolver al declarar, para que se declare lo que se ha visto.
+            "declaration": {
+                "valid": built.declaration is not None,
+                "expired": built.expired,
+                "basis": built.basis,
+            },
+        }
+
+
+def note_text(saved, role: str) -> dict:
+    """Texto vigente de un apartado (versión 0: aún no hay). El lector no recibe el email
+    de quien lo escribió (D-093)."""
+    data = {
+        "text": saved.text if saved else "",
+        "declared": bool(saved and saved.declared),
+        "version": saved.version if saved else 0,
+        "saved_at": saved.created_at if saved else None,
+    }
+    if can_see_internal_user_emails(role):
+        data["author"] = saved.author if saved else ""
+    return data
+
+
+class StatementNotesView(CompanyScopedMixin, APIView):
+    """Guardar el texto de una nota de un ejercicio (``apps.accounting.notes``)."""
+
+    action_roles = {"post": permissions.WRITE_NOTES_ROLES}
+
+    def get_throttles(self):
+        return [*super().get_throttles(), CompanyWriteThrottle()]
+
+    def post(self, request, pk):
+        data = StatementNoteInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        if pk > MAX_ID:
+            raise NotFound()
+        try:
+            row = notes.save(user=request.user, fiscal_year=pk, **data.validated_data)
+        except statements.FiscalYearNotFoundError as exc:
+            raise NotFound(str(exc)) from exc
+        return Response(note_text(row, request.membership.role))
 
 
 def _party(party: reports.ReportParty) -> dict:

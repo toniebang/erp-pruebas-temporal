@@ -25,6 +25,8 @@ const MAPPING: Record<AccountingPermission, string> = {
   createFiscalYear: 'MANAGE_FISCAL_YEAR_ROLES',
   postEntry: 'POST_ENTRY_ROLES',
   reverseEntry: 'REVERSE_ENTRY_ROLES',
+  writeNotes: 'WRITE_NOTES_ROLES',
+  declareNotes: 'DECLARE_NOTES_ROLES',
   renameAccountWithEntries: 'RENAME_ACCOUNT_WITH_ENTRIES_ROLES',
   changePeriodStatus: 'CHANGE_PERIOD_STATUS_ROLES',
   manageJournals: 'MANAGE_JOURNAL_ROLES',

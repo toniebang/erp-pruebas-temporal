@@ -8,7 +8,7 @@ import {
 } from '../api/twoFactor';
 import { useServices } from '../app/servicesContext';
 import { Button } from '../components/Button';
-import { DialogActions } from '../components/Dialog';
+import { DialogActions, DialogCancel } from '../components/Dialog';
 import { PasswordField } from '../components/PasswordField';
 import { CodeField } from './CodeField';
 import { CopyButton } from './CopyButton';
@@ -38,9 +38,9 @@ export function TwoFactorSetup({ enabled, action, onActivated, onCancel }: TwoFa
   const { busy, error, run } = action;
 
   const cancel = onCancel && (
-    <Button onClick={onCancel} disabled={busy}>
+    <DialogCancel onClick={onCancel} disabled={busy}>
       {t('common.cancel')}
-    </Button>
+    </DialogCancel>
   );
 
   const onBegin = (event: SyntheticEvent<HTMLFormElement>) => {

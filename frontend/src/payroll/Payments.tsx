@@ -9,7 +9,7 @@ import { useServices } from '../app/servicesContext';
 import { useCompany } from '../company/useCompany';
 import { ApiErrorNotice } from '../components/ApiErrorNotice';
 import { Button } from '../components/Button';
-import { Dialog, DialogActions } from '../components/Dialog';
+import { Dialog, DialogActions, DialogCancel } from '../components/Dialog';
 import { Field } from '../components/Field';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
@@ -263,6 +263,8 @@ function PaymentForm({
       className={ui.dialog}
       title={t(rows.length > 1 ? 'salaryPayments.batch' : 'salaryPayments.record') + ' · ' + period}
       busy={save.isPending}
+      // El paso de confirmación quita los campos: el cuadro no puede compararlos.
+      dirty={reference !== '' || rows.some((r) => amounts[r.id] !== due(r))}
       onClose={close}
       wide
     >
@@ -347,17 +349,20 @@ function PaymentForm({
         {!confirm && <small>{t('salaryPayments.check')}</small>}
         {save.isError && <ApiErrorNotice error={save.error} omitFieldErrors={false} />}
         <DialogActions>
-          <Button
-            disabled={save.isPending}
-            onClick={() => {
-              if (confirm) {
+          {confirm ? (
+            // Vuelve a los campos, con lo escrito: no se pierde nada.
+            <Button
+              disabled={save.isPending}
+              onClick={() => {
                 review(false);
                 save.reset();
-              } else close();
-            }}
-          >
-            {t('common.cancel')}
-          </Button>
+              }}
+            >
+              {t('common.cancel')}
+            </Button>
+          ) : (
+            <DialogCancel onClick={close}>{t('common.cancel')}</DialogCancel>
+          )}
           <Button type="submit" variant="primary" disabled={!ready || save.isPending}>
             <Icon name="check" size={16} />
             {t(confirm ? 'salaryPayments.confirm' : 'salaryPayments.record')}
@@ -464,9 +469,9 @@ function History({
           />
           {reverse.isError && <ApiErrorNotice error={reverse.error} omitFieldErrors={false} />}
           <DialogActions>
-            <Button onClick={cancel} disabled={reverse.isPending}>
+            <DialogCancel onClick={cancel} disabled={reverse.isPending}>
               {t('common.cancel')}
-            </Button>
+            </DialogCancel>
             <Button
               className={ui.destructive}
               type="submit"

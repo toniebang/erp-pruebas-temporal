@@ -100,23 +100,22 @@ describe('SidePanel', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('con cambios sin guardar, el fondo no lo cierra; ocupado, no lo cierra nada', () => {
+  it('ocupado, no lo cierra nada', () => {
     const onClose = vi.fn();
-    const panel = (props: { busy?: boolean; dirty?: boolean }) => (
+    const panel = (props: { busy?: boolean }) => (
       <SidePanel title="T" closeLabel="Cerrar" onClose={onClose} {...props}>
         <p>Texto</p>
       </SidePanel>
     );
-    const { rerender } = render(panel({ dirty: true }));
+    const { rerender } = render(panel({ busy: true }));
     const dialog = screen.getByRole('dialog');
     fireEvent.pointerDown(dialog);
     fireEvent.click(dialog);
     expect(onClose).not.toHaveBeenCalled();
-    rerender(panel({ busy: true }));
     fireEvent.keyDown(screen.getByText('Texto'), { key: 'Escape' });
     expect(screen.getByRole('button', { name: 'Cerrar' })).toBeDisabled();
     expect(onClose).not.toHaveBeenCalled();
-    rerender(panel({ dirty: true }));
+    rerender(panel({}));
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });

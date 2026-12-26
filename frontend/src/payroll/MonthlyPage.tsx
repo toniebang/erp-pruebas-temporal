@@ -132,10 +132,19 @@ function Register({ month, change }: { month: string; change: (m: string) => voi
       key: 'reviewed',
       header: t('monthlyPayroll.reviewed'),
       render: (r) => (
-        <Status
-          state={r.reviewed ? 'paid' : 'pending'}
-          label={t(r.reviewed ? 'payrollUI.checked' : 'monthlyPayroll.pending')}
-        />
+        <div className={styles.contract}>
+          <Status
+            state={r.reviewed ? 'paid' : 'pending'}
+            label={t(r.reviewed ? 'payrollUI.checked' : 'monthlyPayroll.pending')}
+          />
+          {r.reviewedBy && (
+            <small className={ui.reviewer} title={fmt.dateTime(r.reviewedBy.at)}>
+              {t(r.reviewedBy.own ? 'payrollUI.byYou' : 'payrollUI.by', {
+                name: r.reviewedBy.author,
+              })}
+            </small>
+          )}
+        </div>
       ),
     },
     {
@@ -330,6 +339,7 @@ function Register({ month, change }: { month: string; change: (m: string) => voi
                     rows={data.results}
                     caption={period}
                     rowKey={(r) => r.id}
+                    rowClassName={(r) => (r.reviewed ? ui.reviewedRow : ui.pendingRow)}
                   />
                 )}
                 <Pager

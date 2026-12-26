@@ -5,7 +5,7 @@ import type { Account, Role } from '../api/contract';
 import { ApiErrorNotice } from '../components/ApiErrorNotice';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
-import { Dialog, DialogActions } from '../components/Dialog';
+import { Dialog, DialogActions, DialogCancel } from '../components/Dialog';
 import { Field } from '../components/Field';
 import { Notice } from '../components/Notice';
 import { useFocusFirstInvalid } from '../components/useFocusFirstInvalid';
@@ -126,9 +126,9 @@ export function EditAccountDialog({
           onChange={(event) => setRequiresParty(event.target.checked)}
         />
         <DialogActions>
-          <Button onClick={onClose} disabled={mutation.isPending}>
+          <DialogCancel onClick={onClose} disabled={mutation.isPending}>
             {t('common.cancel')}
-          </Button>
+          </DialogCancel>
           <Button type="submit" variant="primary" disabled={mutation.isPending}>
             {mutation.isPending ? t('chart.editDialog.submitting') : t('chart.editDialog.submit')}
           </Button>

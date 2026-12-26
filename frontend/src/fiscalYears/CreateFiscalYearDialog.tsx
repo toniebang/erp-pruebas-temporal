@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { FiscalYear } from '../api/contract';
 import { ApiErrorNotice } from '../components/ApiErrorNotice';
 import { Button } from '../components/Button';
-import { Dialog, DialogActions } from '../components/Dialog';
+import { Dialog, DialogActions, DialogCancel } from '../components/Dialog';
 import { DateField } from '../components/DateField';
 import { useFocusFirstInvalid } from '../components/useFocusFirstInvalid';
 import { useSubmitGuard } from '../components/useSubmitGuard';
@@ -139,9 +139,9 @@ export function CreateFiscalYearDialog({
         )}
         <p className={styles.note}>{t('fiscal.form.periods')}</p>
         <DialogActions>
-          <Button onClick={onClose} disabled={mutation.isPending}>
+          <DialogCancel onClick={onClose} disabled={mutation.isPending}>
             {t('common.cancel')}
-          </Button>
+          </DialogCancel>
           <Button type="submit" variant="primary" disabled={mutation.isPending}>
             {mutation.isPending ? t('fiscal.form.submitting') : t('fiscal.form.submit')}
           </Button>

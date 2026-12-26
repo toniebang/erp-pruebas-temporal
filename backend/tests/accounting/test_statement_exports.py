@@ -11,7 +11,7 @@ from xml.etree import ElementTree
 import pytest
 from pypdf import PdfReader
 
-from apps.accounting import services, statement_exports, statements
+from apps.accounting import note_exports, services, statement_exports, statements
 from apps.accounting.models import AccountingPeriod, FiscalYear
 from apps.accounting.report_views import ReportExportView
 from apps.core.models import AuditAction, AuditLog, Role
@@ -124,11 +124,12 @@ def test_pdf_has_every_statement_with_heading_on_every_page(api, trading):
         response["Content-Disposition"],
     )
     texts = pages(response)
-    assert len(texts) == 4
+    # Los cuatro estados, la ficha R4 y las notas (``test_notes``).
+    assert "Ficha R4" in texts[4] and "Notas a los estados financieros" in texts[5]
     for text, title in zip(
         texts,
         ("Balance: activo", "Balance: pasivo", "Cuenta de resultados", "Flujos de tesorería"),
-        strict=True,
+        strict=False,
     ):
         assert title in text
         assert trading.company.name in text
@@ -144,7 +145,8 @@ def test_pdf_and_excel_show_the_figures_of_the_report(api, trading):
     report = trading.report()
     text = " ".join(pages(get(api, year)))
     book = Sheets(get(api, year, file_type="xlsx").content)
-    assert book.names == ["Activo", "Pasivo", "Resultados", "Flujos", "Detalle por cuenta"]
+    assert book.names[:4] == ["Activo", "Pasivo", "Resultados", "Flujos"]
+    assert book.names[4:] == ["Ficha R4", "Notas", "Detalle por cuenta"]
     for statement, sheet in zip(statement_exports.STATEMENTS, book.names, strict=False):
         for item in getattr(report, statement):
             values = [item.current.value, item.previous.value]
@@ -260,7 +262,9 @@ def test_notices_are_computed_once_per_file(api, books, monkeypatch):
         lambda self: calls.append(1) or original(self),
     )
     books.move("585", "701", 1_000)
-    assert len(pages(get(api, books.year(2026)))) == 5
+    texts = pages(get(api, books.year(2026)))
+    # Cuatro estados, la ficha R4, las notas y los avisos.
+    assert len(texts) == 7
     # Una por cada estado, otra para contar las filas de cada uno y una para los avisos.
     assert len(calls) == 9
 
@@ -268,7 +272,8 @@ def test_notices_are_computed_once_per_file(api, books, monkeypatch):
 def test_long_statement_repeats_the_heading(api, trading, monkeypatch):
     monkeypatch.setattr(statement_exports, "LEADING", 40.0)
     texts = pages(get(api, trading.year(2026), include_zero="true"))
-    assert len(texts) > 3
+    texts = texts[: next(n for n, text in enumerate(texts) if "Ficha R4" in text)]
+    assert len(texts) > 4
     assert all("Importes en XAF" in text and "Ref." in text for text in texts)
     refs = [item.row.ref for item in trading.report().income]
     income = " ".join(text for text in texts if "Cuenta de resultados" in text)
@@ -285,11 +290,11 @@ def test_languages(api, trading, language):
     assert texts["income"] in pages(response)[2].replace(" :", " :")
     book = Sheets(get(api, trading.year(2026), language=language, file_type="xlsx").content)
     assert book.names == [
-        texts[key]
-        for key in (
-            *(f"{statement}_sheet" for statement in statement_exports.STATEMENTS),
-            "accounts_sheet",
-        )
+        texts[key] for key in (f"{statement}_sheet" for statement in statement_exports.STATEMENTS)
+    ] + [
+        note_exports.TEXTS[language]["list_sheet"],
+        note_exports.TEXTS[language]["notes_sheet"],
+        texts["accounts_sheet"],
     ]
 
 

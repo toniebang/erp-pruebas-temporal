@@ -220,16 +220,27 @@ export function Review({
       meta={
         <>
           <span>{row.code}</span>
-          <Status
-            state={row.reviewed ? 'paid' : 'pending'}
-            label={t(
-              locked
-                ? 'monthlyPayroll.approved'
-                : row.reviewed
-                  ? 'payrollUI.checked'
-                  : 'monthlyPayroll.pending',
-            )}
-          />
+          {(locked || !row.reviewedBy) && (
+            <Status
+              state={row.reviewed ? 'paid' : 'pending'}
+              label={t(
+                locked
+                  ? 'monthlyPayroll.approved'
+                  : row.reviewed
+                    ? 'payrollUI.checked'
+                    : 'monthlyPayroll.pending',
+              )}
+            />
+          )}
+          {row.reviewedBy && (
+            <Status
+              state="paid"
+              label={t(row.reviewedBy.own ? 'payrollUI.checkedByYou' : 'payrollUI.checkedBy', {
+                name: row.reviewedBy.author,
+                date: fmt.dateTime(row.reviewedBy.at),
+              })}
+            />
+          )}
           <span>
             {row.registered ? t('payroll.contract.title') : t('monthlyPayroll.unregistered')} ·{' '}
             {fmt.date(row.start)}
@@ -239,7 +250,6 @@ export function Review({
       }
       closeLabel={t('monthlyPayroll.closeReview')}
       busy={pending}
-      dirty={values !== initial}
       onClose={close}
       footer={
         <div className={ui.reviewFooter}>

@@ -34,6 +34,10 @@ const ACCOUNTING_PERMISSIONS = {
   postEntry: ['admin', 'accountant'],
   /** REVERSE_ENTRY_ROLES: revertir asientos. */
   reverseEntry: ['admin', 'accountant'],
+  /** WRITE_NOTES_ROLES: textos de las notas a los estados financieros. */
+  writeNotes: ['admin', 'accountant'],
+  /** DECLARE_NOTES_ROLES: declaración de conformidad con el SYSCOHADA (nota 2). */
+  declareNotes: ['admin'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type AccountingPermission = keyof typeof ACCOUNTING_PERMISSIONS;

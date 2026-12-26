@@ -54,6 +54,8 @@ const TABLES: Record<string, readonly Permission[]> = {
   'accounting.LOAD_CHART_TEMPLATE_ROLES': ['loadChartTemplate'],
   'accounting.MANAGE_FISCAL_YEAR_ROLES': ['createFiscalYear'],
   'accounting.CHANGE_PERIOD_STATUS_ROLES': ['changePeriodStatus'],
+  'accounting.WRITE_NOTES_ROLES': ['writeNotes'],
+  'accounting.DECLARE_NOTES_ROLES': ['declareNotes'],
   'core.VIEW_INTERNAL_USER_EMAIL_ROLES': ['viewInternalUserEmail'],
   'invoicing.READ_ROLES': ['readCompanyData'],
   'invoicing.REPORT_ROLES': ['readCompanyData'],

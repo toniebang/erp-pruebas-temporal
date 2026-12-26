@@ -1,4 +1,4 @@
-"""Balance, cuenta de resultados y flujos de tesorería en PDF y Excel (9.3 y 9.4).
+"""Balance, cuenta de resultados, flujos y notas en PDF y Excel (9.3 a 9.5).
 
 Solo formato: las cifras salen de ``statements.financial_statements``, las mismas que ve
 la pantalla. Permisos, límite de frecuencia y auditoría, como las exportaciones CSV
@@ -35,7 +35,7 @@ from apps.core.models import User
 from apps.invoicing import pdf_layout as pdf
 from apps.invoicing.printing import clean_text, date_text, money_text
 
-from . import exports, reports, services, statements
+from . import exports, note_exports, notes, reports, services, statements
 from . import statement_layout as layout
 
 PDF = "pdf"
@@ -307,9 +307,16 @@ class _Document:
         key = "closing_open" if self.report.provisional else "closing"
         return self.t[key], self.date(self.report.fiscal_year.end_date)
 
+    def local(self, value):
+        return value.astimezone(ZoneInfo(settings.TIME_ZONE))
+
+    @cached_property
+    def built_notes(self) -> notes.Notes:
+        return notes.build(self.report)
+
     def generated(self) -> str:
         snapshot = self.report.snapshot
-        at = snapshot.generated_at.astimezone(ZoneInfo(settings.TIME_ZONE))
+        at = self.local(snapshot.generated_at)
         return self.t["generated"].format(
             at=f"{self.date(at.date())} {at:%H:%M}", n=snapshot.last_posting_number
         )
@@ -594,6 +601,7 @@ def render_pdf(document: _Document) -> bytes:
     pages = _Pages(document, canvas)
     for statement in STATEMENTS:
         pages.statement(statement)
+    note_exports.PdfNotes(pages, document.built_notes).draw()
     if notices := document.notices:
         pages.notices(notices)
     canvas.save()
@@ -769,6 +777,7 @@ def render_xlsx(document: _Document) -> bytes:
     workbook = _Workbook(document, book)
     for statement in STATEMENTS:
         workbook.statement(statement)
+    note_exports.ExcelNotes(workbook, document.built_notes).write()
     workbook.accounts()
     if notices := document.notices:
         workbook.notices(notices)

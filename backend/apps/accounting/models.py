@@ -513,6 +513,41 @@ class FiscalYear(TenantModel):
         return f"{self.start_date.isoformat()} / {self.end_date.isoformat()}"
 
 
+class StatementNote(TenantModel):
+    """Texto de una nota a los estados financieros (función 9.5). Solo inserción: una fila
+    por cambio y la de mayor ``version`` es la vigente. ``2A`` es la declaración de
+    conformidad con el SYSCOHADA y no lleva texto."""
+
+    fiscal_year = models.ForeignKey(FiscalYear, on_delete=models.PROTECT, related_name="notes")
+    section = models.CharField(max_length=4)
+    version = models.PositiveIntegerField()
+    text = models.CharField(max_length=5000, blank=True)
+    declared = models.BooleanField(default=False)
+    # Huella de las cifras y los textos declarados: si cambian, la declaración caduca.
+    basis = models.CharField(max_length=64, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    author = models.CharField(max_length=254)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["company", "fiscal_year", "section", "version"],
+                name="statement_note_version",
+            ),
+            models.CheckConstraint(
+                condition=Q(version__gte=1), name="statement_note_version_positive"
+            ),
+            models.CheckConstraint(
+                condition=Q(section="2A", text="") | (~Q(section="2A") & Q(declared=False)),
+                name="statement_note_declaration",
+            ),
+            models.CheckConstraint(
+                condition=Q(basis="") | Q(declared=True), name="statement_note_basis"
+            ),
+        ]
+
+
 def close_deadline(end_date: datetime.date) -> datetime.date:
     """Último día del trimestre siguiente al de ``end_date`` (AUDCIF
     art. 22; ver ``AccountingPeriod.close_deadline``)."""

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { asLanguage } from '../i18n/languages';
 import { formatAmount, type FormatAmountOptions } from './amount';
 import { apiConfig } from '../api/config';
-import { formatDate, formatDateTime, formatMonth } from './date';
+import { formatDate, formatDateTime, formatInstantDate, formatMonth } from './date';
 import { intlLocale } from './locale';
 import { formatTimeAgo } from './relativeTime';
 
@@ -28,6 +28,9 @@ export function useFormat() {
       /** Instante del servidor en la hora de Malabo. */
       dateTime: (isoInstant: string) =>
         formatDateTime(isoInstant, locale, apiConfig.businessTimeZone),
+      /** Día de un instante del servidor en Malabo. */
+      instantDate: (isoInstant: string) =>
+        formatInstantDate(isoInstant, locale, apiConfig.businessTimeZone),
       /** «hace 3 días» entre dos instantes del servidor (no usa el reloj del navegador). */
       timeAgo: (fromIso: string, nowIso: string) => formatTimeAgo(fromIso, nowIso, locale),
     };

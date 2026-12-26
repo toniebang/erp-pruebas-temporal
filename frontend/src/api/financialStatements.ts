@@ -75,6 +75,78 @@ export interface UnassignedAccount {
   previous: string | null;
 }
 
+export const NOTE_STATUSES = [
+  'included',
+  'text_only',
+  'separate',
+  'missing',
+  'empty',
+  'unknown',
+] as const;
+export type NoteStatus = (typeof NOTE_STATUSES)[number];
+
+export interface NoteAccount {
+  id: string;
+  code: string;
+  name: string;
+  amount: string;
+  previous: string | null;
+}
+
+export interface NoteRow {
+  kind: StatementKind;
+  label: string;
+  amount: string;
+  previous: string | null;
+  /** En % o en importe, según la nota. null: sin importe anterior con el que comparar. */
+  variation: string | null;
+  /** Variación que conviene explicar. */
+  notable: boolean;
+  accounts: NoteAccount[];
+}
+
+/** Lo escrito en un apartado. Versión 0: todavía no hay nada. */
+export interface NoteText {
+  text: string;
+  declared: boolean;
+  version: number;
+  savedAt: string | null;
+  /** Vacío si nadie ha escrito o si el rol no puede ver quién. */
+  author: string;
+}
+
+export interface StatementNote {
+  code: string;
+  label: string;
+  status: NoteStatus;
+  /** La variación va en %; si no, en importe. */
+  percent: boolean;
+  tables: { title: string; rows: NoteRow[] }[];
+  text: NoteText;
+}
+
+/** Apartado de la nota 2 («2A» es la declaración de conformidad). */
+export interface MandatoryPart extends NoteText {
+  section: string;
+  label: string;
+}
+
+/** Estado de la declaración de conformidad. */
+export interface NoteDeclaration {
+  valid: boolean;
+  /** Se declaró, pero después cambiaron las cifras o los textos. */
+  expired: boolean;
+  /** Huella de lo que se está viendo: se devuelve al declarar. */
+  basis: string;
+}
+
+export const MANDATORY_NOTE = '2';
+export const DECLARATION = '2A';
+/** Reglas y métodos contables. */
+export const METHODS = '2B';
+/** `MAX_TEXT` de backend/apps/accounting/notes.py. */
+export const NOTE_MAX_LENGTH = 5000;
+
 export interface FinancialStatements {
   company: { name: string; taxId: string };
   period: ReportPeriod;
@@ -96,6 +168,10 @@ export interface FinancialStatements {
   /** Mezclan dinero con otras operaciones de inversión o financiación. */
   cashEntries: StatementEntry[];
   checks: StatementChecks;
+  /** Todas las del modelo, en su orden. */
+  notes: StatementNote[];
+  mandatory: MandatoryPart[];
+  declaration: NoteDeclaration;
 }
 
 function check(ok: boolean): asserts ok {
@@ -172,6 +248,85 @@ function parseEntries(rows: unknown[]): StatementEntry[] {
   });
 }
 
+function parseNoteText(body: Record<string, unknown>): NoteText {
+  const savedAt = body['saved_at'];
+  check(savedAt === null || (typeof savedAt === 'string' && !Number.isNaN(Date.parse(savedAt))));
+  const author = body['author'] ?? '';
+  check(typeof author === 'string');
+  // `requireString` no admite texto vacío: aquí es lo normal.
+  const text = body['text'];
+  check(typeof text === 'string');
+  return {
+    text,
+    declared: requireBoolean(body, 'declared'),
+    version: requireInteger(body, 'version'),
+    savedAt,
+    author,
+  };
+}
+
+function parseDeclaration(body: Record<string, unknown>): NoteDeclaration {
+  const declaration = {
+    valid: requireBoolean(body, 'valid'),
+    expired: requireBoolean(body, 'expired'),
+    basis: requireString(body, 'basis'),
+  };
+  check(!(declaration.valid && declaration.expired));
+  return declaration;
+}
+
+function parseNote(raw: unknown, hasPrevious: boolean): StatementNote {
+  const body = record(raw);
+  const code = requireString(body, 'code');
+  const status = NOTE_STATUSES.find((value) => value === body['status']);
+  check(status !== undefined && /^\d{1,2}[A-Z]?$/.test(code));
+  const amounts = (row: Record<string, unknown>) => {
+    check(hasPrevious || row['previous'] === null);
+    return {
+      amount: requireDecimal(row, 'amount'),
+      previous: hasPrevious ? requireDecimal(row, 'previous') : null,
+    };
+  };
+  return {
+    code,
+    label: requireString(body, 'label'),
+    status,
+    percent: requireBoolean(body, 'percent'),
+    tables: requireArray(body, 'tables').map((item) => {
+      const table = record(item);
+      const title = table['title'];
+      check(typeof title === 'string');
+      return {
+        title,
+        rows: requireArray(table, 'rows').map((entry) => {
+          const row = record(entry);
+          const kind = STATEMENT_KINDS.find((value) => value === row['kind']);
+          check(kind !== undefined);
+          return {
+            kind,
+            label: requireString(row, 'label'),
+            ...amounts(row),
+            variation: row['variation'] === null ? null : requireDecimal(row, 'variation'),
+            notable: requireBoolean(row, 'notable'),
+            accounts: requireArray(row, 'accounts').map((detail) => {
+              const account = record(detail);
+              const number = requireString(account, 'code');
+              check(/^\d{1,20}$/.test(number));
+              return {
+                id: positiveId(account, 'account'),
+                code: number,
+                name: requireString(account, 'name'),
+                ...amounts(account),
+              };
+            }),
+          };
+        }),
+      };
+    }),
+    text: parseNoteText(requireRecord(body, 'text')),
+  };
+}
+
 export function lineByRef(lines: readonly StatementLine[], ref: string): StatementLine {
   const line = lines.find((item) => item.ref === ref);
   check(line !== undefined);
@@ -229,6 +384,16 @@ export function parseFinancialStatements(
       suppliersInDebit: requireDecimal(checks, 'suppliers_in_debit'),
       cashDifference: requireDecimal(checks, 'cash_difference'),
     },
+    notes: requireArray(body, 'notes').map((item) => parseNote(item, hasPrevious)),
+    mandatory: requireArray(body, 'mandatory').map((item) => {
+      const part = record(item);
+      return {
+        section: requireString(part, 'section'),
+        label: requireString(part, 'label'),
+        ...parseNoteText(part),
+      };
+    }),
+    declaration: parseDeclaration(requireRecord(body, 'declaration')),
   };
   // El sello de cuadre y el resultado se enseñan tal cual: deben coincidir con las líneas.
   const totalAssets = lineByRef(result.assets, 'BZ').amount;
@@ -270,4 +435,17 @@ export async function fetchFinancialStatements(
     { signal },
   );
   return parseFinancialStatements(body, query.fiscalYearId, query.currency);
+}
+
+/** Guarda un apartado de las notas. `version`: la que se leyó (0 si no había). */
+export async function saveNote(
+  client: ApiClient,
+  fiscalYearId: string,
+  input: { section: string; version: number; text: string; declared: boolean; basis?: string },
+): Promise<NoteText> {
+  const body = await client.request(`${apiConfig.endpoints.fiscalYears}${fiscalYearId}/notes/`, {
+    method: 'POST',
+    body: input,
+  });
+  return parseNoteText(record(body));
 }

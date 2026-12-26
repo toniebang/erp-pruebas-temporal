@@ -10,7 +10,7 @@ import {
   INVITATION_LANGUAGES,
 } from '../api/usersContract';
 import { Button } from '../components/Button';
-import { Dialog, DialogActions } from '../components/Dialog';
+import { Dialog, DialogActions, DialogCancel } from '../components/Dialog';
 import { Field } from '../components/Field';
 import { SelectField } from '../components/SelectField';
 import { useSubmitGuard } from '../components/useSubmitGuard';
@@ -97,6 +97,7 @@ export function InviteUserDialog({
 
   return (
     <Dialog
+      keepsDraft
       icon="send"
       title={t('users.inviteDialog.title')}
       onClose={onClose}
@@ -148,9 +149,9 @@ export function InviteUserDialog({
         />
         {generalError && <UserErrorNotice error={mutation.error} />}
         <DialogActions>
-          <Button onClick={onClose} disabled={mutation.isPending}>
+          <DialogCancel onClick={onClose} disabled={mutation.isPending}>
             {t('common.cancel')}
-          </Button>
+          </DialogCancel>
           <Button type="submit" variant="primary" disabled={mutation.isPending}>
             {mutation.isPending
               ? t('users.inviteDialog.submitting')

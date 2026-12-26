@@ -10,6 +10,7 @@ import { can, type Permission } from '../company/permissions';
 export const ROLE_CAPABILITIES = [
   { key: 'read', permissions: ['readCompanyData'] },
   { key: 'entries', permissions: ['postEntry', 'reverseEntry'] },
+  { key: 'notes', permissions: ['writeNotes'] },
   { key: 'accounts', permissions: ['createAccount', 'renameAccount'] },
   { key: 'parties', permissions: ['manageParty', 'viewPartyContact'] },
   { key: 'sales', permissions: ['manageSalesInvoice', 'issueSalesInvoice'] },
@@ -31,6 +32,7 @@ export const ROLE_CAPABILITIES = [
   },
   { key: 'journals', permissions: ['manageJournals'] },
   { key: 'fiscalYears', permissions: ['createFiscalYear', 'changePeriodStatus'] },
+  { key: 'declaration', permissions: ['declareNotes'] },
   { key: 'company', permissions: ['manageFiscalProfile', 'changeBaseCurrency'] },
   { key: 'audit', permissions: ['viewAuditLog'] },
   { key: 'users', permissions: ['manageUsers'] },

@@ -566,6 +566,16 @@ class FinancialStatementsParamsSerializer(StrictQueryParamsMixin, serializers.Se
     )
 
 
+class StatementNoteInputSerializer(StrictFieldsMixin, serializers.Serializer):
+    """Texto de una nota (o la declaración, sin texto). Lo demás lo comprueba el servicio."""
+
+    section = StrictCharField(max_length=4)
+    version = JSONIntegerField(min_value=0, max_value=2**31 - 2)
+    text = StrictCharField(required=False, default="", allow_blank=True, max_length=20000)
+    declared = StrictBooleanField(required=False, default=False)
+    basis = StrictCharField(required=False, default="", allow_blank=True, max_length=64)
+
+
 class FinancialStatementsExportParamsSerializer(FinancialStatementsParamsSerializer):
     # No ``format``: DRF reserva ese nombre para elegir el formato de la respuesta.
     file_type = serializers.ChoiceField(

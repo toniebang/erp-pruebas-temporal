@@ -18,6 +18,13 @@
   background: var(--color-bg);
 }
 
+.multiline {
+  min-height: 11rem;
+  padding-block: var(--space-2);
+  line-height: 1.5;
+  resize: vertical;
+}
+
 .withSuffix {
   display: flex;
   align-items: center;

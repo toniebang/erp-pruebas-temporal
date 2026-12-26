@@ -19,6 +19,7 @@ APPEND_ONLY_TABLES = [
     "accounting_journalentryline",
     "accounting_fiscalyear",
     "accounting_period_status_change",
+    "accounting_statementnote",
     "payroll_advance",
     "payroll_advancemovement",
     "payroll_contractrevision",

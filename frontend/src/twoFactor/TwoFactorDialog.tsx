@@ -11,7 +11,7 @@ import {
 import { useServices } from '../app/servicesContext';
 import { useAuth, useCurrentUser } from '../auth/authContext';
 import { Button } from '../components/Button';
-import { Dialog, DialogActions } from '../components/Dialog';
+import { Dialog, DialogActions, DialogCancel } from '../components/Dialog';
 import { LockSwitch } from '../components/LockSwitch';
 import { Notice } from '../components/Notice';
 import { queryKeys } from '../data/queryKeys';
@@ -267,9 +267,9 @@ function CodeForm({
         autoFocus
       />
       <DialogActions>
-        <Button onClick={onCancel} disabled={action.busy}>
+        <DialogCancel onClick={onCancel} disabled={action.busy}>
           {t('common.cancel')}
-        </Button>
+        </DialogCancel>
         <Button type="submit" variant="primary" disabled={action.busy}>
           {action.busy ? t('twoFactor.checking') : submit}
         </Button>

@@ -247,6 +247,26 @@
 .table tr:has(input:checked) td {
   background: color-mix(in srgb, var(--color-primary) 7%, var(--color-card));
 }
+/* Revisión del mes: lo revisado, en verde con su franja; lo pendiente, en ámbar. */
+.table .reviewedRow td {
+  background: color-mix(in srgb, var(--color-ok) 9%, var(--color-card));
+}
+.table .reviewedRow:hover td {
+  background: color-mix(in srgb, var(--color-ok) 15%, var(--color-card));
+}
+.table .reviewedRow td:first-child {
+  box-shadow: inset 4px 0 0 var(--color-ok);
+}
+/* Un nombre largo no ensancha la tabla: se corta y se lee entero en el panel. */
+.table td small.reviewer {
+  max-width: 180px;
+  padding-inline-start: 21px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pendingRow .status {
+  color: var(--color-warn-text);
+}
 .table th:first-child:empty,
 .table td:has(> input[type='checkbox']) {
   width: 38px;

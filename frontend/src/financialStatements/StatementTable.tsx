@@ -126,12 +126,13 @@ export function StatementTable({
   );
 }
 
-function LineName({
+/** Nombre de una línea, con la flecha que enseña sus cuentas si las tiene. */
+export function LineName({
   line,
   open,
   onToggle,
 }: {
-  line: StatementLine;
+  line: { ref: string; label: string; accounts: readonly unknown[] };
   open: boolean;
   onToggle: (ref: string) => void;
 }) {

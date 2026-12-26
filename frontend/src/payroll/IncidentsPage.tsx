@@ -27,6 +27,7 @@ import { Button } from '../components/Button';
 import { Dialog } from '../components/Dialog';
 import { Field } from '../components/Field';
 import { Icon, type IconName } from '../components/Icon';
+import { useLeave } from '../components/leaveGuard';
 import { Notice } from '../components/Notice';
 import { ListBar } from '../components/ListBar';
 import { ListSearch } from '../components/ListSearch';
@@ -286,6 +287,7 @@ function IncidentAction({
   onClick: () => void;
   disabled?: boolean;
 }) {
+  const leave = useLeave();
   return (
     <button
       type="button"
@@ -293,7 +295,7 @@ function IncidentAction({
       data-icon={icon}
       title={label}
       aria-label={label}
-      onClick={onClick}
+      onClick={() => leave(onClick)}
       disabled={disabled}
     >
       <Icon name={icon} size={19} />

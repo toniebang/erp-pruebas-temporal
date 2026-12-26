@@ -25,14 +25,15 @@ import { useFormat } from '../format/useFormat';
 import { asLanguage } from '../i18n/languages';
 import { DownloadStatements } from './DownloadStatements';
 import styles from './FinancialStatements.module.css';
+import { StatementNotes } from './StatementNotes';
 import { StatementChecks } from './StatementChecks';
 import { StatementKpis } from './StatementKpis';
 import { StatementTable } from './StatementTable';
 
-const TAB_IDS = ['balance', 'income', 'cash'] as const;
+const TAB_IDS = ['balance', 'income', 'cash', 'notes'] as const;
 type TabId = (typeof TAB_IDS)[number];
 
-/** Balance, cuenta de resultados y flujos de tesorería, con el ejercicio anterior al lado. */
+/** Balance, cuenta de resultados, flujos de tesorería y notas, con el ejercicio anterior al lado. */
 export function FinancialStatementsPage() {
   const { t } = useTranslation();
   const company = useCompany();
@@ -188,6 +189,7 @@ function Statements({ years }: { years: readonly FiscalYear[] }) {
                     <p className={styles.note}>{t('statements.cashNote')}</p>
                   </>
                 )}
+                {tab === 'notes' && <StatementNotes report={report} {...table} />}
               </div>
             )}
           </QueryBoundary>

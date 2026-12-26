@@ -13,7 +13,7 @@ import { Button } from '../components/Button';
 import { ClearFiltersButton } from '../components/ClearFiltersButton';
 import { DateField } from '../components/DateField';
 import { DatePair } from '../components/DatePair';
-import { Dialog, DialogActions } from '../components/Dialog';
+import { Dialog, DialogActions, DialogCancel } from '../components/Dialog';
 import { Field } from '../components/Field';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
@@ -549,9 +549,12 @@ function AdvanceDialog({
           </>
         )}
         <DialogActions>
-          <Button onClick={() => (operation ? change(null) : dismiss())} disabled={save.isPending}>
+          <DialogCancel
+            onClick={() => (operation ? change(null) : dismiss())}
+            disabled={save.isPending}
+          >
             {t(editing ? 'common.cancel' : 'common.close')}
-          </Button>
+          </DialogCancel>
           {editing ? (
             <Button type="submit" variant="primary" disabled={!ready || save.isPending}>
               <Icon name="save" size={16} />

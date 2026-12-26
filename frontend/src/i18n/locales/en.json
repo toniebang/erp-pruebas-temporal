@@ -428,13 +428,20 @@
     "serverSays": "Server message: {{message}}"
   },
   "common": {
+    "leave": {
+      "title": "Leave without saving?",
+      "text": "You have unsaved changes. If you leave now, they will be lost.",
+      "stay": "Keep editing",
+      "discard": "Leave without saving"
+    },
     "showPassword": "Show password",
     "on": "On",
     "off": "Off",
     "cancel": "Cancel",
     "close": "Close",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "charactersLeft": "{{n}} characters left."
   },
   "data": {
     "offline": "Disconnected from the server. Data will load when you reconnect.",
@@ -1137,12 +1144,13 @@
   },
   "statements": {
     "title": "Financial statements",
-    "intro": "Balance sheet, income statement and cash flows for a fiscal year under SYSCOHADA, with the previous year alongside.",
+    "intro": "Balance sheet, income statement, cash flows and notes for a fiscal year under SYSCOHADA, with the previous year alongside.",
     "tabs": {
       "label": "Financial statements",
       "balance": "Balance sheet",
       "income": "Income statement",
-      "cash": "Cash flows"
+      "cash": "Cash flows",
+      "notes": "Notes"
     },
     "year": "Fiscal year",
     "zero": "Lines without amounts",
@@ -1165,6 +1173,59 @@
     "empty": "There are no amounts for this year.",
     "incomeNote": "Income is shown as positive and expenses as negative.",
     "cashNote": "Receipts are shown as positive and payments as negative.",
+    "notes": {
+      "note": "Note {{code}}",
+      "code": "Note",
+      "name": "Title",
+      "status": "Status",
+      "text": "Text",
+      "concept": "Item",
+      "variation": "Change",
+      "new": "New",
+      "notable": "significant change",
+      "legend": "Changes of 20% or more are highlighted: explain them in the comment of their note.",
+      "blank": "Not written yet.",
+      "savedAt": "Saved on {{date}}",
+      "edit": "Edit “{{name}}”",
+      "comment": "Comment on note {{code}}",
+      "write": "Write note {{code}}",
+      "declared": "The company states that these financial statements comply with SYSCOHADA.",
+      "notDeclared": "The company has not yet stated that these financial statements comply with SYSCOHADA. Note 2 requires it.",
+      "onlyAdmin": "Only an administrator can make the statement.",
+      "declare": "State compliance",
+      "withdraw": "Withdraw the statement",
+      "declareHelp": "On behalf of the company, you state that the financial statements for this year comply with SYSCOHADA. It will appear in the PDF and Excel files, and your email and the date are kept in the audit log. If the figures or texts change later, the statement expires.",
+      "withdrawHelp": "The PDF and Excel files will say again that the statement is missing. The earlier one stays in the audit log.",
+      "sheet": "Sheet R4: applicable notes",
+      "sheetHint": "Notes marked “Prepare separately” have amounts, but the program does not produce their tables yet. You can write any note on the list.",
+      "explain": "Significant changes in this note:",
+      "textHint": "Appears in the PDF and Excel files. If left empty, it does not appear.",
+      "save": "Save",
+      "stale": "Someone else changed this text while you were writing. Copy yours, close and open it again.",
+      "statuses": {
+        "included": "Applicable",
+        "text_only": "Text only",
+        "separate": "Prepare separately",
+        "missing": "Statement missing",
+        "empty": "No amounts",
+        "unknown": "To be decided"
+      },
+      "redeclare": "State compliance again",
+      "expired": "The statement has expired: the figures or texts changed afterwards. Review them and state compliance again.",
+      "figuresChanged": "The figures or texts have changed since you opened this screen. Close, review them and try again.",
+      "staleDeclaration": "Someone else changed the statement. Close and check its current state.",
+      "pendingTitle": "Before stating compliance, review this:",
+      "pending": {
+        "provisional": "The year has periods that are not closed.",
+        "difference": "The balance sheet does not balance.",
+        "unassigned": "Some accounts with a balance do not fit any line.",
+        "cash": "The cash flows do not match the balance sheet.",
+        "methods": "The accounting policies have not been written.",
+        "separate": "Notes to prepare separately: {{codes}}.",
+        "silent": "Notes with significant changes and no comment: {{codes}}."
+      },
+      "seal": "Compliance stated"
+    },
     "kpi": {
       "summary": "Financial statements summary",
       "assets": "Total assets",
@@ -2039,6 +2100,7 @@
       "capabilities": {
         "read": "View the books, reports, journal entries, business partners and invoices, and download reports as CSV and sales invoice PDFs (with this role, the PDF is marked “Viewing copy — not valid for the customer”).",
         "entries": "Post and reverse journal entries.",
+        "notes": "Write the notes to the financial statements.",
         "accounts": "Create accounts and rename those that have no movements yet.",
         "parties": "Create and edit business partners, with their contact details.",
         "sales": "Prepare and issue sales invoices.",
@@ -2048,6 +2110,7 @@
         "chartSetup": "Load the chart of accounts; activate and deactivate accounts; decide whether an account is grouping-only or requires a business partner; and rename accounts with movements.",
         "journals": "Create, rename, activate and deactivate journals.",
         "fiscalYears": "Create fiscal years and lock, unlock or close periods.",
+        "declaration": "State that the financial statements comply with SYSCOHADA.",
         "company": "Change the company’s tax and registration details shown on invoices, and the base currency while there are no entries or invoices.",
         "audit": "View the audit log (who changed what and when).",
         "users": "Manage users: invite as Accountant, Human Resources or Read-only, change roles (including to Administrator) and remove access.",
@@ -2523,6 +2586,10 @@
     "approvedIntro": "Payroll approved in XAF. Payments are recorded separately.",
     "intro": "Provisional calculation in XAF. Approval does not record payments or journal entries.",
     "checked": "Reviewed",
+    "byYou": "by you",
+    "by": "by {{name}}",
+    "checkedByYou": "Reviewed by you · {{date}}",
+    "checkedBy": "Reviewed by {{name}} · {{date}}",
     "actions": "Actions",
     "period": "Period",
     "income": "Earnings",
@@ -2766,6 +2833,7 @@
       "journal": "Journal",
       "journal_entry": "Journal entry",
       "fiscal_year": "Fiscal year",
+      "statement_note": "Note to the financial statements",
       "period": "Accounting period",
       "party": "Third party",
       "sales_invoice": "Sales invoice",
@@ -2965,7 +3033,9 @@
       "account_holder": "Account holder",
       "account_number": "Account number",
       "id_document": "Identity document",
-      "inseso_number": "INSESO membership number"
+      "inseso_number": "INSESO membership number",
+      "section": "Section",
+      "declared": "Compliance stated"
     },
     "values": {
       "role": {

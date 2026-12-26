@@ -121,7 +121,199 @@
   border-bottom: 4px double var(--color-ink);
 }
 
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.noteBlock,
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.noteTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Apartados de la nota 2: nombre a la izquierda, texto en el centro y lápiz al final. */
+.parts {
+  margin: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.part {
+  display: grid;
+  grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr) var(--button-height);
+  align-items: start;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.part dt {
+  font-weight: 600;
+}
+
+.part dd {
+  margin: 0;
+}
+
+/* Alineado con el nombre del apartado, que va en letra mayor. */
+.part dd > .note {
+  line-height: 1.5rem;
+}
+
+.written {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  max-width: 75ch;
+  overflow-wrap: anywhere;
+}
+
+.written button {
+  margin-top: var(--space-2);
+}
+
+.declaration {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.declaration .written {
+  flex: 1 1 20rem;
+}
+
+/* El sello del botón se levanta al señalarlo y baja al pulsar. */
+.stampButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-4) calc(var(--space-4) + 4px);
+}
+
+.stampButton svg {
+  flex: none;
+  transform-origin: 50% 100%;
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.stampButton:hover:not(:disabled) svg,
+.stampButton:focus-visible svg {
+  transform: translateY(-4px) rotate(-10deg);
+}
+
+.stampButton:active:not(:disabled) svg {
+  transform: translateY(2px) scaleY(0.86);
+  transition-duration: 70ms;
+}
+
+/* Marca de tinta, algo torcida, como la de un sello de caucho. */
+.seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 6px;
+  color: var(--color-ok);
+  font-size: var(--font-size-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-align: center;
+  text-transform: uppercase;
+  rotate: -4deg;
+}
+
+.seal[data-stamping='true'] {
+  animation: stamp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+
+  55% {
+    opacity: 1;
+    scale: 0.95;
+  }
+
+  to {
+    scale: 1;
+  }
+}
+
+/* Las tablas de una nota comparten el ancho de sus columnas de importe. */
+.noteTable th:first-child {
+  min-width: 16rem;
+}
+
+.noteTable :is(th, td):not(:first-child) {
+  width: 9.5rem;
+}
+
+.noteTable tbody td {
+  height: 42px;
+}
+
+.noteTable .grand_total td:nth-child(n + 2) {
+  border-bottom: 4px double var(--color-ink);
+}
+
+.notable {
+  font-weight: 700;
+  color: var(--color-warn-text);
+}
+
+/* Son 47 notas: filas bajas, aunque lleven lápiz. */
+.sheet tbody td {
+  height: 42px;
+  padding-block: 0;
+}
+
+.sheet :is(th, td):first-child,
+.sheet :is(th, td):nth-child(n + 3) {
+  width: 1%;
+}
+
+@media (max-width: 640px) {
+  .part {
+    grid-template-columns: minmax(0, 1fr) var(--button-height);
+  }
+
+  .part dt {
+    grid-column: 1;
+  }
+
+  .part dd {
+    grid-area: 2 / 1 / auto / -1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .stampButton svg {
+    transition: none;
+  }
+
+  .seal[data-stamping='true'] {
+    animation: none;
+  }
+
   .toggle svg {
     transition: none;
   }

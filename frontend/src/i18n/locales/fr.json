@@ -428,13 +428,20 @@
     "serverSays": "Motif indiqué par le serveur (en espagnol) : {{message}}"
   },
   "common": {
+    "leave": {
+      "title": "Quitter sans enregistrer ?",
+      "text": "Certaines modifications ne sont pas enregistrées. Si vous quittez maintenant, elles seront perdues.",
+      "stay": "Continuer la modification",
+      "discard": "Quitter sans enregistrer"
+    },
     "showPassword": "Afficher le mot de passe",
     "on": "Activée",
     "off": "Désactivée",
     "cancel": "Annuler",
     "close": "Fermer",
     "yes": "Oui",
-    "no": "Non"
+    "no": "Non",
+    "charactersLeft": "Il reste {{n}} caractères."
   },
   "data": {
     "offline": "Pas de connexion avec le serveur : les données se chargeront à la reconnexion.",
@@ -1137,12 +1144,13 @@
   },
   "statements": {
     "title": "États financiers",
-    "intro": "Bilan, compte de résultat et flux de trésorerie d’un exercice selon le SYSCOHADA, avec l’exercice précédent en regard.",
+    "intro": "Bilan, compte de résultat, flux de trésorerie et notes annexes d’un exercice selon le SYSCOHADA, avec l’exercice précédent en regard.",
     "tabs": {
       "label": "États financiers",
       "balance": "Bilan",
       "income": "Compte de résultat",
-      "cash": "Flux de trésorerie"
+      "cash": "Flux de trésorerie",
+      "notes": "Notes annexes"
     },
     "year": "Exercice",
     "zero": "Lignes sans montant",
@@ -1165,6 +1173,59 @@
     "empty": "Aucun montant pour cet exercice.",
     "incomeNote": "Les produits sont en positif et les charges en négatif.",
     "cashNote": "Les encaissements sont en positif et les décaissements en négatif.",
+    "notes": {
+      "note": "Note {{code}}",
+      "code": "Note",
+      "name": "Intitulé",
+      "status": "État",
+      "text": "Texte",
+      "concept": "Libellé",
+      "variation": "Variation",
+      "new": "Nouveau",
+      "notable": "variation importante",
+      "legend": "Les variations de 20 % ou plus sont mises en évidence : il convient de les expliquer dans le commentaire de leur note.",
+      "blank": "Non rédigé.",
+      "savedAt": "Enregistré le {{date}}",
+      "edit": "Modifier « {{name}} »",
+      "comment": "Commenter la note {{code}}",
+      "write": "Rédiger la note {{code}}",
+      "declared": "L’entité déclare que ces états financiers sont conformes au SYSCOHADA.",
+      "notDeclared": "L’entité n’a pas encore déclaré que ces états financiers sont conformes au SYSCOHADA. La note 2 l’exige.",
+      "onlyAdmin": "Seul un administrateur peut faire la déclaration.",
+      "declare": "Déclarer la conformité",
+      "withdraw": "Retirer la déclaration",
+      "declareHelp": "Vous déclarez, au nom de l’entité, que les états financiers de cet exercice sont conformes au SYSCOHADA. La déclaration figurera dans le PDF et l’Excel ; votre e-mail et la date sont conservés dans le journal d’audit. Si les chiffres ou les textes changent ensuite, elle n’est plus valable.",
+      "withdrawHelp": "Le PDF et l’Excel indiqueront à nouveau que la déclaration manque. La précédente reste conservée dans le journal d’audit.",
+      "sheet": "Fiche R4 : notes applicables",
+      "sheetHint": "Les notes « À préparer à part » ont des montants, mais le programme ne produit pas encore leurs tableaux. Vous pouvez rédiger n’importe laquelle.",
+      "explain": "Variations importantes de cette note :",
+      "textHint": "Figure dans le PDF et l’Excel. Si vous le laissez vide, il n’apparaît pas.",
+      "save": "Enregistrer",
+      "stale": "Une autre personne a modifié ce texte pendant que vous écriviez. Copiez le vôtre, fermez et rouvrez-le.",
+      "statuses": {
+        "included": "Applicable",
+        "text_only": "Texte seul",
+        "separate": "À préparer à part",
+        "missing": "Déclaration manquante",
+        "empty": "Sans montant",
+        "unknown": "À décider"
+      },
+      "redeclare": "Déclarer à nouveau",
+      "expired": "La déclaration n’est plus valable : les chiffres ou les textes ont changé depuis. Vérifiez-les et déclarez à nouveau.",
+      "figuresChanged": "Les chiffres ou les textes ont changé depuis l’ouverture de l’écran. Fermez, vérifiez-les et déclarez à nouveau.",
+      "staleDeclaration": "Une autre personne a modifié la déclaration. Fermez et vérifiez son état actuel.",
+      "pendingTitle": "Avant de déclarer, vérifiez ceci :",
+      "pending": {
+        "provisional": "L’exercice a des périodes non clôturées.",
+        "difference": "Le bilan n’est pas équilibré.",
+        "unassigned": "Des comptes avec solde n’entrent dans aucune ligne.",
+        "cash": "Les flux de trésorerie ne correspondent pas au bilan.",
+        "methods": "Les règles et méthodes comptables ne sont pas rédigées.",
+        "separate": "Notes à préparer à part : {{codes}}.",
+        "silent": "Notes avec des variations importantes sans commentaire : {{codes}}."
+      },
+      "seal": "Conformité déclarée"
+    },
     "kpi": {
       "summary": "Résumé des états financiers",
       "assets": "Total actif",
@@ -2039,6 +2100,7 @@
       "capabilities": {
         "read": "Consulter les journaux, les états, les écritures, les tiers et les factures, et télécharger les états en CSV et le PDF des factures de vente (avec ce rôle, le PDF porte la mention « Copie de consultation — non valable pour le client »).",
         "entries": "Saisir et contrepasser des écritures.",
+        "notes": "Rédiger les notes annexes aux états financiers.",
         "accounts": "Créer des comptes et renommer ceux qui n’ont pas encore de mouvements.",
         "parties": "Créer et modifier des tiers, avec leurs coordonnées.",
         "sales": "Préparer et émettre des factures de vente.",
@@ -2048,6 +2110,7 @@
         "chartSetup": "Charger le plan comptable ; activer et désactiver des comptes ; décider si un compte est de regroupement ou exige un tiers, et renommer des comptes avec mouvements.",
         "journals": "Créer, renommer, activer et désactiver des journaux.",
         "fiscalYears": "Créer des exercices et verrouiller, déverrouiller ou clôturer des périodes.",
+        "declaration": "Déclarer que les états financiers sont conformes au SYSCOHADA.",
         "company": "Modifier les données fiscales et commerciales de l’entreprise qui figurent sur les factures, et la monnaie de base tant qu’il n’y a ni écritures ni factures.",
         "audit": "Consulter le journal d’audit (qui a modifié quoi et quand).",
         "users": "Gérer les utilisateurs : inviter comme Comptable, Ressources humaines ou Consultation, changer le rôle (y compris en Administrateur) et retirer l’accès.",
@@ -2523,6 +2586,10 @@
     "approvedIntro": "Paie approuvée en XAF. Les paiements sont enregistrés séparément.",
     "intro": "Calcul provisoire en XAF. L’approbation ne génère ni paiement ni écriture.",
     "checked": "Vérifiée",
+    "byYou": "par vous",
+    "by": "par {{name}}",
+    "checkedByYou": "Vérifiée par vous · {{date}}",
+    "checkedBy": "Vérifiée par {{name}} · {{date}}",
     "actions": "Actions",
     "period": "Période",
     "income": "Gains",
@@ -2766,6 +2833,7 @@
       "journal": "Journal",
       "journal_entry": "Écriture",
       "fiscal_year": "Exercice",
+      "statement_note": "Note annexe aux états financiers",
       "period": "Période comptable",
       "party": "Tiers",
       "sales_invoice": "Facture de vente",
@@ -2965,7 +3033,9 @@
       "account_holder": "Titulaire du compte",
       "account_number": "Numéro de compte",
       "id_document": "Pièce d'identité",
-      "inseso_number": "Numéro d'affiliation à l'INSESO"
+      "inseso_number": "Numéro d'affiliation à l'INSESO",
+      "section": "Rubrique",
+      "declared": "Conformité déclarée"
     },
     "values": {
       "role": {

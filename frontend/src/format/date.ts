@@ -46,3 +46,15 @@ export function formatDateTime(isoInstant: string, locale: string, timeZone: str
     minute: '2-digit',
   }).format(date);
 }
+
+/** Solo el día de un instante, en la zona horaria indicada. */
+export function formatInstantDate(isoInstant: string, locale: string, timeZone: string): string {
+  const date = new Date(isoInstant);
+  if (Number.isNaN(date.getTime())) throw new Error(`Instante no válido: «${isoInstant}»`);
+  return new Intl.DateTimeFormat(locale, {
+    timeZone,
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(date);
+}

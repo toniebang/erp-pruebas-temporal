@@ -188,6 +188,13 @@ describe('Estados financieros', () => {
                     for (const account of line.accounts) Object.assign(account, { previous: null });
                   }
                 for (const account of data.unassigned) Object.assign(account, { previous: null });
+                for (const { tables } of data.notes)
+                  for (const { rows } of tables)
+                    for (const row of rows) {
+                      Object.assign(row, { previous: null });
+                      for (const account of row.accounts)
+                        Object.assign(account, { previous: null });
+                    }
               }),
               date_from: '2025-01-01',
               date_to: '2025-12-31',

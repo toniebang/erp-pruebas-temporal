@@ -15,7 +15,7 @@ import {
 import { useServices } from '../app/servicesContext';
 import { ApiErrorNotice } from '../components/ApiErrorNotice';
 import { Button } from '../components/Button';
-import { Dialog } from '../components/Dialog';
+import { Dialog, DialogCancel } from '../components/Dialog';
 import { Field } from '../components/Field';
 import { Notice } from '../components/Notice';
 import { SelectField } from '../components/SelectField';
@@ -155,9 +155,9 @@ export function EmployeeDialog({ companyId, employee, close, saved }: Props) {
           />
         </fieldset>
         <div className={styles.actions}>
-          <Button disabled={save.isPending} type="button" onClick={close}>
+          <DialogCancel disabled={save.isPending} type="button" onClick={close}>
             {t('common.cancel')}
-          </Button>
+          </DialogCancel>
           <Button
             type="submit"
             variant="primary"

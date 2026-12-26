@@ -269,6 +269,31 @@ def test_reviewer_sees_who_entered_the_manual_amounts(api, hr, second, admin_a):
     assert slip["manual_by"]["author"] == admin_a.email
 
 
+def test_the_list_says_who_reviewed_each_slip(api, second, hr, admin_a):
+    _employee(api)
+    slip = _month(api, MONTH["month"])
+    assert slip["reviewed_by"] is None
+    _review(api, slip)
+    mine = _slips(api)["results"][0]["reviewed_by"]
+    assert (mine["author"], mine["own"]) == (admin_a.full_name or admin_a.email, True)
+    assert mine["at"]
+    theirs = _slips(hr)["results"][0]["reviewed_by"]
+    assert theirs == {**mine, "own": False}
+
+    # Con el mes aprobado se sigue viendo, también si quien revisó ya no tiene acceso.
+    assert _approve(second).status_code == 204
+    Membership.objects.filter(user=admin_a).delete()
+    assert _slips(hr)["results"][0]["reviewed_by"] == theirs
+
+
+def test_a_recalculated_slip_loses_its_reviewer(api, second):
+    employee = _employee(api)
+    _review(api, _month(api, MONTH["month"]))
+    assert _decide(second, _incident(api, employee)).status_code == 200
+    slip = _month(api, MONTH["month"])
+    assert (slip["reviewed"], slip["reviewed_by"]) == (False, None)
+
+
 def test_zero_manual_amounts_give_no_notice(api):
     _employee(api)
     _review(api, _month(api, MONTH["month"]))

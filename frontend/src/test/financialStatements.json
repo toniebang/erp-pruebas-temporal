@@ -1389,5 +1389,1268 @@
     }
   ],
   "mixed_entries": [],
-  "cash_entries": []
+  "cash_entries": [],
+  "notes": [
+    {
+      "code": "1",
+      "label": "Deudas garantizadas con garantías reales",
+      "status": "unknown",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "2",
+      "label": "Información obligatoria",
+      "status": "missing",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "3A",
+      "label": "Inmovilizado bruto",
+      "status": "separate",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "3B",
+      "label": "Bienes en arrendamiento financiero",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "3C",
+      "label": "Inmovilizado: amortizaciones",
+      "status": "separate",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "3D",
+      "label": "Inmovilizado: resultado de las ventas",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "3E",
+      "label": "Revalorizaciones",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "3F",
+      "label": "Reparto de gastos inmovilizados",
+      "status": "unknown",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "4",
+      "label": "Inmovilizado financiero",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "5",
+      "label": "Activo y deudas circulantes HAO",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "6",
+      "label": "Existencias y producción en curso",
+      "status": "included",
+      "percent": true,
+      "tables": [
+        {
+          "title": "",
+          "rows": [
+            {
+              "kind": "line",
+              "label": "Mercancías",
+              "amount": "1050000",
+              "previous": "1400000",
+              "variation": "-25.0",
+              "notable": true,
+              "accounts": [
+                {
+                  "account": 3,
+                  "code": "31",
+                  "name": "Mercaderías",
+                  "amount": "1050000",
+                  "previous": "1400000"
+                }
+              ]
+            },
+            {
+              "kind": "line",
+              "label": "Materias primas y suministros vinculados",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Otros aprovisionamientos",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Productos en curso",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Servicios en curso",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Productos terminados",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Productos intermedios",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Existencias en camino, en consignación o en depósito",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "total",
+              "label": "Total",
+              "amount": "1050000",
+              "previous": "1400000",
+              "variation": "-25.0",
+              "notable": true,
+              "accounts": []
+            }
+          ]
+        }
+      ],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "7",
+      "label": "Clientes",
+      "status": "separate",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "8",
+      "label": "Otros créditos",
+      "status": "separate",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "9",
+      "label": "Títulos de inversión a corto plazo",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "10",
+      "label": "Valores por cobrar",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "11",
+      "label": "Disponibilidades",
+      "status": "included",
+      "percent": true,
+      "tables": [
+        {
+          "title": "",
+          "rows": [
+            {
+              "kind": "line",
+              "label": "Bancos locales",
+              "amount": "20905000",
+              "previous": "17200000",
+              "variation": "21.5",
+              "notable": true,
+              "accounts": [
+                {
+                  "account": 6,
+                  "code": "521",
+                  "name": "Bancos locales",
+                  "amount": "20905000",
+                  "previous": "17200000"
+                }
+              ]
+            },
+            {
+              "kind": "line",
+              "label": "Bancos de otros Estados de la región",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Bancos, depósitos a plazo",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Otros bancos",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Bancos, intereses devengados",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Cheques postales",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Otros establecimientos financieros",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Establecimientos financieros, intereses devengados",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Instrumentos de tesorería",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Caja",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Dinero electrónico y móvil",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Fondos a justificar y acreditivos",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "total",
+              "label": "Total",
+              "amount": "20905000",
+              "previous": "17200000",
+              "variation": "21.5",
+              "notable": true,
+              "accounts": []
+            }
+          ]
+        }
+      ],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "12",
+      "label": "Diferencias de conversión y transferencias de gastos",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "13",
+      "label": "Capital",
+      "status": "separate",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "14",
+      "label": "Primas y reservas",
+      "status": "included",
+      "percent": false,
+      "tables": [
+        {
+          "title": "",
+          "rows": [
+            {
+              "kind": "line",
+              "label": "Prima de aportación",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Primas de emisión",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Primas de fusión",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Primas de conversión",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Otras primas",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "total",
+              "label": "Total primas",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            }
+          ]
+        },
+        {
+          "title": "",
+          "rows": [
+            {
+              "kind": "line",
+              "label": "Reserva legal",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Reservas estatutarias",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Reservas de plusvalías netas a largo plazo",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Reservas para entregar acciones gratuitas a empleados y directivos",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Otras reservas reglamentadas",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "total",
+              "label": "Total reservas no disponibles",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            }
+          ]
+        },
+        {
+          "title": "",
+          "rows": [
+            {
+              "kind": "line",
+              "label": "Reservas libres",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Resultados anteriores pendientes de aplicación",
+              "amount": "3000000",
+              "previous": "0",
+              "variation": "3000000",
+              "notable": true,
+              "accounts": []
+            }
+          ]
+        }
+      ],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "15A",
+      "label": "Subvenciones y provisiones reglamentadas",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "15B",
+      "label": "Otros fondos propios",
+      "status": "unknown",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "16A",
+      "label": "Deudas financieras y recursos asimilados",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "16B",
+      "label": "Compromisos de jubilación (método actuarial)",
+      "status": "unknown",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "16C",
+      "label": "Activos y pasivos contingentes",
+      "status": "unknown",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "17",
+      "label": "Proveedores",
+      "status": "separate",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "18",
+      "label": "Deudas fiscales y sociales",
+      "status": "separate",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "19",
+      "label": "Otras deudas y provisiones a corto plazo",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "20",
+      "label": "Bancos, crédito de descuento y de tesorería",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "21",
+      "label": "Volumen de negocio y otros ingresos",
+      "status": "separate",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "22",
+      "label": "Compras",
+      "status": "separate",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "23",
+      "label": "Transportes",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "24",
+      "label": "Servicios exteriores",
+      "status": "included",
+      "percent": true,
+      "tables": [
+        {
+          "title": "",
+          "rows": [
+            {
+              "kind": "line",
+              "label": "Subcontratación general",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Alquileres y gastos de arrendamiento",
+              "amount": "3600000",
+              "previous": "0",
+              "variation": null,
+              "notable": true,
+              "accounts": [
+                {
+                  "account": 15,
+                  "code": "6222",
+                  "name": "Alquileres de edificios",
+                  "amount": "3600000",
+                  "previous": "0"
+                }
+              ]
+            },
+            {
+              "kind": "line",
+              "label": "Cuotas de arrendamiento financiero",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Conservación, reparaciones y mantenimiento",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Primas de seguros",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Estudios, investigación y documentación",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Publicidad, publicaciones y relaciones públicas",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Telecomunicaciones",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Gastos bancarios",
+              "amount": "145000",
+              "previous": "0",
+              "variation": null,
+              "notable": true,
+              "accounts": [
+                {
+                  "account": 16,
+                  "code": "631",
+                  "name": "Gastos bancarios",
+                  "amount": "145000",
+                  "previous": "0"
+                }
+              ]
+            },
+            {
+              "kind": "line",
+              "label": "Honorarios de intermediarios y asesores",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Formación del personal",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Cánones por patentes, licencias, programas y concesiones",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Cuotas de asociaciones",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Otros gastos externos",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "total",
+              "label": "Total",
+              "amount": "3745000",
+              "previous": "0",
+              "variation": null,
+              "notable": true,
+              "accounts": []
+            }
+          ]
+        }
+      ],
+      "text": {
+        "text": "La empresa alquila una oficina desde marzo.\nLas comisiones son de la cuenta abierta para las nóminas.",
+        "declared": false,
+        "version": 1,
+        "saved_at": "2026-12-09T08:15:00Z",
+        "author": "conta@demo.test"
+      }
+    },
+    {
+      "code": "25",
+      "label": "Impuestos y tasas",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "26",
+      "label": "Otros gastos",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "27A",
+      "label": "Gastos de personal",
+      "status": "included",
+      "percent": true,
+      "tables": [
+        {
+          "title": "",
+          "rows": [
+            {
+              "kind": "line",
+              "label": "Retribuciones directas al personal",
+              "amount": "7400000",
+              "previous": "2100000",
+              "variation": "252.4",
+              "notable": true,
+              "accounts": [
+                {
+                  "account": 17,
+                  "code": "661",
+                  "name": "Remuneraciones del personal nacional",
+                  "amount": "7400000",
+                  "previous": "2100000"
+                }
+              ]
+            },
+            {
+              "kind": "line",
+              "label": "Indemnizaciones fijas al personal",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Cargas sociales",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Retribución y cargas sociales del empresario individual",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Retribución traspasada de personal externo",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "line",
+              "label": "Otras cargas sociales",
+              "amount": "0",
+              "previous": "0",
+              "variation": "0",
+              "notable": false,
+              "accounts": []
+            },
+            {
+              "kind": "total",
+              "label": "Total",
+              "amount": "7400000",
+              "previous": "2100000",
+              "variation": "252.4",
+              "notable": true,
+              "accounts": []
+            }
+          ]
+        }
+      ],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "27B",
+      "label": "Plantilla, masa salarial y personal externo",
+      "status": "separate",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "28",
+      "label": "Provisiones y deterioros del balance",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "29",
+      "label": "Gastos e ingresos financieros",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "30",
+      "label": "Otros gastos e ingresos HAO",
+      "status": "empty",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "31",
+      "label": "Reparto del resultado y datos de los cinco últimos ejercicios",
+      "status": "unknown",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "32",
+      "label": "Producción del ejercicio",
+      "status": "unknown",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "33",
+      "label": "Compras destinadas a la producción",
+      "status": "unknown",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "34",
+      "label": "Resumen de los principales indicadores financieros",
+      "status": "unknown",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    },
+    {
+      "code": "35",
+      "label": "Información social, ambiental y societaria",
+      "status": "unknown",
+      "percent": true,
+      "tables": [],
+      "text": {
+        "text": "",
+        "declared": false,
+        "version": 0,
+        "saved_at": null,
+        "author": ""
+      }
+    }
+  ],
+  "mandatory": [
+    {
+      "section": "2A",
+      "label": "Declaración de conformidad con el SYSCOHADA",
+      "text": "",
+      "declared": false,
+      "version": 0,
+      "saved_at": null,
+      "author": ""
+    },
+    {
+      "section": "2B",
+      "label": "Reglas y métodos contables",
+      "text": "Coste histórico. Amortización lineal.\nExistencias al coste medio ponderado.",
+      "declared": false,
+      "version": 1,
+      "saved_at": "2026-12-09T08:15:00Z",
+      "author": "conta@demo.test"
+    },
+    {
+      "section": "2C",
+      "label": "Excepciones a los postulados y convenciones contables",
+      "text": "",
+      "declared": false,
+      "version": 0,
+      "saved_at": null,
+      "author": ""
+    },
+    {
+      "section": "2D",
+      "label": "Información complementaria sobre los estados",
+      "text": "",
+      "declared": false,
+      "version": 0,
+      "saved_at": null,
+      "author": ""
+    }
+  ],
+  "declaration": {
+    "valid": false,
+    "expired": false,
+    "basis": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1"
+  }
 }

@@ -10,6 +10,7 @@ const row = {
   id: 1,
   changes: [],
   manual_by: null,
+  reviewed_by: null,
   paid: '0',
   payment_version: 0,
   reviewed: false,
@@ -184,8 +185,11 @@ it('avisa al pagar por transferencia si la cuenta cambió tras aprobar (D-281)',
   await user.click(dialog.getByRole('button', { name: 'Registrar pago' }));
   // También en el paso de confirmar, que es el último antes de pagar.
   expect(dialog.getByText(/La cuenta de Por transferencia cambió/)).toBeVisible();
+  // Volver a los campos no pierde nada; salir con la referencia escrita, sí: se pregunta.
   await user.click(dialog.getByRole('button', { name: 'Cancelar' }));
+  expect(screen.queryByText('¿Salir sin guardar?')).not.toBeInTheDocument();
   await user.click(dialog.getByRole('button', { name: 'Cancelar' }));
+  await user.click(screen.getByRole('button', { name: 'Salir sin guardar' }));
   await user.click(screen.getByRole('button', { name: /pago · En efectivo/ }));
   dialog = within(screen.getByRole('dialog'));
   expect(dialog.queryByText(/cambió después/)).not.toBeInTheDocument();
@@ -643,6 +647,70 @@ it.each([
   await user.click(dialog.getByRole('button', { name }));
   await waitFor(() => expect(sent).toEqual([body]));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+});
+
+it('las filas revisadas se distinguen de las pendientes hasta aprobar el mes (D-290, D-292)', async () => {
+  const user = userEvent.setup();
+  let approved = false;
+  const checked = {
+    ...row,
+    reviewed: true,
+    inputs: {
+      ...Object.fromEntries(fields.map((k) => [k, '0'])),
+      salary: '750000',
+      method: 'cash',
+    },
+  };
+  const mark = { author: 'Ana Nsue', at: '2026-07-20T10:00:00Z', own: false };
+  const results = [
+    { ...checked, id: 1, reviewed_by: { ...mark, own: true } },
+    {
+      ...checked,
+      id: 3,
+      source: { ...row.source, name: 'Tercera', code: 'EM3' },
+      reviewed_by: mark,
+    },
+    { ...row, id: 2, source: { ...row.source, name: 'Otra persona', code: 'EM2' } },
+  ];
+  const show = () =>
+    renderApp(
+      {
+        '/auth/refresh/': () => json({ access: 'R1' }),
+        '/me/': () => json(meFor('1')),
+        '/payroll/monthly/': () =>
+          json({
+            count: 2,
+            employees: 2,
+            results: approved ? results.slice(0, 2) : results,
+            next: null,
+            previous: null,
+            approved,
+            reviewed: approved ? 2 : 1,
+            own_reviews: 0,
+            version: 1,
+            totals,
+            paid: '0',
+          }),
+      },
+      '/payroll/monthly',
+      { company: '1' },
+    );
+  const { unmount } = show();
+  expect((await screen.findByRole('row', { name: /EM1/ })).className).toMatch(/reviewedRow/);
+  const pending = screen.getByRole('row', { name: /EM2/ });
+  expect(pending.className).toMatch(/pendingRow/);
+  expect(within(pending).queryByText(/^por /)).not.toBeInTheDocument();
+  // Quién la revisó (D-292): «por ti» si es quien consulta.
+  expect(screen.getByRole('row', { name: /EM1/ })).toHaveTextContent('Revisadapor ti');
+  expect(screen.getByRole('row', { name: /EM3/ })).toHaveTextContent('Revisadapor Ana Nsue');
+  await user.click(screen.getByRole('button', { name: 'Tercera' }));
+  expect(
+    within(screen.getByRole('dialog')).getByText(/^Revisada por Ana Nsue · 20\/07\/2026/),
+  ).toBeVisible();
+  unmount();
+  approved = true;
+  show();
+  expect((await screen.findByRole('row', { name: /EM1/ })).className).not.toMatch(/reviewedRow/);
 });
 
 it('la primera vez calcula el mes sin pedir confirmación', async () => {

@@ -42,6 +42,12 @@ report_urls = [
         report_views.FinancialStatementsView.as_view(),
         name="report-financial-statements",
     ),
+    # Textos de las notas (función 9.5); las cifras van en el informe.
+    path(
+        "fiscal-years/<int:pk>/notes/",
+        report_views.StatementNotesView.as_view(),
+        name="fiscal-year-notes",
+    ),
     path(
         "reports/financial-statements/export/",
         report_views.FinancialStatementsExportView.as_view(),

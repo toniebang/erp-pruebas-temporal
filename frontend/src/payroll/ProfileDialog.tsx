@@ -14,7 +14,7 @@ import {
 import { useServices } from '../app/servicesContext';
 import { ApiErrorNotice } from '../components/ApiErrorNotice';
 import { Button } from '../components/Button';
-import { Dialog, DialogActions } from '../components/Dialog';
+import { Dialog, DialogActions, DialogCancel } from '../components/Dialog';
 import { Field } from '../components/Field';
 import { Notice } from '../components/Notice';
 import { SelectField } from '../components/SelectField';
@@ -126,9 +126,9 @@ export function ProfileDialog({
           ))}
         </fieldset>
         <DialogActions>
-          <Button onClick={close} disabled={save.isPending}>
+          <DialogCancel onClick={close} disabled={save.isPending}>
             {t('common.cancel')}
-          </Button>
+          </DialogCancel>
           <Button type="submit" variant="primary" disabled={blocked}>
             {t('payroll.save')}
           </Button>

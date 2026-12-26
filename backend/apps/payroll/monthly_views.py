@@ -57,9 +57,11 @@ class ListOutput(Output):
     manual_by = serializers.SerializerMethodField()
     # Forma de pago de la ficha: se propone al revisar un recibo que aún no la tiene.
     usual_method = serializers.SerializerMethodField()
+    # Quién revisó el recibo (D-292): cada revisión es una fila nueva con su autor.
+    reviewed_by = serializers.SerializerMethodField()
 
     class Meta(Output.Meta):
-        fields = (*Output.Meta.fields, "changes", "manual_by", "usual_method")
+        fields = (*Output.Meta.fields, "changes", "manual_by", "usual_method", "reviewed_by")
 
     def get_changes(self, row):
         return getattr(row, "changes", [])
@@ -69,6 +71,16 @@ class ListOutput(Output):
 
     def get_usual_method(self, row):
         return getattr(row, "usual_method", "")
+
+    def get_reviewed_by(self, row):
+        if not row.reviewed:
+            return None
+        author = row.created_by
+        return {
+            "author": author.full_name or author.email,
+            "at": row.created_at,
+            "own": author.pk == self.context["request"].user.pk,
+        }
 
 
 class FirstDay(serializers.DateField):
@@ -160,13 +172,17 @@ class MonthlyViewSet(PayrollViewSet):
         shown = rows
         if term := params.validated_data.get("search"):
             shown = rows.filter(Q(source__name__icontains=term) | Q(employee__code__icontains=term))
-        page = self.paginate_queryset(shown.order_by("source__name", "id"))
+        page = self.paginate_queryset(
+            shown.select_related("created_by").order_by("source__name", "id")
+        )
         approved = PayrollApproval.objects.filter(month=month).exists()
         if approved:
             review_notices.attach_approved(page)
         else:
             review_notices.attach(month, page)
-        response = self.get_paginated_response(ListOutput(page, many=True).data)
+        response = self.get_paginated_response(
+            ListOutput(page, many=True, context={"request": request}).data
+        )
         response.data.update(
             version=version,
             approved=approved,

@@ -5,7 +5,7 @@ import { PASSWORD_MAX_LENGTH } from '../api/usersContract';
 import { useServices } from '../app/servicesContext';
 import { useCurrentUser } from '../auth/authContext';
 import { Button } from '../components/Button';
-import { Dialog, DialogActions } from '../components/Dialog';
+import { Dialog, DialogActions, DialogCancel } from '../components/Dialog';
 import { Notice } from '../components/Notice';
 import { PasswordField } from '../components/PasswordField';
 import { htmlMaxLength } from '../format/unicodeText';
@@ -92,9 +92,9 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
           />
           <NewPasswordFields value={next} />
           <DialogActions>
-            <Button onClick={onClose} disabled={busy}>
+            <DialogCancel onClick={onClose} disabled={busy}>
               {t('common.cancel')}
-            </Button>
+            </DialogCancel>
             <Button type="submit" variant="primary" disabled={busy}>
               {t(busy ? 'password.saving' : 'password.save')}
             </Button>

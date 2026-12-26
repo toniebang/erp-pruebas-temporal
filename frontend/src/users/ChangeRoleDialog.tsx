@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ROLES, type Role } from '../api/contract';
 import type { Member } from '../api/usersContract';
 import { Button } from '../components/Button';
-import { Dialog, DialogActions } from '../components/Dialog';
+import { Dialog, DialogActions, DialogCancel } from '../components/Dialog';
 import { Notice } from '../components/Notice';
 import { SelectField } from '../components/SelectField';
 import { useSubmitGuard } from '../components/useSubmitGuard';
@@ -90,9 +90,9 @@ export function ChangeRoleDialog({
         {losesAdmin && <Notice variant="warning">{t('users.roleDialog.selfWarning')}</Notice>}
         {mutation.isError && <UserErrorNotice error={mutation.error} />}
         <DialogActions>
-          <Button onClick={onClose} disabled={mutation.isPending}>
+          <DialogCancel onClick={onClose} disabled={mutation.isPending}>
             {t('common.cancel')}
-          </Button>
+          </DialogCancel>
           <Button type="submit" variant="primary" disabled={mutation.isPending}>
             {mutation.isPending ? t('users.roleDialog.submitting') : t('users.roleDialog.submit')}
           </Button>

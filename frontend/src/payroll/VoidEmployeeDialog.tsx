@@ -7,7 +7,7 @@ import { voidEmployee, type Employee } from '../api/payroll';
 import { useServices } from '../app/servicesContext';
 import { ApiErrorNotice } from '../components/ApiErrorNotice';
 import { Button } from '../components/Button';
-import { Dialog, DialogActions } from '../components/Dialog';
+import { Dialog, DialogActions, DialogCancel } from '../components/Dialog';
 import { Field } from '../components/Field';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
@@ -75,9 +75,9 @@ export function VoidEmployeeDialog({
           onChange={(e) => setReason(e.target.value)}
         />
         <DialogActions>
-          <Button onClick={close} disabled={save.isPending}>
+          <DialogCancel onClick={close} disabled={save.isPending}>
             {t('common.cancel')}
-          </Button>
+          </DialogCancel>
           <Button
             type="submit"
             variant="primary"

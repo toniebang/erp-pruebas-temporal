@@ -7,7 +7,7 @@ import { adjustBalance } from '../api/vacations';
 import type { Employee } from '../api/payroll';
 import { useServices } from '../app/servicesContext';
 import { useFormat } from '../format/useFormat';
-import { Dialog, DialogActions } from '../components/Dialog';
+import { Dialog, DialogActions, DialogCancel } from '../components/Dialog';
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
 import { Icon } from '../components/Icon';
@@ -112,9 +112,9 @@ export function VacationDialog({
                 />
               </fieldset>
               <DialogActions>
-                <Button onClick={close} disabled={save.isPending}>
+                <DialogCancel onClick={close} disabled={save.isPending}>
                   {t('common.close')}
-                </Button>
+                </DialogCancel>
                 <Button type="submit" variant="primary" disabled={!valid}>
                   <Icon name="save" size={16} />
                   {t('vacations.save')}

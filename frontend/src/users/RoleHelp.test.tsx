@@ -68,6 +68,7 @@ describe('Ayuda de roles: contenido sacado de la tabla de permisos', () => {
     expect(addedCapabilities('viewer')).toEqual(['read']);
     expect(addedCapabilities('accountant')).toEqual([
       'entries',
+      'notes',
       'accounts',
       'parties',
       'sales',
@@ -79,6 +80,7 @@ describe('Ayuda de roles: contenido sacado de la tabla de permisos', () => {
       'chartSetup',
       'journals',
       'fiscalYears',
+      'declaration',
       'company',
       'audit',
       'users',

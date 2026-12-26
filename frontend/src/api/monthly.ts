@@ -131,6 +131,12 @@ function parseManualBy(raw: unknown) {
   if (!isRecord(raw)) throw new ContractError('Aviso inválido');
   return parseMark(raw);
 }
+/** Quién dejó el recibo como está; `own` si es quien consulta (D-292). */
+function parseReviewedBy(raw: unknown) {
+  if (raw === null) return null;
+  if (!isRecord(raw)) throw new ContractError('Revisión inválida');
+  return { ...parseMark(raw), own: requireBoolean(raw, 'own') };
+}
 function amounts(raw: unknown) {
   if (!isRecord(raw)) throw new ContractError('Totales inválidos');
   return {
@@ -185,6 +191,7 @@ function parse(raw: unknown) {
     ...amounts(raw),
     changes: parseChanges(raw['changes']),
     manualBy: parseManualBy(raw['manual_by']),
+    reviewedBy: parseReviewedBy(raw['reviewed_by']),
     usualMethod: raw['usual_method'] ? requireMethod(raw['usual_method'], true) : '',
     inputs,
     name: requireString(source, 'name'),
