@@ -1,0 +1,145 @@
+<section class="chapter" id="pruebas" data-title="Pruebas del piloto" data-lead="Un recorrido para empezar y una lista de pruebas por área. Marca lo que funciona y cuéntanos lo que no.">
+<h2>Cómo usar estas listas</h2>
+<ol class="steps">
+  <li>Haz primero el recorrido del apartado siguiente y pasa después las pruebas que indica la hoja rápida de tu rol (<a data-ref="hojas"></a>).</li>
+  <li>Compara lo que ocurre con la columna «Qué debe pasar» y marca <strong>Sí</strong> o <strong>No</strong>.</li>
+  <li>Si marcas No, rellena una ficha de error (<a data-ref="ficha-error"></a>) y apunta el código de la prueba, por ejemplo FA-4.</li>
+</ol>
+<p>No tienes que hacerlas todas ni seguir el orden. Un No es tan útil como un Sí.</p>
+
+<div class="note"><b>La empresa es de todos</b>Mientras pruebas, otros participantes también trabajan. Es normal que cambien los totales o que entre tus facturas haya números de otras personas.</div>
+
+<h2 id="recorrido">Tu primer recorrido</h2>
+<p>Una venta completa, de principio a fin. Necesitas el rol Contador o Administrador.</p>
+<ol class="steps">
+  <li><strong>Crea un cliente</strong> inventado en <span class="ui">Terceros</span>, con tus iniciales en el nombre y un plazo de pago de 30 días.</li>
+  <li><strong>Prepara una factura de venta</strong> para ese cliente, con dos líneas y un descuento en una de ellas. Guárdala como borrador.</li>
+  <li><strong>Descarga el PDF</strong> del borrador y comprueba que sale marcado como vista previa.</li>
+  <li><strong>Emite la factura.</strong> Fíjate en su número y en el vencimiento: 30 días después de la emisión.</li>
+  <li><strong>Abre su asiento</strong> desde la propia factura y comprueba que cuadra.</li>
+  <li><strong>Registra el cobro</strong> con un asiento nuevo: el banco en el Debe y la cuenta del cliente en el Haber.</li>
+  <li><strong>Vuelve a la ficha del cliente</strong> y mira su saldo. Tiene que ser cero.</li>
+  <li><strong>Abre los estados financieros</strong> y busca la venta en la cuenta de resultados.</li>
+</ol>
+<div class="note"><b>¿Tu rol es Recursos Humanos o Consulta?</b>Recursos Humanos puede empezar por las pruebas NO-1 a NO-9. Consulta puede recorrer los libros y los estados financieros, y comprobar que no consigue cambiar nada (AC-7).</div>
+
+<h2 id="t-acceso">Acceso, pantalla e Inicio</h2>
+<table class="tests">
+  <thead><tr><th>Código</th><th>Qué hacer</th><th>Qué debe pasar</th><th>¿Funciona?</th></tr></thead>
+  <tbody>
+    <tr><td>AC-1</td><td>Acepta la invitación y crea tu contraseña.<em>Todos</em></td><td>Entras en la empresa de prueba y ves tu nombre y tu rol.</td></tr>
+    <tr><td>AC-2</td><td>Activa los dos pasos y guarda los códigos.<em>Todos</em></td><td>La próxima vez que entres, pide el código del móvil.</td></tr>
+    <tr><td>AC-3</td><td>Cierra la sesión, entra con un código de recuperación e intenta usar el mismo otra vez.<em>Todos</em></td><td>La primera vez entra. La segunda, lo rechaza.</td></tr>
+    <tr><td>AC-4</td><td>Pide un enlace para cambiar la contraseña y úsalo.<em>Todos</em></td><td>Llega el correo, la contraseña cambia y el enlace deja de valer.</td></tr>
+    <tr><td>AC-5</td><td>Cambia el idioma y el tema, y recorre tres pantallas.<em>Todos</em></td><td>Los textos salen en ese idioma y se leen bien.</td></tr>
+    <tr><td>AC-6</td><td>Usa <kbd>Ctrl</kbd> <kbd>K</kbd> para ir a otra pantalla.<em>Todos</em></td><td>Se abre sin tocar el menú.</td></tr>
+    <tr><td>AC-7</td><td>Intenta hacer algo que tu rol no permite.<em>Contador, RR. HH., Consulta</em></td><td>No aparece el botón o el programa lo rechaza.</td></tr>
+    <tr><td>IN-1</td><td>Cambia entre ejercicio, trimestre y mes.<em>Quien vea las cifras</em></td><td>Las cifras cambian y se indican las fechas.</td></tr>
+    <tr><td>IN-2</td><td>Oculta las cifras con el icono del ojo.<em>Quien vea las cifras</em></td><td>Desaparecen los importes. Al repetir, vuelven.</td></tr>
+    <tr><td>IN-3</td><td>Pulsa la tarjeta «Ingresos».<em>Quien vea las cifras</em></td><td>El total coincide con el de las cuentas de la clase 7.</td></tr>
+    <tr><td>IN-4</td><td>Abre la campana y pulsa un aviso.<em>Administrador</em></td><td>Te lleva a la pantalla donde se resuelve.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="t-contabilidad">Contabilidad</h2>
+<table class="tests">
+  <thead><tr><th>Código</th><th>Qué hacer</th><th>Qué debe pasar</th><th>¿Funciona?</th></tr></thead>
+  <tbody>
+    <tr><td>CO-1</td><td>Busca en el plan una cuenta por su código y otra por su nombre.<em>Todos menos RR. HH.</em></td><td>Aparecen las dos.</td></tr>
+    <tr><td>CO-2</td><td>Crea una subcuenta de banco.<em>Contador, Administrador</em></td><td>El programa indica de qué cuenta cuelga antes de guardar.</td></tr>
+    <tr><td>CO-3</td><td>Crea un proveedor y repite su NIF en otro tercero.<em>Contador, Administrador</em></td><td>El primero se guarda. El segundo se rechaza.</td></tr>
+    <tr><td>CO-4</td><td>Registra un gasto pagado por caja.<em>Contador, Administrador</em></td><td>Recibe un número que sigue al último de ese diario.</td></tr>
+    <tr><td>CO-5</td><td>Intenta contabilizar un asiento que no cuadra.<em>Contador, Administrador</em></td><td>El programa no lo permite y dice por qué.</td></tr>
+    <tr><td>CO-6</td><td>Registra un asiento usando solo el teclado.<em>Contador, Administrador</em></td><td>Se puede hacer entero sin el ratón.</td></tr>
+    <tr><td>CO-7</td><td>Anula por completo el asiento de CO-4.<em>Contador, Administrador</em></td><td>Se crea otro con importes negativos y los dos quedan enlazados.</td></tr>
+    <tr><td>CO-8</td><td>Haz una corrección parcial en otro asiento.<em>Contador, Administrador</em></td><td>El saldo pendiente baja en lo que has corregido.</td></tr>
+    <tr><td>CO-9</td><td>Busca tus asientos en el libro diario y en el mayor de la cuenta.<em>Todos menos RR. HH.</em></td><td>Salen con la misma fecha y el mismo importe.</td></tr>
+    <tr><td>CO-10</td><td>Abre el balance de comprobación y pulsa una cuenta.<em>Todos menos RR. HH.</em></td><td>El sello dice «Cuadrado» y se abre el mayor de la cuenta.</td></tr>
+    <tr><td>CO-11</td><td>Exporta el mayor en CSV y ábrelo en Excel.<em>Todos menos RR. HH.</em></td><td>Las columnas y los importes se leen bien.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="t-facturas">Facturación</h2>
+<table class="tests">
+  <thead><tr><th>Código</th><th>Qué hacer</th><th>Qué debe pasar</th><th>¿Funciona?</th></tr></thead>
+  <tbody>
+    <tr><td>FA-1</td><td>Crea un borrador de venta con un descuento del 10 % en una línea.<em>Contador, Administrador</em></td><td>El importe y el total son correctos. Compruébalo con una calculadora.</td></tr>
+    <tr><td>FA-2</td><td>Edita el borrador y vuelve a guardarlo.<em>Contador, Administrador</em></td><td>Se guardan los cambios.</td></tr>
+    <tr><td>FA-3</td><td>Emite la factura.<em>Contador, Administrador</em></td><td>El asiento que se crea es el que se mostró antes de confirmar.</td></tr>
+    <tr><td>FA-4</td><td>Borra un borrador y emite otra factura.<em>Contador, Administrador</em></td><td>La numeración general sigue sin huecos.</td></tr>
+    <tr><td>FA-5</td><td>Intenta cambiar una de tus facturas emitidas o revertir su asiento.<em>Contador, Administrador</em></td><td>No se puede.</td></tr>
+    <tr><td>FA-6</td><td>Descarga el PDF de una factura en español y el de otra en francés o inglés.<em>Todos menos RR. HH.</em></td><td>Los datos son correctos y aparece el aviso de que no incluye IVA.</td></tr>
+    <tr><td>FA-7</td><td>Prepara una compra cuya base no coincida con las líneas.<em>Contador, Administrador</em></td><td>Se guarda como borrador, pero no se puede registrar.</td></tr>
+    <tr><td>FA-8</td><td>Corrígela y regístrala.<em>Contador, Administrador</em></td><td>Recibe un número FC y su asiento.</td></tr>
+    <tr><td>FA-9</td><td>Repite el número de factura con el mismo proveedor.<em>Contador, Administrador</em></td><td>El programa lo rechaza.</td></tr>
+    <tr><td>FA-10</td><td>Adjunta una foto o un PDF a la compra y descárgalo.<em>Contador, Administrador</em></td><td>El archivo se abre igual que el original.</td></tr>
+    <tr><td>FA-11</td><td>Abre el libro de facturas recibidas.<em>Todos menos RR. HH.</em></td><td>Tu compra aparece y el libro cuadra con la contabilidad.</td></tr>
+    <tr><td>FA-12</td><td>Abre el mismo borrador a la vez que otra persona.<em>Dos personas</em></td><td>La segunda ve quién lo está editando y no puede cambiarlo.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="t-estados">Estados financieros y cierre</h2>
+<table class="tests">
+  <thead><tr><th>Código</th><th>Qué hacer</th><th>Qué debe pasar</th><th>¿Funciona?</th></tr></thead>
+  <tbody>
+    <tr><td>ES-1</td><td>Recorre las cuatro pestañas.<em>Todos menos RR. HH.</em></td><td>Las cuatro cargan y el balance está cuadrado.</td></tr>
+    <tr><td>ES-2</td><td>Compara el resultado neto con el de Inicio (vista Ejercicio).<em>Quien vea las cifras</em></td><td>Coinciden, si no hay asientos con fecha futura.</td></tr>
+    <tr><td>ES-3</td><td>Despliega una línea del balance.<em>Todos menos RR. HH.</em></td><td>Las cuentas suman el importe de la línea.</td></tr>
+    <tr><td>ES-4</td><td>Redacta el comentario de una nota.<em>Contador, Administrador</em></td><td>Se guarda y sale en el PDF.</td></tr>
+    <tr><td>ES-5</td><td>Declara la conformidad y registra después un asiento.<em>Administrador</em></td><td>La declaración caduca y el programa lo avisa.</td></tr>
+    <tr><td>ES-6</td><td>Descarga el PDF y el Excel.<em>Todos menos RR. HH.</em></td><td>Se abren y las cifras son las de la pantalla.</td></tr>
+    <tr><td>ES-7</td><td>Crea el ejercicio siguiente. Basta con que lo haga una persona.<em>Administrador</em></td><td>Empieza justo después del anterior, con sus 12 periodos abiertos.</td></tr>
+    <tr><td>ES-8</td><td>Abre las tareas de cierre y resuelve una pendiente.<em>Contador, Administrador</em></td><td>El porcentaje sube.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="t-nominas">Nóminas</h2>
+<p>Hacen falta dos personas: una prepara (Recursos Humanos) y otra aprueba (Administrador). Acordad por WhatsApp qué mes usa cada pareja.</p>
+<table class="tests">
+  <thead><tr><th>Código</th><th>Qué hacer</th><th>Qué debe pasar</th><th>¿Funciona?</th></tr></thead>
+  <tbody>
+    <tr><td>NO-1</td><td>Da de alta a un empleado inventado y registra su contrato.<em>RR. HH., Administrador</em></td><td>Aparece en la lista con el contrato activo.</td></tr>
+    <tr><td>NO-2</td><td>Completa sus datos de pago y adjunta un documento.<em>RR. HH., Administrador</em></td><td>Todo se guarda y el documento se descarga bien.</td></tr>
+    <tr><td>NO-3</td><td>Registra horas extra e intenta aprobarlas con el mismo usuario.<em>RR. HH., Administrador</em></td><td>El programa dice que debe aprobarlas otra persona.</td></tr>
+    <tr><td>NO-4</td><td>Aprueba esas horas con otro usuario.<em>RR. HH., Administrador</em></td><td>Quedan aprobadas y salen al revisar la nómina.</td></tr>
+    <tr><td>NO-5</td><td>Añade días de vacaciones y aprueba una solicitud.<em>RR. HH., Administrador</em></td><td>El saldo baja en los días confirmados.</td></tr>
+    <tr><td>NO-6</td><td>Crea un préstamo con cuota mensual.<em>RR. HH., Administrador</em></td><td>La cuota aparece al revisar la nómina de ese mes.</td></tr>
+    <tr><td>NO-7</td><td>Calcula el mes y revisa un recibo.<em>RR. HH., Administrador</em></td><td>Bruto menos deducciones es igual al neto. Compruébalo a mano.</td></tr>
+    <tr><td>NO-8</td><td>Cambia el salario de una persona ya revisada y recalcula.<em>RR. HH., Administrador</em></td><td>Solo su recibo vuelve a «Pendiente».</td></tr>
+    <tr><td>NO-9</td><td>Revisa todos los recibos.<em>RR. HH.</em></td><td>Todas las filas quedan verdes, con el nombre de quien revisó.</td></tr>
+    <tr><td>NO-10</td><td>Aprueba el mes con un código incorrecto y luego con el correcto.<em>Administrador</em></td><td>El primero se rechaza. Con el segundo, el mes queda aprobado.</td></tr>
+    <tr><td>NO-11</td><td>Intenta aprobar un mes en el que hayas revisado un recibo.<em>Administrador</em></td><td>El botón no se activa y se explica el motivo.</td></tr>
+    <tr><td>NO-12</td><td>Registra un pago individual y usa «Pagar a todos» para el resto.<em>Administrador</em></td><td>Aparece «Mes pagado».</td></tr>
+    <tr><td>NO-13</td><td>Revierte un pago y regístralo de nuevo con otra referencia.<em>Administrador</em></td><td>El historial conserva el pago revertido y el nuevo.</td></tr>
+    <tr><td>NO-14</td><td>Descarga un recibo y un justificante.<em>Administrador</em></td><td>Los importes coinciden con la pantalla.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="t-admin">Administración</h2>
+<p>Haz estas pruebas con alguien que haya aceptado ayudarte. No cambies el rol ni el acceso de otra persona sin avisarla.</p>
+<table class="tests">
+  <thead><tr><th>Código</th><th>Qué hacer</th><th>Qué debe pasar</th><th>¿Funciona?</th></tr></thead>
+  <tbody>
+    <tr><td>AD-1</td><td>Invita a un segundo correo tuyo y reenvía la invitación.<em>Administrador</em></td><td>El primer enlace deja de valer y funciona el segundo.</td></tr>
+    <tr><td>AD-2</td><td>Cambia el rol de quien te ayuda, de Contador a Consulta.<em>Administrador</em></td><td>Esa persona ya no puede crear asientos.</td></tr>
+    <tr><td>AD-3</td><td>Retira el acceso a tu segundo correo y vuelve a invitarlo.<em>Administrador</em></td><td>Pierde el acceso, pero lo que hizo sigue ahí.</td></tr>
+    <tr><td>AD-4</td><td>Intenta invitar a alguien directamente como administrador.<em>Administrador</em></td><td>Ese rol no se ofrece: hay que cambiarlo después.</td></tr>
+    <tr><td>AD-5</td><td>Concede las cifras de Inicio a un contador.<em>Administrador</em></td><td>Las ve al recargar la página.</td></tr>
+    <tr><td>AD-6</td><td>Delega las nóminas en una persona y retira el permiso.<em>Administrador</em></td><td>Al recargar, el menú de nóminas aparece y después desaparece.</td></tr>
+    <tr><td>AD-7</td><td>Busca en la auditoría un cambio que hayas hecho hoy.<em>Administrador</em></td><td>Salen tu nombre, la hora y el valor anterior.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="top">Intenta romperlo</h2>
+<p>Estas pruebas no tienen guion. Haz lo que haría alguien con prisa, despistado o curioso.</p>
+<ul class="b">
+  <li>Pulsa dos veces seguidas el botón de emitir, contabilizar o pagar. ¿Se duplica algo?</li>
+  <li>Corta internet a mitad de una factura y vuelve a conectarte. ¿Pierdes lo escrito?</li>
+  <li>Escribe importes enormes, con comas, con puntos, negativos o con letras.</li>
+  <li>Usa nombres muy largos, con acentos, con ñ o en francés.</li>
+  <li>Abre el programa en el móvil o en una pantalla pequeña.</li>
+  <li>Copia la dirección de una pantalla y ábrela con el usuario de alguien con menos permisos.</li>
+  <li>Usa el botón Atrás del navegador en mitad de un formulario.</li>
+</ul>
+<div class="note warn"><b>Un límite</b>Prueba solo con tu usuario y en la empresa de prueba. No intentes entrar en la cuenta de otra persona ni en otra empresa. Si por casualidad ves datos que no son tuyos, para y avísanos enseguida.</div>
+</section>

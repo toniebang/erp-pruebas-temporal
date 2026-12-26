@@ -1,0 +1,84 @@
+<section class="chapter" id="contabilidad" data-title="Contabilidad" data-lead="Las cuentas, las personas con las que trabaja la empresa y cada movimiento, con los libros que salen de ellos.">
+<h2>Cuatro ideas antes de empezar</h2>
+<div class="cards two">
+  <div><b>Todo cuadra</b>En cada asiento, el Debe suma lo mismo que el Haber. Si no, no se puede contabilizar.
+    <div class="taccount"><div class="h">Debe</div><div class="h">Haber</div><div>Material <span>48.500</span></div><div>Caja <span>48.500</span></div><div class="sum"><span>Total</span><b>48.500</b></div><div class="sum"><span>Total</span><b>48.500</b></div></div></div>
+  <div><b>Nada se borra</b>Un asiento contabilizado no se edita ni se elimina. Si hay un error, se registra otro asiento que lo corrige y los dos quedan a la vista.</div>
+  <div><b>Los números van seguidos</b>Asientos y facturas se numeran sin huecos, por año y por tipo. Un número que falta sería una señal de alarma.</div>
+  <div><b>Solo en periodos abiertos</b>Cada mes es un periodo. Si está bloqueado o cerrado, no admite asientos nuevos.</div>
+</div>
+
+<h2>Plan de cuentas</h2>
+<p>Es la lista de cuentas de la empresa. La plantilla trae las 1.340 cuentas oficiales del SYSCOHADA, de la clase 1 a la 8. Los códigos y los nombres en francés son los oficiales; las traducciones al español y al inglés están <strong>POR VERIFICAR</strong>.</p>
+<h3>Crear una subcuenta</h3>
+<div class="who" data-r="A C"></div>
+<ol class="steps">
+  <li>En <span class="ui">Plan de cuentas</span>, pulsa <span class="ui">+</span>.</li>
+  <li>Escribe el código, solo con cifras. El programa busca de qué cuenta cuelga: la que tenga el comienzo más largo en común. Por ejemplo, 52111 cuelga de 5211.</li>
+  <li>Pon un nombre claro, como «Banco principal, cuenta corriente».</li>
+  <li>Decide si es <strong>solo de agrupación</strong> (no admite asientos) y si <strong>exige tercero</strong> (cada línea deberá decir de qué cliente o proveedor se trata).</li>
+</ol>
+<div class="note"><b>Crea el detalle antes de usar la cuenta</b>Una cuenta que ya tiene movimientos no puede tener subcuentas. Si quieres una por banco, créalas antes del primer asiento. El código no se puede cambiar después.</div>
+<h3>Desactivar y completar</h3>
+<div class="who" data-r="A"></div>
+<ul class="b">
+  <li>Una cuenta se desactiva solo si su saldo es cero y sus subcuentas también están desactivadas. Sus movimientos se conservan.</li>
+  <li><span class="ui">Añadir cuentas oficiales</span> incorpora las cuentas del plan SYSCOHADA que falten, sin tocar las que ya tienes.</li>
+</ul>
+
+<h2>Terceros</h2>
+<div class="who" data-r="A C"></div>
+<p>Un tercero es cualquier persona o entidad con la que trabaja la empresa: cliente, proveedor, las dos cosas o ninguna, como un socio o una administración.</p>
+<ul class="b">
+  <li><strong>Solo el tipo de persona y el nombre</strong> son imprescindibles. Conviene completar el NIF y la dirección, porque salen en las facturas.</li>
+  <li><strong>El NIF no se puede repetir</strong> dentro de la empresa.</li>
+  <li><strong>El plazo de pago</strong>, en días, sirve para calcular el vencimiento de sus facturas.</li>
+  <li><strong>Las notas</strong> son internas: solo las ven administradores y contadores.</li>
+</ul>
+<p>En la ficha de cada tercero tienes dos informes: <span class="ui">Mayor</span>, con todos sus movimientos, y <span class="ui">Saldo</span>, con lo que debe o se le debe en cada cuenta. Un tercero solo se desactiva cuando su saldo es cero.</p>
+
+<h2>Registrar un asiento</h2>
+<div class="who" data-r="A C"></div>
+<ol class="steps">
+  <li>En <span class="ui">Asientos</span>, pulsa <span class="ui">+</span>. Elige el diario: caja, bancos, operaciones varias…</li>
+  <li>Indica la <strong>fecha</strong>, el <strong>justificante</strong> (el número del documento que lo respalda) y el <strong>concepto</strong>.</li>
+  <li>Rellena al menos dos líneas. Escribe el código o el nombre de la cuenta y elígela de la lista. Si exige tercero, el programa lo pedirá.</li>
+  <li>Comprueba que aparece <strong>Debe y Haber cuadran</strong> y pulsa <span class="ui">Contabilizar asiento</span>.</li>
+  <li>Revisa el resumen y confirma. El asiento recibe su número, por ejemplo <code>CA-2026-000007</code>.</li>
+</ol>
+<figure>
+  <div class="shot"><img src="img/asiento.jpg" alt="Formulario de asiento con dos líneas que cuadran"></div>
+  <figcaption>Un gasto de 48.500 XAF pagado por caja. Los totales llevan doble subrayado y, debajo, el programa confirma que cuadran.</figcaption>
+</figure>
+<div class="note"><b>Tu borrador vive en la pestaña</b>Si cambias de pantalla sin contabilizar, lo escrito se conserva. Se pierde si recargas la página o cierras la sesión.</div>
+
+<h2>Operaciones que llegan tarde</h2>
+<p>Si la fecha real cae en un periodo cerrado, escríbela igualmente. El programa la guarda como fecha de la operación y propone, como fecha contable, el primer día del siguiente periodo abierto del mismo año. Verás las dos antes de confirmar.</p>
+
+<h2 id="corregir">Corregir un asiento</h2>
+<div class="who" data-r="A C"></div>
+<div class="side">
+  <div>
+    <p>Abre el asiento y pulsa <span class="ui">Revertir asiento</span>. Hay dos opciones:</p>
+    <ul class="b">
+      <li><strong>Anulación total:</strong> deja sin efecto todo lo que quede pendiente.</li>
+      <li><strong>Corrección parcial:</strong> escribes cuánto quieres quitar en cada línea. Debe y Haber tienen que coincidir.</li>
+    </ul>
+    <p>La corrección usa las mismas cuentas y las mismas columnas con importes negativos. Así los totales de cada cuenta quedan como si el error no hubiera existido, pero la historia sigue completa: cada asiento enlaza con el otro.</p>
+    <p>La corrección debe llevar una fecha del mismo ejercicio. Después, registra el asiento correcto como cualquier otro.</p>
+    <div class="note warn"><b>Excepción: las facturas</b>El asiento de una factura, de venta o de compra, no se puede revertir. Las facturas se corregirán con un abono, que todavía no está disponible.</div>
+  </div>
+  <figure><div class="shot"><img src="img/correccion.jpg" alt="Diálogo de corrección parcial de un asiento"></div><figcaption>Corrección parcial: cada línea muestra lo que aún se puede corregir.</figcaption></figure>
+</div>
+
+<h2>Libros e informes</h2>
+<p>Se calculan al momento con los asientos contabilizados. Todas las personas con acceso a la contabilidad pueden consultarlos.</p>
+<h3>Libro diario</h3>
+<p>Todos los asientos de un periodo, por fecha o por número de registro. La pestaña <span class="ui">Centralización mensual</span> suma cada diario por meses.</p>
+<h3>Libro mayor</h3>
+<p>Los movimientos de una cuenta con su saldo línea a línea. Si eliges una cuenta de agrupación, incluye todas sus subcuentas.</p>
+<h3>Balance de comprobación</h3>
+<p>Todas las cuentas en seis columnas: saldos iniciales, movimientos y saldos finales, en Debe y Haber. Puedes limitar el nivel de detalle y mostrar las cuentas sin saldo. Pulsa una cuenta para abrir su mayor. El sello <strong>Cuadrado</strong> confirma que todo coincide.</p>
+<p>El diario, el mayor y el balance se descargan con <span class="ui">Exportar CSV</span>, un formato que se abre en Excel.</p>
+<div class="try"><b>Ahora pruébalo</b><span>Pruebas CO-1 a CO-11, en el <a data-ref="t-contabilidad"></a>.</span></div>
+</section>

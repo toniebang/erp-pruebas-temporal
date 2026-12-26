@@ -1,0 +1,58 @@
+<section class="chapter" id="facturas" data-title="Facturación" data-lead="Facturas que haces a tus clientes y facturas que recibes de tus proveedores. Las dos se contabilizan solas.">
+<div class="note warn"><b>Sin IVA y sin validez fiscal</b>El programa todavía no calcula el IVA. Todas las facturas lo advierten en pantalla y en el PDF. Algún aviso dice «hasta la función 7»: es el nombre interno del trabajo pendiente sobre el IVA.</div>
+<h2>De borrador a factura</h2>
+<div class="flow">
+  <div><b>Borrador</b>Se cambia, se guarda y se borra las veces que haga falta. No tiene número.</div>
+  <div><b>Revisión</b>El programa enseña el asiento que va a crear, antes de crearlo.</div>
+  <div class="key"><b>Emitir o registrar</b>Recibe su número y se contabiliza. No tiene vuelta atrás.</div>
+  <div class="end"><b>Factura</b>Se consulta y se descarga, pero ya no cambia.</div>
+</div>
+<p>Una venta se <strong>emite</strong> y recibe un número <code>FV-2026-000001</code>. Una compra se <strong>registra</strong> y recibe un número <code>FC-2026-000001</code>, además de conservar el del proveedor.</p>
+
+<h2>Preparar una factura de venta</h2>
+<div class="who" data-r="A C"></div>
+<ol class="steps">
+  <li>En <span class="ui">Facturas de venta</span>, pulsa <span class="ui">+</span> y busca al cliente. Solo aparecen terceros activos marcados como cliente.</li>
+  <li>Rellena las fechas que conozcas. Si dejas vacía la de emisión, será la del día en que emitas. Si dejas vacío el vencimiento, se calcula con el plazo de pago del cliente.</li>
+  <li>Añade las líneas: descripción, cantidad, precio unitario y descuento en porcentaje. Si no eliges cuenta de ingresos, se usa la cuenta por defecto.</li>
+  <li>Elige el idioma del documento: español, español y francés, o español e inglés.</li>
+  <li>Pulsa <span class="ui">Guardar borrador</span>.</li>
+</ol>
+<p>Las observaciones internas no se imprimen. Si falta la fecha de entrega, o pasan más de 15 días entre la entrega y la factura, verás un aviso. Ese plazo está POR VERIFICAR y no impide emitir.</p>
+
+<h2>Emitir la factura</h2>
+<div class="who" data-r="A C"></div>
+<div class="side">
+  <div>
+    <ol class="steps">
+      <li>Abre el borrador y pulsa <span class="ui">Emitir factura</span>.</li>
+      <li>Comprueba el cliente, el total y la fecha.</li>
+      <li>Revisa el asiento propuesto: el cliente en el Debe y la venta en el Haber.</li>
+      <li>Confirma. La factura recibe el siguiente número y queda contabilizada.</li>
+    </ol>
+    <p>Los números y las fechas van en el mismo orden: no se puede emitir con una fecha anterior a la última factura emitida. Si la fecha del borrador cae en un periodo cerrado, el programa te avisa y emite con la de hoy.</p>
+    <p>Si se corta la conexión justo al emitir, vuelve a pulsar el botón sin miedo: la factura no se emite dos veces.</p>
+    <h3>El PDF</h3>
+    <p><span class="ui">Descargar PDF</span> genera el documento con los datos de tu empresa, los del cliente y las líneas. El de un borrador sale marcado como vista previa. Si faltan datos, como un NIF, el programa dice cuáles.</p>
+  </div>
+  <figure><div class="shot"><img src="img/emitir.jpg" alt="Diálogo de emisión con el asiento que se contabilizará"></div><figcaption>Antes de emitir ves el asiento exacto que se va a contabilizar.</figcaption></figure>
+</div>
+
+<h2>Facturas de compra</h2>
+<div class="who" data-r="A C"></div>
+<ol class="steps">
+  <li>En <span class="ui">Facturas de compra</span>, pulsa <span class="ui">+</span> y elige el proveedor.</li>
+  <li>Copia el <strong>número</strong> y la <strong>fecha</strong> de su factura. El mismo número no se puede repetir para un mismo proveedor.</li>
+  <li>Escribe la <strong>base</strong>, es decir, el total sin IVA que figura en el documento.</li>
+  <li>Añade las líneas y sus cuentas de gasto. La suma debe coincidir con la base. Si no coincide, puedes guardar el borrador, pero no registrarlo.</li>
+  <li>Pulsa <span class="ui">Registrar factura</span>, revisa el asiento y confirma.</li>
+</ol>
+<h3>Adjuntar el documento</h3>
+<p>Cada compra admite hasta <strong>5 archivos</strong> PDF, JPG o PNG de 10 MB como máximo. Si quitas uno, desaparece de la factura, pero se guarda una copia privada para la auditoría.</p>
+<h3>Libro de facturas recibidas</h3>
+<p>Es una pestaña de la misma pantalla. Enumera las compras registradas de un periodo y comprueba que coinciden con la contabilidad. Es un control interno: no sustituye al libro oficial, cuyo formato está POR VERIFICAR.</p>
+
+<h2>Dos personas a la vez</h2>
+<p>Mientras alguien edita un borrador, los demás pueden verlo, pero no cambiarlo; el programa dice quién lo tiene abierto. Si la factura ha cambiado desde que la abriste, aparece un aviso con el botón <span class="ui">Recargar</span>. Nadie pisa el trabajo de nadie.</p>
+<div class="try"><b>Ahora pruébalo</b><span>Pruebas FA-1 a FA-12, en el <a data-ref="t-facturas"></a>.</span></div>
+</section>

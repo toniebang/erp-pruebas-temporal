@@ -1,0 +1,111 @@
+<section class="chapter" id="nominas" data-title="Nóminas" data-lead="Desde la ficha de cada persona hasta el recibo y el justificante de pago, con dos personas distintas para preparar y aprobar.">
+<div class="note warn"><b>Cálculo provisional</b>Los importes de horas extra y los porcentajes de cotización están POR VERIFICAR. El impuesto sobre la renta se escribe a mano, porque todavía no hay una tabla de retención confirmada. El programa no mueve dinero ni crea asientos de nómina.</div>
+<h2>El mes, paso a paso</h2>
+<div class="flow">
+  <div><b>1. Incidencias</b>Horas extra, ausencias, vacaciones…</div>
+  <div><b>2. Calcular</b>Se prepara un recibo por persona.</div>
+  <div><b>3. Revisar</b>Recibo a recibo.</div>
+  <div class="key"><b>4. Aprobar</b>Otra persona, con código del móvil.</div>
+  <div class="end"><b>5. Pagar</b>Se anota el pago ya hecho.</div>
+</div>
+<table class="matrix">
+  <thead><tr><th>Paso</th><th>Administrador</th><th>Recursos Humanos</th></tr></thead>
+  <tbody>
+    <tr><td>Empleados, incidencias, anticipos y préstamos</td><td class="yes">Sí</td><td class="yes">Sí</td></tr>
+    <tr><td>Calcular y revisar la nómina</td><td class="yes">Sí</td><td class="yes">Sí</td></tr>
+    <tr><td>Aprobar, si no ha revisado ningún recibo de ese mes</td><td class="yes">Sí</td><td class="no">No</td></tr>
+    <tr><td>Registrar y revertir pagos</td><td class="yes">Sí</td><td class="no">No</td></tr>
+  </tbody>
+</table>
+
+<h2>Empleados y contratos</h2>
+<div class="who" data-r="A R"></div>
+<ol class="steps">
+  <li>En <span class="ui">Empleados</span>, pulsa <span class="ui">+</span>. Escribe el código, el nombre, el puesto, el departamento, la jornada (diurna, nocturna, mixta o costa afuera) y el salario base mensual. El código no se puede cambiar después.</li>
+  <li>Abre la ficha y pulsa <span class="ui">Registrar contrato</span>. Indica el inicio y si es temporal o indefinido.</li>
+</ol>
+<ul class="b">
+  <li><strong>Prorrogar o convertir:</strong> alarga un contrato temporal o lo pasa a indefinido.</li>
+  <li><strong>Dar de baja:</strong> pide el motivo y el primer día de baja. El historial se conserva.</li>
+  <li><strong>Recontratar:</strong> recupera las últimas condiciones de alguien que se fue.</li>
+  <li><strong>Anular:</strong> solo para una ficha creada por error y sin historial. El código queda reservado.</li>
+</ul>
+<h3>La ficha completa</h3>
+<p>Pulsa el nombre para verla. Reúne el contrato y el salario, los datos de pago, la identificación (documento, NIF y número del INSESO), las vacaciones disponibles y el historial de cambios. También guarda hasta <strong>10 documentos</strong>, como el CV o el contrato firmado, en PDF, JPG o PNG de 10 MB como máximo.</p>
+
+<h2>Incidencias laborales</h2>
+<div class="who" data-r="A R"></div>
+<p>Son las novedades del mes. Se registran, quedan pendientes y otra persona las aprueba o las rechaza.</p>
+<table>
+  <thead><tr><th style="width:56mm">Tipo</th><th style="width:26mm">Se anota en</th><th>Efecto en la nómina</th></tr></thead>
+  <tbody>
+    <tr><td>Horas extra diurnas y nocturnas</td><td>Horas</td><td>Se pagan con la tarifa de los ajustes de nómina.</td></tr>
+    <tr><td>Bonificación</td><td>Importe</td><td>Se suma al bruto.</td></tr>
+    <tr><td>Deducción extraordinaria</td><td>Importe</td><td>Se resta.</td></tr>
+    <tr><td>Ausencia y retraso</td><td>Horas</td><td>Se muestran al revisar. El importe lo escribe quien revisa.</td></tr>
+    <tr><td>Vacaciones</td><td>Fechas</td><td>Descuentan días del saldo de vacaciones.</td></tr>
+    <tr><td>Permiso</td><td>Fechas</td><td>Queda registrado; no descuenta días.</td></tr>
+  </tbody>
+</table>
+<div class="note"><b>Quien registra no aprueba</b>Si has creado o editado una incidencia, el programa no te deja aprobarla. Tiene que hacerlo otra persona con acceso a nóminas. Una incidencia aprobada solo se puede anular, con un motivo.</div>
+<h3>Vacaciones</h3>
+<p>El saldo empieza en cero: añade los días disponibles desde la ficha, con un motivo. Al aprobar unas vacaciones confirmas cuántos días se descuentan. Si se anulan, vuelven al saldo.</p>
+
+<h2>Anticipos y préstamos</h2>
+<div class="who" data-r="A R"></div>
+<div class="cards two">
+  <div><b>Anticipo</b>Dinero que ya has entregado. Se devuelve cuando quieras y puedes anotar devoluciones parciales. <strong>No se descuenta solo de la nómina.</strong></div>
+  <div><b>Préstamo</b>Sin intereses y con una cuota mensual. La cuota <strong>se propone sola</strong> en cada nómina y se descuenta al aprobar el mes. Para aplazarla, desmárcala al revisar.</div>
+</div>
+
+<h2>Ajustes de nómina</h2>
+<div class="who" data-r="A"></div>
+<p>Se abren desde <span class="ui">Nómina mensual</span>. Guardan el importe de la hora extra diurna y nocturna y los porcentajes de seguridad social, fondo de protección y aporte patronal. Cada cambio crea una versión que se aplica desde el mes que elijas; los meses ya aprobados no cambian. Si no hay ajustes guardados, esos conceptos cuentan cero.</p>
+
+<h2>Calcular y revisar el mes</h2>
+<div class="who" data-r="A R"></div>
+<div class="side">
+  <div>
+    <ol class="steps">
+      <li>En <span class="ui">Nómina mensual</span>, elige el mes y pulsa <span class="ui">Calcular mes</span>.</li>
+      <li>Abre el recibo de cada persona. El salario, las horas y las cotizaciones ya vienen calculados.</li>
+      <li>Marca qué horas extra se pagan este mes. Van del día 16 del mes anterior al 15 del actual. Las que desmarques se ofrecerán el mes siguiente.</li>
+      <li>Rellena los importes manuales: otros ingresos, ausencias, impuesto sobre la renta y otras deducciones. Revisa también los ceros.</li>
+      <li>Elige efectivo o transferencia y pulsa <span class="ui">Guardar revisión</span>.</li>
+    </ol>
+    <p>La fila se pone verde y muestra quién la revisó. Si alguien entra o sale a mitad de mes, el salario se calcula por días sobre 30.</p>
+    <h3>Recalcular</h3>
+    <p>Úsalo si cambian fichas, incidencias o ajustes después de calcular. Solo vuelven a «Pendiente» los recibos cuyos datos sean distintos; los importes manuales se conservan.</p>
+  </div>
+  <figure><div class="shot"><img src="img/revision.jpg" alt="Panel de revisión de una nómina"></div><figcaption>La revisión de un recibo. Lo calculado aparece como texto; lo que decides tú, en casillas.</figcaption></figure>
+</div>
+
+<h2>Aprobar el mes</h2>
+<div class="who" data-r="A"></div>
+<div class="side narrow">
+  <div>
+    <p>El botón <span class="ui">Aprobar mes</span> se activa cuando todos los recibos están revisados. Aprueba un administrador que <strong>no haya revisado ninguno</strong> de ese mes. Por eso conviene que Recursos Humanos revise y un administrador apruebe.</p>
+    <p>El programa muestra los totales y pide el código de seis cifras de tu móvil. Al aprobar, los recibos quedan bloqueados para siempre y las cuotas se descuentan de los préstamos. Las incidencias que se aprueben más tarde pasan al mes siguiente.</p>
+    <div class="note warn"><b>No apruebes un mes sin terminar</b>El programa todavía no avisa si el mes aún no ha acabado. La aprobación no se puede deshacer.</div>
+  </div>
+  <figure><div class="shot"><img src="img/aprobar.jpg" alt="Diálogo de aprobación con totales y código"></div><figcaption>La aprobación pide el código del móvil, aunque ya hayas entrado.</figcaption></figure>
+</div>
+
+<h2>Registrar los pagos y sacar los recibos</h2>
+<div class="who" data-r="A"></div>
+<p>El programa <strong>no envía dinero</strong>. Primero pagas, en el banco o en caja, y después lo anotas en la sección <span class="ui">Pagos</span> del mes aprobado.</p>
+<table>
+  <thead><tr><th style="width:42mm">Forma</th><th>Cuándo usarla</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Registrar pago</strong></td><td>Para una sola persona, con su referencia bancaria o su comprobante de caja.</td></tr>
+    <tr><td><strong>Registrar lote</strong></td><td>Para varias personas que cobran de la misma forma. Hasta 100 cada vez.</td></tr>
+    <tr><td><strong>Pagar a todos</strong></td><td>Para todas las que faltan, con una referencia por cada forma de pago.</td></tr>
+  </tbody>
+</table>
+<p>El importe es siempre el neto aprobado y no se edita. Cuando no queda nadie pendiente, aparece <strong>Mes pagado</strong>. Si la cuenta de alguien cambió después de aprobar, el programa avisa.</p>
+<p>¿Te has equivocado? <span class="ui">Revertir pago</span> pide un motivo y deja la nómina pendiente otra vez. No recupera el dinero ni cancela una transferencia.</p>
+
+<h3>Recibos y justificantes</h3>
+<p>Desde cada nómina se descarga el <strong>recibo de salario</strong>, y desde cada pago, su <strong>justificante</strong>. Salen en PDF y en el idioma en el que tengas el programa: español, francés o inglés.</p>
+<div class="try"><b>Ahora pruébalo</b><span>Pruebas NO-1 a NO-14, en el <a data-ref="t-nominas"></a>.</span></div>
+</section>
