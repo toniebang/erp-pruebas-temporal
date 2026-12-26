@@ -43,6 +43,7 @@ function useInvalidate(key: ReturnType<typeof queryKeys.accounts | typeof queryK
       queryClient.invalidateQueries({ queryKey: key }),
       queryClient.invalidateQueries({ queryKey: queryKeys.journalReports(key[1]) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.dashboard(key[1]) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.notices(key[1]) }),
     ]);
   };
 }

@@ -77,6 +77,7 @@ import {
   TriangleAlert,
   ClipboardList,
   Palette,
+  Bell,
   Gauge,
   SlidersHorizontal,
   Info,
@@ -163,6 +164,7 @@ const icons = {
   overdue: TriangleAlert,
   review: ClipboardList,
   theme: Palette,
+  bell: Bell,
   dashboard: Gauge,
 };
 export type IconName = keyof typeof icons;

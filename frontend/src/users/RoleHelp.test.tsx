@@ -83,6 +83,7 @@ describe('Ayuda de roles: contenido sacado de la tabla de permisos', () => {
       'declaration',
       'company',
       'audit',
+      'notices',
       'users',
       'dashboard',
       'payroll',

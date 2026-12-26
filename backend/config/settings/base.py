@@ -297,6 +297,10 @@ TWO_FACTOR_WRITE_THROTTLE_RATE = throttle_rate(
 PASSWORD_CHANGE_THROTTLE_RATE = throttle_rate(
     "PASSWORD_CHANGE_THROTTLE_RATE", env("PASSWORD_CHANGE_THROTTLE_RATE", default="10/hour")
 )
+# Campana de avisos: la interfaz la consulta cada cinco minutos y tras algunos cambios.
+NOTICES_THROTTLE_RATE = throttle_rate(
+    "NOTICES_THROTTLE_RATE", env("NOTICES_THROTTLE_RATE", default="60/min")
+)
 # Cambios del propio nombre, por usuario y empresa (cada uno deja una fila de auditoría).
 PROFILE_NAME_THROTTLE_RATE = throttle_rate(
     "PROFILE_NAME_THROTTLE_RATE", env("PROFILE_NAME_THROTTLE_RATE", default="10/hour")

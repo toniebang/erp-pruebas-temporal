@@ -32,6 +32,7 @@ export const queryKeys = {
     period: ReportPeriod,
     flags: { isCustomer: boolean; isSupplier: boolean },
   ) => [COMPANY_SCOPE, companyId, 'parties', 'balance', partyId, period, flags] as const,
+  notices: (companyId: string) => [COMPANY_SCOPE, companyId, 'notices'] as const,
   journals: (companyId: string) => [COMPANY_SCOPE, companyId, 'journals'] as const,
   /** Todo lo de asientos de una empresa (lista y detalles). */
   entries: (companyId: string) => [COMPANY_SCOPE, companyId, 'entries'] as const,

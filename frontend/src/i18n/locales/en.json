@@ -34,6 +34,21 @@
       "max": "The date cannot be after {{date}}."
     }
   },
+  "notices": {
+    "title": "Notices",
+    "label_one": "Notices: {{count}} pending",
+    "label_other": "Notices: {{count}} pending",
+    "empty": "Nothing pending for now.",
+    "loading": "Loading notices…",
+    "error": "The notices could not be loaded.",
+    "payrollMonth": "{{month}} payroll",
+    "payrollReady_one": "Ready to approve · {{count}} employee",
+    "payrollReady_other": "Ready to approve · {{count}} employees",
+    "periodsOverdue_one": "{{count}} period to close",
+    "periodsOverdue_other": "{{count}} periods to close",
+    "periodsOldest_one": "Overdue: {{month}}",
+    "periodsOldest_other": "Overdue since {{month}}"
+  },
   "recent": {
     "title": "Recent activity",
     "first": "Recent",
@@ -2120,6 +2135,7 @@
         "declaration": "State that the financial statements comply with SYSCOHADA.",
         "company": "Change the company’s tax and registration details shown on invoices, and the base currency while there are no entries or invoices.",
         "audit": "View the audit log (who changed what and when).",
+        "notices": "Get notices in the bell: payrolls to approve and periods to close.",
         "users": "Manage users: invite as Accountant, Human Resources or Read-only, change roles (including to Administrator) and remove access.",
         "payroll": "Manage employees and view salary history.",
         "dashboard": "See the recent activity of the other users on the Home dashboard and decide, person by person, who else can see the dashboard (Settings)."

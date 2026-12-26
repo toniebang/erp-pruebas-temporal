@@ -38,7 +38,14 @@ export function watchAccessLoss(
     if (event.type !== 'updated' || event.action.type !== 'error') return;
     const queryKey = event.query.queryKey as readonly unknown[];
     const companyId = companyOf(queryKey);
-    if (companyId === null || !isAccessLossError(event.action.error)) return;
+    const error: unknown = event.action.error;
+    if (companyId === null || !isAccessLossError(error)) return;
+    // Una consulta de fondo (`meta.background`) no dice nada de la pantalla: su error no puede
+    // borrar los borradores sin guardar. Con un 403 se pregunta a /me/, que es quien decide.
+    if (event.query.meta?.['background'] === true) {
+      if (isApiError(error) && error.kind === 'forbidden') onAccessLost(companyId);
+      return;
+    }
     // Las consultas a la vista se quedan (con el error, sin mostrar sus datos): quitarlas
     // haría que se volvieran a pedir en bucle mientras dure el 403.
     queryClient.removeQueries({

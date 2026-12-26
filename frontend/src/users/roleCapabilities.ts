@@ -35,6 +35,7 @@ export const ROLE_CAPABILITIES = [
   { key: 'declaration', permissions: ['declareNotes'] },
   { key: 'company', permissions: ['manageFiscalProfile', 'changeBaseCurrency'] },
   { key: 'audit', permissions: ['viewAuditLog'] },
+  { key: 'notices', permissions: ['viewNotices'] },
   { key: 'users', permissions: ['manageUsers'] },
   { key: 'dashboard', permissions: ['manageDashboard'] },
   { key: 'payroll', permissions: ['managePayroll'] },

@@ -35,6 +35,7 @@ export const apiConfig = {
     employees: '/payroll/employees/',
     incidents: '/payroll/incidents/',
     monthly: '/payroll/monthly/',
+    notices: '/notices/',
     advances: '/payroll/advances/',
     loans: '/payroll/loans/',
     payrollSettings: '/payroll/settings/',

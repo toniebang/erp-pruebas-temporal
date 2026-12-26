@@ -34,6 +34,21 @@
       "max": "La date ne peut pas être postérieure au {{date}}."
     }
   },
+  "notices": {
+    "title": "Avis",
+    "label_one": "Avis : {{count}} en attente",
+    "label_other": "Avis : {{count}} en attente",
+    "empty": "Rien en attente pour le moment.",
+    "loading": "Chargement des avis…",
+    "error": "Impossible de charger les avis.",
+    "payrollMonth": "Paie de {{month}}",
+    "payrollReady_one": "Prête à approuver · {{count}} employé",
+    "payrollReady_other": "Prête à approuver · {{count}} employés",
+    "periodsOverdue_one": "{{count}} période à clôturer",
+    "periodsOverdue_other": "{{count}} périodes à clôturer",
+    "periodsOldest_one": "Délai dépassé : {{month}}",
+    "periodsOldest_other": "Délai dépassé, depuis {{month}}"
+  },
   "recent": {
     "title": "Activité récente",
     "first": "Activité",
@@ -2120,6 +2135,7 @@
         "declaration": "Déclarer que les états financiers sont conformes au SYSCOHADA.",
         "company": "Modifier les données fiscales et commerciales de l’entreprise qui figurent sur les factures, et la monnaie de base tant qu’il n’y a ni écritures ni factures.",
         "audit": "Consulter le journal d’audit (qui a modifié quoi et quand).",
+        "notices": "Recevoir les avis dans la cloche : paies à approuver et périodes à clôturer.",
         "users": "Gérer les utilisateurs : inviter comme Comptable, Ressources humaines ou Consultation, changer le rôle (y compris en Administrateur) et retirer l’accès.",
         "payroll": "Gérer les employés et consulter leur historique salarial.",
         "dashboard": "Voir l’activité récente des autres utilisateurs sur le tableau de bord d’accueil et décider, personne par personne, qui d’autre peut voir le tableau de bord (Paramètres)."

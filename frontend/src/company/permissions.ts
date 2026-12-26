@@ -121,6 +121,8 @@ const CORE_PERMISSIONS = {
   manageUsers: ['admin'],
   /** `action_roles` de `AuditLogListView` (backend/apps/core/views.py): auditoría. */
   viewAuditLog: ['admin'],
+  /** `action_roles` de `NoticesView` (backend/apps/core/notices.py): campana de avisos. */
+  viewNotices: ['admin'],
   /**
    * Dashboard de Inicio (D-186, P-C1): `ACTIVITY_ROLES` de backend/apps/core/
    * dashboard_activity.py (columna de actividad) y `action_roles` de

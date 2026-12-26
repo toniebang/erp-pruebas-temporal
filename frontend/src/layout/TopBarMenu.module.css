@@ -1,4 +1,5 @@
-/* «Actividad reciente» de la barra superior: misma caja que el indicador del cierre. */
+/* Botones con desplegable de la barra superior (avisos y actividad reciente): misma caja
+   que el indicador del cierre. */
 .wrapper {
   position: relative;
   flex: none;
@@ -23,7 +24,26 @@
   border-color: var(--color-primary);
 }
 
+.badge {
+  position: absolute;
+  top: -8px;
+  right: -7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding-inline: 3px;
+  border: 2px solid var(--color-topbar);
+  border-radius: 10px;
+  background: var(--color-badge);
+  color: var(--color-nav-strong);
+  font-size: 11px;
+  font-weight: 700;
+}
+
 .icon {
+  position: relative;
   display: grid;
   place-items: center;
   width: 34px;

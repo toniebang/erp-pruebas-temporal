@@ -14,6 +14,7 @@ import dashboardActivityPy from '../../../backend/apps/core/dashboard_activity.p
 import invitationsPy from '../../../backend/apps/core/invitations.py?raw';
 import membershipsPy from '../../../backend/apps/core/memberships.py?raw';
 import coreViewsPy from '../../../backend/apps/core/views.py?raw';
+import noticesPy from '../../../backend/apps/core/notices.py?raw';
 import invoicingPy from '../../../backend/apps/invoicing/permissions.py?raw';
 import partiesPy from '../../../backend/apps/parties/permissions.py?raw';
 import payrollPy from '../../../backend/apps/payroll/permissions.py?raw';
@@ -158,6 +159,12 @@ describe('permissions.ts = todas las tablas de permisos del backend', () => {
     expectSameRoles('viewAuditLog', actions[0] ?? [], 'AuditLogListView');
   });
 
+  it('viewNotices = action_roles de NoticesView', () => {
+    const actions = actionRoles(noticesPy, 'NoticesView');
+    expect(actions).toHaveLength(1);
+    expectSameRoles('viewNotices', actions[0] ?? [], 'NoticesView');
+  });
+
   it('manageDashboard = ACTIVITY_ROLES y action_roles de DashboardAccessView', () => {
     const access = actionRoles(dashboardAccessPy, 'DashboardAccessView');
     expect(access).toHaveLength(1);
@@ -180,6 +187,7 @@ describe('permissions.ts = todas las tablas de permisos del backend', () => {
       ...Object.values(TABLES).flat(),
       'manageUsers',
       'viewAuditLog',
+      'viewNotices',
       'manageDashboard',
     ]);
     expect([...PERMISSION_NAMES].filter((permission) => !fromBackend.has(permission))).toEqual([]);

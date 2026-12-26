@@ -34,6 +34,21 @@
       "max": "La fecha no puede ser posterior al {{date}}."
     }
   },
+  "notices": {
+    "title": "Avisos",
+    "label_one": "Avisos: {{count}} pendiente",
+    "label_other": "Avisos: {{count}} pendientes",
+    "empty": "Nada pendiente por ahora.",
+    "loading": "Cargando avisos…",
+    "error": "No se han podido cargar los avisos.",
+    "payrollMonth": "Nómina de {{month}}",
+    "payrollReady_one": "Lista para aprobar · {{count}} empleado",
+    "payrollReady_other": "Lista para aprobar · {{count}} empleados",
+    "periodsOverdue_one": "{{count}} periodo por cerrar",
+    "periodsOverdue_other": "{{count}} periodos por cerrar",
+    "periodsOldest_one": "Plazo vencido: {{month}}",
+    "periodsOldest_other": "Plazo vencido, desde {{month}}"
+  },
   "recent": {
     "title": "Actividad reciente",
     "first": "Actividad",
@@ -2120,6 +2135,7 @@
         "declaration": "Declarar que los estados financieros cumplen el SYSCOHADA.",
         "company": "Cambiar los datos fiscales y mercantiles de la empresa que salen en las facturas, y la moneda base mientras no haya asientos ni facturas.",
         "audit": "Consultar el registro de auditoría (quién cambió qué y cuándo).",
+        "notices": "Recibir avisos en la campana: nóminas por aprobar y periodos por cerrar.",
         "users": "Gestionar los usuarios: invitar como Contador, Recursos Humanos o Consulta, cambiar el rol (también a Administrador) y retirar el acceso.",
         "payroll": "Gestionar empleados y consultar su historial salarial.",
         "dashboard": "Ver la actividad reciente de los demás usuarios en el dashboard de Inicio y decidir, persona a persona, quién más puede ver el dashboard (Ajustes)."

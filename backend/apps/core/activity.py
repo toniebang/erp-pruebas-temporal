@@ -18,7 +18,8 @@ Cómo se limita la carga de ``last_seen_at``
    (``note_activity``) con la membresía que YA cargó la autenticación (empresa del Host
    y del claim ``cid`` del token), sin consultas extra. Login, refresh y logout no son
    vistas de empresa: el refresh (que el navegador puede hacer sin que el usuario haga
-   nada) no cuenta como actividad.
+   nada) no cuenta como actividad. Tampoco las vistas con ``counts_as_activity = False``
+   (la campana de avisos, que se consulta sola cada pocos minutos).
 2. ``MemberActivityMiddleware`` decide DESPUÉS de la vista, con la respuesta ya hecha:
    - no escribe si la respuesta es 401, 403, 429 o 5xx;
    - no escribe si el valor cargado tiene menos de 60 s (sin consulta ninguna): con un

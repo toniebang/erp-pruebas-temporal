@@ -5,6 +5,7 @@ from . import (
     dashboard_activity,
     invitations,
     memberships,
+    notices,
     password_reset,
     profile,
     two_factor_views,
@@ -12,6 +13,7 @@ from . import (
 )
 
 urlpatterns = [
+    path("notices/", notices.NoticesView.as_view(), name="notices"),
     path("health/", views.HealthView.as_view(), name="health"),
     path("auth/login/", views.LoginView.as_view(), name="auth-login"),
     path("auth/refresh/", views.RefreshView.as_view(), name="auth-refresh"),

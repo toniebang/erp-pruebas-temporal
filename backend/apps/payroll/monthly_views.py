@@ -94,6 +94,8 @@ class FirstDay(serializers.DateField):
         day = super().to_internal_value(value)
         if day.day != 1:
             raise serializers.ValidationError("Indica el primer día del mes.")
+        if not 2000 <= day.year <= 2100:
+            raise serializers.ValidationError("Indica un año entre 2000 y 2100.")
         return day
 
 

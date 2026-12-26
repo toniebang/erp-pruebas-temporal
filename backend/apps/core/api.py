@@ -60,6 +60,8 @@ class CompanyScopedMixin:
     action_roles: dict[str, tuple[str, ...]] = {}
     # Solo /api/me/ y la propia configuración de la 2FA se pueden usar con el plazo vencido.
     allow_without_two_factor = False
+    # False en lo que el navegador pide solo: no es que la persona esté usando el sistema.
+    counts_as_activity = True
 
     def get_membership(self, request) -> Membership:
         if getattr(request, "membership", None) is None:
@@ -90,7 +92,8 @@ class CompanyScopedMixin:
         self._company_stack.enter_context(company_context(membership.company))
         # Actividad para la pantalla Usuarios (D-195): solo marca la petición; la escritura,
         # limitada y fuera de la transacción de la vista, la hace MemberActivityMiddleware.
-        note_activity(request, membership)
+        if self.counts_as_activity:
+            note_activity(request, membership)
 
     def handle_exception(self, exc):
         # Sale del contexto de empresa ANTES de que el manejador marque la transacción
