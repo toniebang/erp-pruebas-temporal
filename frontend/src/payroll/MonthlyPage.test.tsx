@@ -72,7 +72,7 @@ it('RR. HH. prepara una nómina en efectivo sin permisos de administración ni c
   expect(payload).not.toHaveProperty('salary');
 });
 
-it('confirma el pago parcial en efectivo y separa los lotes por método', async () => {
+it('registra el saldo sin poder editarlo y separa los lotes por método', async () => {
   const user = userEvent.setup();
   let payload: unknown;
   const inputs = {
@@ -121,19 +121,18 @@ it('confirma el pago parcial en efectivo y separa los lotes por método', async 
   await user.click(screen.getByRole('button', { name: /Registrar lote/ }));
   const dialog = within(screen.getByRole('dialog'));
   await user.type(dialog.getByLabelText('N.º de comprobante de caja'), 'Caja-1');
-  const amount = dialog.getByLabelText('Importe del pago · EM1');
-  await user.clear(amount);
-  await user.type(amount, '50000');
+  // El importe solo se revisa: los únicos campos son la fecha y la referencia.
+  expect(dialog.getByText('EM1')).toBeVisible();
+  expect(dialog.getAllByRole('textbox')).toHaveLength(2);
   await user.click(dialog.getByRole('button', { name: 'Registrar pago' }));
-  expect(payload).toBeUndefined();
-  await user.click(dialog.getByRole('button', { name: 'Confirmar registro' }));
   await waitFor(() =>
     expect(payload).toMatchObject({
       reference: 'Caja-1',
       method: 'cash',
-      lines: [{ id: 1, version: 0, amount: '50000' }],
+      lines: [{ id: 1, version: 0, amount: '750000' }],
     }),
   );
+  expect(payload).not.toHaveProperty('code');
   expect(await screen.findByText('Pago registrado')).toBeVisible();
 });
 
@@ -182,17 +181,140 @@ it('avisa al pagar por transferencia si la cuenta cambió tras aprobar (D-281)',
   expect(dialog.getByText(/La cuenta de Por transferencia cambió/)).toBeVisible();
   expect(dialog.getByText(/Banco A · 1 → Banco A · 9 · rrhh@ejemplo\.test/)).toBeVisible();
   await user.type(dialog.getByLabelText('Referencia bancaria'), 'TR-1');
-  await user.click(dialog.getByRole('button', { name: 'Registrar pago' }));
-  // También en el paso de confirmar, que es el último antes de pagar.
-  expect(dialog.getByText(/La cuenta de Por transferencia cambió/)).toBeVisible();
-  // Volver a los campos no pierde nada; salir con la referencia escrita, sí: se pregunta.
-  await user.click(dialog.getByRole('button', { name: 'Cancelar' }));
-  expect(screen.queryByText('¿Salir sin guardar?')).not.toBeInTheDocument();
+  // Salir con la referencia escrita pregunta antes de perderla.
   await user.click(dialog.getByRole('button', { name: 'Cancelar' }));
   await user.click(screen.getByRole('button', { name: 'Salir sin guardar' }));
   await user.click(screen.getByRole('button', { name: /pago · En efectivo/ }));
   dialog = within(screen.getByRole('dialog'));
   expect(dialog.queryByText(/cambió después/)).not.toBeInTheDocument();
+});
+
+it('sin la verificación en dos pasos, lleva a activarla y sigue con la aprobación (D-299)', async () => {
+  const user = userEvent.setup();
+  const inputs = Object.fromEntries(fields.map((k) => [k, '0']));
+  let enabled = false;
+  const summary = () => ({ enabled, required: true, deadline: null, setup_required: false });
+  renderApp(
+    {
+      '/auth/refresh/': () => json({ access: 'R1' }),
+      '/me/': () => json({ ...meFor('1'), two_factor: summary() }),
+      '/auth/2fa/': () => json({ ...summary(), recovery_codes_left: 0, trusted_devices: 0 }),
+      '/auth/2fa/setup/': () =>
+        json({
+          secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP',
+          uri: 'otpauth://totp/x',
+          qr: Array.from({ length: 21 }, () => '10'.repeat(10) + '1'),
+        }),
+      '/auth/2fa/confirm/': () => {
+        enabled = true;
+        return json({ recovery_codes: ['AAAA-BBBB-CCCC-DDDD'] });
+      },
+      '/payroll/monthly/': () =>
+        json({
+          count: 1,
+          employees: 1,
+          results: [{ ...row, inputs: { ...inputs, method: 'cash' }, reviewed: true }],
+          next: null,
+          previous: null,
+          approved: false,
+          reviewed: 1,
+          own_reviews: 0,
+          version: 1,
+          totals,
+          paid: '0',
+        }),
+    },
+    '/payroll/monthly',
+    { company: '1' },
+  );
+  const open = await screen.findByRole('button', { name: 'Aprobar mes' });
+  await waitFor(() => expect(open).toBeEnabled());
+  await user.click(open);
+  let dialog = within(screen.getByRole('dialog'));
+  expect(dialog.queryByText('La aprobación no se puede deshacer.')).not.toBeInTheDocument();
+  await user.click(dialog.getByRole('button', { name: 'Empezar' }));
+  dialog = within(screen.getByRole('dialog'));
+  await user.type(dialog.getByLabelText('Tu contraseña'), 'secreta');
+  await user.click(dialog.getByRole('button', { name: 'Continuar' }));
+  await user.type(await dialog.findByLabelText('Código de 6 cifras'), '123456');
+  await user.click(dialog.getByRole('button', { name: 'Activar' }));
+  expect(await dialog.findByText('AAAA-BBBB-CCCC-DDDD')).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: 'Ya los he guardado' }));
+  expect(await screen.findByText('La aprobación no se puede deshacer.')).toBeVisible();
+});
+
+it('«Pagar a todos» paga de una vez los saldos pendientes del mes', async () => {
+  const user = userEvent.setup();
+  const sent: Record<string, unknown>[] = [];
+  let months: (string | null)[] = [];
+  const inputs = { ...Object.fromEntries(fields.map((k) => [k, '0'])), method: 'cash' };
+  const change = {
+    field: 'account',
+    before: 'Banco A · 1',
+    after: 'Banco A · 9',
+    author: 'rrhh@ejemplo.test',
+    at: '2026-07-20T10:00:00Z',
+  };
+  const pending = [
+    { id: 1, name: 'Ana', code: 'EM1', method: 'cash', due: '100000', changes: [change] },
+    { id: 2, name: 'Bea', code: 'EM2', method: 'transfer', due: '250000', changes: [change] },
+    { id: 3, name: 'Caro', code: 'EM3', method: 'transfer', due: '50000', changes: [] },
+  ];
+  renderApp(
+    {
+      '/auth/refresh/': () => json({ access: 'R1' }),
+      '/me/': () => json(meFor('1')),
+      '/payroll/monthly/': () =>
+        json({
+          ...page({ ...row, inputs, reviewed: true }),
+          reviewed: 1,
+          approved: true,
+          paid: '0',
+        }),
+      '/payroll/monthly/pending/': (req) => {
+        months = [...months, new URL(req.url, 'http://x').searchParams.get('month')];
+        return json({ count: 3, total: '400000', fingerprint: 'f1', results: pending });
+      },
+      '/payroll/monthly/pay-all/': (req) => {
+        sent.push(JSON.parse(req.body ?? 'null') as Record<string, unknown>);
+        // La primera vez, alguien ha pagado mientras tanto: no se paga nada y se dice.
+        return sent.length === 1
+          ? json({ detail: 'Los pendientes han cambiado.', code: 'version_conflict' }, 409)
+          : json({ count: 3 });
+      },
+    },
+    '/payroll/monthly',
+    { company: '1' },
+  );
+  await user.click(await screen.findByRole('button', { name: 'Pagar a todos' }));
+  const dialog = within(screen.getByRole('dialog'));
+  expect(await dialog.findByText('3 empleados pendientes')).toBeVisible();
+  for (const { name } of pending) expect(dialog.getByText(name)).toBeVisible();
+  // Solo se avisa del cambio de cuenta de quien cobra por transferencia (D-281).
+  expect(dialog.getByText(/La cuenta de Bea cambió/)).toBeVisible();
+  expect(dialog.queryByText(/La cuenta de Ana cambió/)).toBeNull();
+  // Fecha y una referencia por forma de pago; ningún importe editable.
+  expect(dialog.getAllByRole('textbox')).toHaveLength(3);
+  const save = dialog.getByRole('button', { name: 'Registrar pagos' });
+  await user.type(dialog.getByLabelText('Referencia bancaria'), 'TR-1');
+  expect(save).toBeDisabled();
+  await user.type(dialog.getByLabelText('N.º de comprobante de caja'), 'CAJA-1');
+  await user.click(save);
+  expect(await dialog.findByRole('alert')).toBeVisible();
+  // Se vuelve a pedir quién queda antes de poder repetir.
+  await waitFor(() => expect(months.length).toBeGreaterThan(1));
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  expect(await screen.findByText('Pago registrado')).toBeVisible();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(new Set(months).size).toBe(1);
+  expect(sent[1]).toMatchObject({
+    month: months[0],
+    references: { cash: 'CAJA-1', transfer: 'TR-1' },
+    count: 3,
+    total: '400000',
+    fingerprint: 'f1',
+  });
 });
 
 it.each(['admin', 'hr'])('historial y permisos de reversión para %s', async (role) => {
@@ -247,8 +369,12 @@ it.each(['admin', 'hr'])('historial y permisos de reversión para %s', async (ro
     '/payroll/monthly',
     { company: '1' },
   );
+  // Con todo pagado se dice en el mes; al revertir un pago, deja de decirse.
+  expect((await screen.findAllByText('Mes pagado')).length).toBe(2);
+  expect(screen.queryByText(/Selecciona nóminas con la misma forma/)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Pagar a todos' })).toBeNull();
   await user.click(await screen.findByRole('button', { name: 'Pagado' }));
-  const dialog = within(screen.getByRole('dialog'));
+  let dialog = within(screen.getByRole('dialog'));
   await dialog.findByText(/CAJA-44/);
   const action = () => dialog.queryByRole('button', { name: /Revertir pago/ });
   if (role === 'hr') {
@@ -256,15 +382,19 @@ it.each(['admin', 'hr'])('historial y permisos de reversión para %s', async (ro
     return;
   }
   await user.click(dialog.getByRole('button', { name: /Revertir pago/ }));
+  dialog = within(screen.getByRole('dialog'));
   const confirm = dialog.getByRole('button', { name: 'Confirmar reversión' });
   expect(confirm).toBeDisabled();
   await user.type(dialog.getByLabelText('Motivo de la reversión'), 'Entrega duplicada');
   await user.click(confirm);
+  await screen.findByText('Reversión registrada. Se ha actualizado el saldo.');
+  dialog = within(screen.getByRole('dialog'));
   expect(await dialog.findByText('Entrega duplicada')).toBeVisible();
   expect(action()).toBeNull();
   expect(calls).toBe(1);
   await user.keyboard('{Escape}');
   expect(await screen.findByRole('button', { name: 'Pendiente' })).toBeVisible();
+  expect(screen.queryByText('Mes pagado')).toBeNull();
 });
 
 it('permite aplazar una cuota sin duplicar las demás deducciones', async () => {
@@ -613,7 +743,11 @@ const confirmable = () => {
 
 it.each([
   ['Recalcular', 'generate', { month: expect.stringMatching(/-01$/) as string }],
-  ['Aprobar mes', 'approve', { month: expect.stringMatching(/-01$/) as string, version: 1 }],
+  [
+    'Aprobar mes',
+    'approve',
+    { month: expect.stringMatching(/-01$/) as string, version: 1, code: '123456' },
+  ],
 ])('«%s» explica qué se confirma y no envía nada hasta confirmar', async (name, path, body) => {
   const user = userEvent.setup();
   const sent: unknown[] = [];
@@ -623,7 +757,9 @@ it.each([
       '/me/': () => json(meFor('1')),
       '/payroll/monthly/': () => json({ ...confirmable(), version: 1 }),
       [`/payroll/monthly/${path}/`]: (req) => {
-        sent.push(JSON.parse(req.body ?? 'null'));
+        const data = JSON.parse(req.body ?? 'null') as { code?: string };
+        if (data.code === '000000') return json({ detail: 'No', code: 'invalid_code' }, 400);
+        sent.push(data);
         return json({ changed: 0 });
       },
     },
@@ -644,8 +780,20 @@ it.each([
   expect(sent).toEqual([]);
   await user.click(open);
   dialog = within(screen.getByRole('dialog'));
+  if (path === 'approve') {
+    await user.click(dialog.getByRole('button', { name }));
+    expect(dialog.getByText('Escribe el código.')).toBeVisible();
+    // Un código erróneo no cierra el cuadro ni aprueba (D-299).
+    await user.type(dialog.getByLabelText('Código de 6 cifras'), '000000');
+    await user.click(dialog.getByRole('button', { name }));
+    expect(await dialog.findByText(/El código no es válido/)).toBeVisible();
+    expect(sent).toEqual([]);
+    await user.clear(dialog.getByLabelText('Código de 6 cifras'));
+    await user.type(dialog.getByLabelText('Código de 6 cifras'), '123456');
+  }
   await user.click(dialog.getByRole('button', { name }));
   await waitFor(() => expect(sent).toEqual([body]));
+  expect(await screen.findByText('Cambios guardados')).toBeVisible();
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 

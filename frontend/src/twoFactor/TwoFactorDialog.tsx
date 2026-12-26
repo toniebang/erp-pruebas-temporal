@@ -35,13 +35,20 @@ type View =
 const FEW_CODES = 3;
 
 /** Verificación en dos pasos propia: activarla, cambiar de móvil, códigos y dispositivos. */
-export function TwoFactorDialog({ onClose }: { onClose: () => void }) {
+export function TwoFactorDialog({
+  onClose,
+  onActivated,
+}: {
+  onClose: () => void;
+  /** Se abre solo para activarla: empieza por ahí y avisa al terminar, sin el resumen. */
+  onActivated?: () => void;
+}) {
   const { t } = useTranslation();
   const { client } = useServices();
   const { reconcile } = useAuth();
   const { company } = useCurrentUser();
   const action = useAction();
-  const [view, setView] = useState<View>({ kind: 'summary' });
+  const [view, setView] = useState<View>({ kind: onActivated ? 'setup' : 'summary' });
   const [message, setMessage] = useState<string | null>(null);
   const query = useQuery({
     queryKey: queryKeys.twoFactor(company.id),
@@ -116,7 +123,7 @@ export function TwoFactorDialog({ onClose }: { onClose: () => void }) {
           enabled={query.data?.enabled ?? false}
           action={action}
           onActivated={(codes) => show({ kind: 'codes', codes })}
-          onCancel={backToSummary}
+          onCancel={onActivated ? onClose : backToSummary}
         />
       )}
       {view.kind === 'renew' && (
@@ -147,7 +154,15 @@ export function TwoFactorDialog({ onClose }: { onClose: () => void }) {
           onCancel={backToSummary}
         />
       )}
-      {view.kind === 'codes' && <RecoveryCodes codes={view.codes} onSaved={() => changed(null)} />}
+      {view.kind === 'codes' && (
+        <RecoveryCodes
+          codes={view.codes}
+          onSaved={() => {
+            changed(null);
+            onActivated?.();
+          }}
+        />
+      )}
     </Dialog>
   );
 }

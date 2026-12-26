@@ -1,5 +1,9 @@
+import hashlib
+import json
+from decimal import Decimal
+
 from django.db import transaction
-from django.db.models import Count, Max, Q, Sum
+from django.db.models import Count, F, Max, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import serializers
@@ -11,7 +15,7 @@ from apps.core.models import AuditAction, Company, Role
 from apps.core.permissions import require_company_role
 from apps.core.text import no_control_chars
 
-from . import monthly
+from . import monthly, review_notices
 from .models import PayrollApproval, SalaryPayment, SalaryPaymentReversal
 
 
@@ -34,6 +38,28 @@ class PaymentInput(StrictFieldsMixin, serializers.Serializer):
             raise serializers.ValidationError("Comprueba el período y la fecha de pago.")
         if len({line["id"] for line in data["lines"]}) != len(data["lines"]):
             raise serializers.ValidationError("Hay nóminas repetidas.")
+        return data
+
+
+class References(StrictFieldsMixin, serializers.Serializer):
+    cash = serializers.CharField(max_length=80, validators=[no_control_chars], required=False)
+    transfer = serializers.CharField(max_length=80, validators=[no_control_chars], required=False)
+
+
+class PayAllInput(StrictFieldsMixin, serializers.Serializer):
+    """``fingerprint``, ``count`` y ``total``: lo visto en ``pending``. Si ya no es igual, 409."""
+
+    month = serializers.DateField()
+    date = serializers.DateField()
+    references = References()
+    request_key = serializers.RegexField(r"^[0-9a-f]{32}$")
+    count = JSONIntegerField(min_value=1, max_value=MAX_ID)
+    total = serializers.DecimalField(max_digits=20, decimal_places=0, min_value=1)
+    fingerprint = serializers.RegexField(r"^[0-9a-f]{64}$")
+
+    def validate(self, data):
+        if data["month"].day != 1 or not data["month"] <= data["date"] <= timezone.localdate():
+            raise serializers.ValidationError("Comprueba el período y la fecha de pago.")
         return data
 
 
@@ -130,32 +156,119 @@ def register(user, month, date, method, reference, request_key, lines):
         raise serializers.ValidationError("Selecciona recibos vigentes del mes aprobado.")
     if SalaryPayment.objects.filter(payslip_id__in=expected, reference__iexact=reference).exists():
         raise serializers.ValidationError("Ya existe esa referencia para una nómina seleccionada.")
-    records = []
+    amounts = []
     for row in rows:
         line = expected[row.pk]
         if line["version"] != row.payment_version:
             monthly.conflict(row.payment_version)
-        if row.inputs["method"] != method or (row.last_payment and row.last_payment > date):
+        if row.inputs["method"] != method:
             raise serializers.ValidationError("Comprueba la forma y la fecha del pago.")
         if line["amount"] > row.net - row.paid:
             raise serializers.ValidationError("El importe supera el saldo pendiente.")
-        records.append(
-            SalaryPayment(
-                company_id=approval.company_id,
-                payslip=row,
-                date=date,
-                amount=line["amount"],
-                reference=reference,
-                request_key=request_key,
-                created_by=user,
-                author=user.email,
-            )
+        amounts.append((row, line["amount"]))
+    return _record(user, approval, date, {method: reference}, request_key, amounts)
+
+
+def _record(user, approval, date, references, request_key, amounts):
+    """Guarda un pago por recibo, con la referencia de su forma de pago, y lo audita."""
+    if any(row.last_payment and row.last_payment > date for row, _ in amounts):
+        raise serializers.ValidationError("Comprueba la forma y la fecha del pago.")
+    records = [
+        SalaryPayment(
+            company_id=approval.company_id,
+            payslip=row,
+            date=date,
+            amount=amount,
+            reference=references[row.inputs["method"]],
+            request_key=request_key,
+            created_by=user,
+            author=user.email,
         )
-    SalaryPayment.objects.bulk_create(records)
+        for row, amount in amounts
+    ]
+    SalaryPayment.objects.bulk_create(records, batch_size=250)
     audit.record(
         user=user,
         obj=approval,
         action=AuditAction.UPDATE,
-        changes={"salary_payments": [p.pk for p in records], "month": str(month)},
+        changes={"salary_payments": [p.pk for p in records], "month": str(approval.month)},
     )
     return len(records)
+
+
+def pending(month):
+    """Recibos del mes aprobado con saldo por pagar, enteros o a medias, por nombre."""
+    approval = get_object_or_404(PayrollApproval.objects.all(), month=month)
+    rows = balances(month).filter(reviewed=True, pk__lte=approval.version, net__gt=F("paid"))
+    rows = review_notices.attach_approved(list(rows.order_by("source__name", "id")))
+    for row in rows:
+        # Solo importa a quien cobra por transferencia.
+        if row.inputs["method"] != "transfer":
+            row.changes = []
+    return approval, rows
+
+
+def fingerprint(rows):
+    """Huella de lo que se revisa: quién, cuánto, sus pagos y los avisos de su cuenta."""
+    seen = [
+        [row.pk, row.payment_version, str(row.net - row.paid), row.inputs["method"], row.changes]
+        for row in rows
+    ]
+    return hashlib.sha256(json.dumps(seen, default=str, sort_keys=True).encode()).hexdigest()
+
+
+def pending_output(month):
+    """Lo que se revisa antes de «Pagar a todos», con las cuentas cambiadas (D-281)."""
+    rows = pending(month)[1]
+    return {
+        "count": len(rows),
+        "total": str(sum((row.net - row.paid for row in rows), Decimal(0))),
+        "fingerprint": fingerprint(rows),
+        "results": [
+            {
+                "id": row.pk,
+                "name": row.source.get("name", ""),
+                "code": row.source.get("code", ""),
+                "method": row.inputs["method"],
+                "due": str(row.net - row.paid),
+                "changes": row.changes,
+            }
+            for row in rows
+        ],
+    }
+
+
+@transaction.atomic
+def pay_all(user, month, date, references, request_key, count, total, **seen):
+    """Paga el saldo de todas las nóminas pendientes del mes en una sola operación."""
+    lock_company(user)
+    previous = list(SalaryPayment.objects.filter(request_key=request_key).select_related("payslip"))
+    if previous:
+        if (
+            len(previous) == count
+            and sum(p.amount for p in previous) == total
+            and all(
+                p.created_by_id == user.pk
+                and p.date == date
+                and p.payslip.month == month
+                and p.reference == references.get(p.payslip.inputs["method"])
+                for p in previous
+            )
+        ):
+            return count
+        raise serializers.ValidationError("Esta operación ya se ha registrado.")
+    approval, rows = pending(month)
+    amounts = [(row, row.net - row.paid) for row in rows]
+    # El número y el total no bastan: podrían coincidir con otras personas.
+    same = len(rows) == count and sum(amount for _, amount in amounts) == total
+    if not same or fingerprint(rows) != seen["fingerprint"]:
+        monthly.conflict(approval.version)
+    if set(references) != {row.inputs["method"] for row in rows}:
+        raise serializers.ValidationError("Indica una referencia por cada forma de pago.")
+    used = Q()
+    for method, reference in references.items():
+        ids = [row.pk for row in rows if row.inputs["method"] == method]
+        used |= Q(payslip_id__in=ids, reference__iexact=reference)
+    if SalaryPayment.objects.filter(used).exists():
+        raise serializers.ValidationError("Ya existe esa referencia para una nómina seleccionada.")
+    return _record(user, approval, date, references, request_key, amounts)

@@ -17,7 +17,7 @@ from apps.payroll.monthly import (
     worked_days,
 )
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("any_code")]
 D = datetime.date
 EMPLOYEES = "/api/payroll/employees/"
 INC = "/api/payroll/incidents/"
@@ -125,7 +125,9 @@ def _review(api, slip, **extra):
 
 def _approve(api, row):
     response = api.approver.post(
-        MONTHLY + "approve/", dict(month=row["month"], version=row["id"]), format="json"
+        MONTHLY + "approve/",
+        dict(month=row["month"], version=row["id"], code="123456"),
+        format="json",
     )
     assert response.status_code == 204, response.data
 
@@ -341,7 +343,9 @@ def test_settings_changed_after_calculating_block_approval_until_recalculated(
     )
     assert api.post(SETTINGS, change, format="json").status_code == 201
     stale = api.post(
-        MONTHLY + "approve/", dict(month="2026-03-01", version=reviewed["id"]), format="json"
+        MONTHLY + "approve/",
+        dict(month="2026-03-01", version=reviewed["id"], code="123456"),
+        format="json",
     )
     assert stale.status_code == 409
     assert stale.json()["code"] == "version_conflict"
@@ -454,7 +458,9 @@ def test_next_month_calculated_before_the_exclusion_must_be_recalculated(
     revision = march["source"]["overtime"][0][0]
     _approve(api, _review(api, march, excluded_overtime=[revision]))
     stale = api.post(
-        MONTHLY + "approve/", dict(month="2026-04-01", version=early_april["id"]), format="json"
+        MONTHLY + "approve/",
+        dict(month="2026-04-01", version=early_april["id"], code="123456"),
+        format="json",
     )
     assert stale.status_code == 409
     april = _slip(api, "2026-04-01")

@@ -109,7 +109,9 @@ def ordered_directory(rows, ordering, language, states):
 class PayrollViewSet(CompanyScopedMixin, WriteThrottleMixin, viewsets.GenericViewSet):
     lookup_value_regex = "[1-9][0-9]{0,17}"
 
-    admin_actions = frozenset({"approve", "access", "delegate", "pay", "reverse_payment"})
+    admin_actions = frozenset(
+        {"approve", "access", "delegate", "pay", "pay_all", "pending", "reverse_payment"}
+    )
 
     def get_action_roles(self, request):
         roles = super().get_action_roles(request)
@@ -134,6 +136,7 @@ class PayrollViewSet(CompanyScopedMixin, WriteThrottleMixin, viewsets.GenericVie
             "receipt",
             "access",
             "payments",
+            "pending",
             "voucher",
             "retrieve",
             "download_document",

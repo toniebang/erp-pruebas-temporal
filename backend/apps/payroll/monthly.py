@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import serializers
 
-from apps.core import audit
+from apps.core import audit, two_factor
 from apps.core.exceptions import ConflictError, DomainError
 from apps.core.models import AuditAction, Company, Role
 from apps.core.permissions import require_company_role
@@ -497,9 +497,12 @@ def review(user, pk, inputs):
 
 
 @transaction.atomic
-def approve(user, month, expected):
+def approve(user, month, expected, code) -> dict | None:
+    """Aprueba el mes con el código de la verificación en dos pasos (D-299). Se comprueba al
+    final, para no gastarlo si hay otro problema. Un código erróneo no aprueba nada y su
+    error se devuelve, no se lanza: así el fallo queda contado (``two_factor.require_code``)."""
     company = writable(user, month)
-    require_company_role(user, (Role.ADMIN,))
+    member = require_company_role(user, (Role.ADMIN,))
     v = version(month)
     if expected != v:
         conflict(v)
@@ -514,6 +517,9 @@ def approve(user, month, expected):
             "Has revisado nóminas de este mes. Debe aprobarlo otro administrador.",
             code="self_approval",
         )
+    _, error = two_factor.require_code(member, code, user=user)
+    if error is not None:
+        return error
     approval = PayrollApproval.objects.create(month=month, created_by=user, version=v)
     today = timezone.localdate()
     movements = []
@@ -540,6 +546,7 @@ def approve(user, month, expected):
         action=AuditAction.CREATE,
         changes={"month": str(month), "count": len(rows), "loan_installments": len(movements)},
     )
+    return None
 
 
 def summary(rows):

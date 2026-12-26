@@ -10,7 +10,7 @@ from apps.core.models import Membership, Role
 from apps.core.tenancy import company_context
 from apps.payroll.models import VacationMovement
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("any_code")]
 ACTIVITY = "/api/dashboard/activity/"
 EMPLOYEES = "/api/payroll/employees/"
 INC = "/api/payroll/incidents/"
@@ -90,7 +90,7 @@ def test_payroll_changes_of_others_appear_with_code_or_month(
     body = dict(extra="0", exempt="0", absence_cost="0", tax="0", other="0", method="cash")
     assert hr.post(f"{MONTHLY}{slip['id']}/review/", body, format="json").status_code == 200
     version = hr.get(MONTHLY, {"month": "2026-03-01"}).json()["version"]
-    approve = dict(month="2026-03-01", version=version)
+    approve = dict(month="2026-03-01", version=version, code="123456")
     assert other_admin.post(MONTHLY + "approve/", approve, format="json").status_code == 204
     api = client_for(admin_a, company_a)
     items = _activity(api)

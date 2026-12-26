@@ -22,8 +22,6 @@ from .tenancy import company_context
 from .text import no_control_chars
 from .throttling import CompanyReadThrottle
 
-INVALID_CODE = {"detail": "El código no es válido o ya se ha usado.", "code": "invalid_code"}
-
 
 class CodeInput(StrictFieldsMixin, serializers.Serializer):
     code = serializers.CharField(max_length=40, validators=[no_control_chars])
@@ -71,7 +69,7 @@ class LoginVerifyView(APIView):
         with company_context(company):
             valid = two_factor.check_code(row, data["code"], user=membership.user)
         if not valid:
-            raise AuthenticationFailed(INVALID_CODE)
+            raise AuthenticationFailed(two_factor.INVALID_CODE)
         session = LoginSerializer.open_session(membership.user, company)
         response = Response({"access": session["access"]})
         set_refresh_cookie(response, session["refresh"])
@@ -101,19 +99,10 @@ class TwoFactorBaseView(CompanyScopedMixin, APIView):
     def require_code(self, code) -> tuple:
         """``(fila bloqueada, None)`` o ``(None, respuesta de error)``. El error se devuelve,
         no se lanza: así se confirma el contador de fallos."""
-        row = two_factor.locked_row(self.request.membership)
-        if row is None:
-            return None, Response(
-                {
-                    "detail": "No tienes activada la verificación en dos pasos.",
-                    "code": "two_factor_not_enabled",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        if wait := two_factor.lock_seconds(row, code):
-            raise Throttled(wait=wait)
-        if not two_factor.check_code(row, code, user=self.request.user):
-            return None, Response(INVALID_CODE, status=status.HTTP_400_BAD_REQUEST)
+        request = self.request
+        row, error = two_factor.require_code(request.membership, code, user=request.user)
+        if error is not None:
+            return None, Response(error, status=status.HTTP_400_BAD_REQUEST)
         return row, None
 
     def code_input(self, request) -> str:
@@ -158,7 +147,7 @@ class TwoFactorConfirmView(TwoFactorBaseView):
     def post(self, request):
         codes = two_factor.confirm_setup(request.membership, self.code_input(request))
         if codes is None:
-            return Response(INVALID_CODE, status=status.HTTP_400_BAD_REQUEST)
+            return Response(two_factor.INVALID_CODE, status=status.HTTP_400_BAD_REQUEST)
         return Response({"recovery_codes": codes})
 
 

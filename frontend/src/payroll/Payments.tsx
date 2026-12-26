@@ -18,6 +18,7 @@ import { QueryBoundary } from '../components/QueryBoundary';
 import { Table, type TableColumn } from '../components/Table';
 import { useBusinessToday } from '../format/useBusinessToday';
 import { useFormat } from '../format/useFormat';
+import { PayAllDialog } from './PayAllDialog';
 import { SlipChanges } from './SlipChanges';
 import styles from './Employees.module.css';
 
@@ -25,7 +26,7 @@ import { asLanguage } from '../i18n/languages';
 import { download, paymentHistory, postPayroll, type Slip } from '../api/monthly';
 import { DateField } from '../components/DateField';
 import { newIdempotencyKey } from '../parties/partyForm';
-import { compareDecimals, subtractDecimals, sumDecimals } from '../format/decimalMath';
+import { subtractDecimals, sumDecimals } from '../format/decimalMath';
 import { isValidIsoDate } from '../format/today';
 
 function due(row: Slip) {
@@ -44,13 +45,16 @@ type Props = {
   rows: Slip[];
   batch: Slip[];
   setBatch: (rows: Slip[]) => void;
+  /** Todo el mes está pagado: no queda nada que seleccionar. */
+  settled: boolean;
 };
-export function Payments({ month, period, columns, rows, batch, setBatch }: Props) {
+export function Payments({ month, period, columns, rows, batch, setBatch, settled }: Props) {
   const { t } = useTranslation();
   const admin = useCompany().role === 'admin';
   const fmt = useFormat();
   const [history, show] = useState<Slip>();
   const [pay, open] = useState<Slip[]>();
+  const [all, payAll] = useState(false);
   const [saved, success] = useState(false);
   const list = columns.filter((c) => c.key !== 'reviewed' && c.key !== 'pdf');
   if (admin)
@@ -128,7 +132,7 @@ export function Payments({ month, period, columns, rows, batch, setBatch }: Prop
   });
   return (
     <>
-      {admin && (
+      {admin && !settled && (
         <div className={ui.batch}>
           {batch.length ? (
             <>
@@ -153,6 +157,16 @@ export function Payments({ month, period, columns, rows, batch, setBatch }: Prop
             <>
               <Icon name="closing" size={16} />
               <small>{t('salaryPayments.hint')}</small>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  success(false);
+                  payAll(true);
+                }}
+              >
+                <Icon name="wallet" size={16} />
+                {t('salaryPayments.payAll')}
+              </Button>
             </>
           )}
         </div>
@@ -173,6 +187,17 @@ export function Payments({ month, period, columns, rows, batch, setBatch }: Prop
           onReversed={() => {
             success(false);
             setBatch([]);
+          }}
+        />
+      )}
+      {admin && all && (
+        <PayAllDialog
+          month={month}
+          period={period}
+          close={() => payAll(false)}
+          done={() => {
+            payAll(false);
+            success(true);
           }}
         />
       )}
@@ -212,25 +237,13 @@ function PaymentForm({
   const [date, setDate] = useState(today);
   const [reference, setReference] = useState('');
   const [key] = useState(newIdempotencyKey);
-  const [amounts, setAmounts] = useState<Record<string, string>>(() =>
-    Object.fromEntries(rows.map((r) => [r.id, due(r)])),
-  );
-  const [confirm, review] = useState(false);
   const { client } = useServices();
   const company = useCompany();
   const cache = useQueryClient();
   const method = rows[0]?.inputs.method;
   // En un mes aprobado el servidor solo informa de cuentas cambiadas después (D-281).
   const changed = method === 'cash' ? [] : rows.filter((r) => r.changes.length > 0);
-  const valid = (r: Slip) =>
-    /^[1-9][0-9]{0,19}$/.test(amounts[r.id] ?? '') &&
-    compareDecimals(amounts[r.id] ?? '0', due(r)) <= 0;
-  const ready =
-    rows.every(valid) &&
-    isValidIsoDate(date) &&
-    date >= month &&
-    date <= today &&
-    !!reference.trim();
+  const ready = isValidIsoDate(date) && date >= month && date <= today && !!reference.trim();
   const queryKey = ['payroll', company.id, 'monthly'];
   const save = useMutation({
     mutationKey: queryKey,
@@ -246,7 +259,7 @@ function PaymentForm({
         lines: rows.map((r) => ({
           id: Number(r.id),
           version: r.paymentVersion,
-          amount: amounts[r.id],
+          amount: due(r),
         })),
       }),
     onSuccess: async () => {
@@ -263,8 +276,6 @@ function PaymentForm({
       className={ui.dialog}
       title={t(rows.length > 1 ? 'salaryPayments.batch' : 'salaryPayments.record') + ' · ' + period}
       busy={save.isPending}
-      // El paso de confirmación quita los campos: el cuadro no puede compararlos.
-      dirty={reference !== '' || rows.some((r) => amounts[r.id] !== due(r))}
       onClose={close}
       wide
     >
@@ -272,100 +283,59 @@ function PaymentForm({
         className={styles.form}
         onSubmit={(e) => {
           e.preventDefault();
-          if (!ready || save.isPending) return;
-          if (!confirm) review(true);
-          else save.mutate();
+          if (ready && !save.isPending) save.mutate();
         }}
       >
         <div className={ui.paymentTotal}>
           <Method method={method ?? ''} />
-          {rows.every(valid) && (
-            <span>
-              {t('salaryPayments.total')}
-              <strong>
-                {fmt.amount(sumDecimals(Object.values(amounts)))} {'XAF'}
-              </strong>
-            </span>
-          )}
-        </div>
-        {confirm ? (
-          <>
-            <Notice variant="warning">{t('salaryPayments.warning')}</Notice>
+          <span>
+            {t('salaryPayments.total')}
             <strong>
-              {fmt.date(date)} · {reference}
+              {fmt.amount(sumDecimals(rows.map(due)))} {'XAF'}
             </strong>
-          </>
-        ) : (
-          <div className={styles.grid}>
-            <DateField
-              label={t('salaryPayments.date')}
-              min={month}
-              max={today}
-              value={date}
-              onChange={setDate}
-            />
-            <Field
-              required
-              maxLength={80}
-              label={t(method === 'cash' ? 'salaryPayments.cash' : 'salaryPayments.transfer')}
-              value={reference}
-              onChange={(e) => setReference(e.target.value)}
-            />
-          </div>
-        )}
+          </span>
+        </div>
+        <div className={styles.grid}>
+          <DateField
+            label={t('salaryPayments.date')}
+            min={month}
+            max={today}
+            value={date}
+            onChange={setDate}
+          />
+          <Field
+            required
+            maxLength={80}
+            label={t(method === 'cash' ? 'salaryPayments.cash' : 'salaryPayments.transfer')}
+            value={reference}
+            onChange={(e) => setReference(e.target.value)}
+          />
+        </div>
         {changed.map((r) => (
           <Notice key={r.id} variant="warning">
             <strong>{t('salaryPayments.accountChanged', { name: r.name })}</strong>
             <SlipChanges changes={r.changes} />
           </Notice>
         ))}
+        {/* El importe es el saldo pendiente y no se edita: solo se revisa. */}
         {rows.map((r) => (
           <div key={r.id} className={ui.recipient}>
             <div>
-              <strong>
-                {r.name} · {r.code}
-              </strong>
-              <p>
-                {t('salaryPayments.due')} · {fmt.amount(due(r))} {'XAF'}
-              </p>
+              <strong>{r.name}</strong>
+              <p>{r.code}</p>
             </div>
-            {confirm ? (
-              <strong>
-                {fmt.amount(amounts[r.id] ?? '0')} {'XAF'}
-              </strong>
-            ) : (
-              <Field
-                label={t('salaryPayments.amount') + ' · ' + r.code}
-                required
-                inputMode="numeric"
-                maxLength={20}
-                value={amounts[r.id] ?? ''}
-                suffix="XAF"
-                onChange={(e) => setAmounts({ ...amounts, [r.id]: e.target.value })}
-              />
-            )}
+            <strong>
+              {fmt.amount(due(r))} {'XAF'}
+            </strong>
           </div>
         ))}
-        {!confirm && <small>{t('salaryPayments.check')}</small>}
+        <Notice variant="warning">{t('salaryPayments.warning')}</Notice>
         {save.isError && <ApiErrorNotice error={save.error} omitFieldErrors={false} />}
         <DialogActions>
-          {confirm ? (
-            // Vuelve a los campos, con lo escrito: no se pierde nada.
-            <Button
-              disabled={save.isPending}
-              onClick={() => {
-                review(false);
-                save.reset();
-              }}
-            >
-              {t('common.cancel')}
-            </Button>
-          ) : (
-            <DialogCancel onClick={close}>{t('common.cancel')}</DialogCancel>
-          )}
+          <DialogCancel onClick={close}>{t('common.cancel')}</DialogCancel>
           <Button type="submit" variant="primary" disabled={!ready || save.isPending}>
             <Icon name="check" size={16} />
-            {t(confirm ? 'salaryPayments.confirm' : 'salaryPayments.record')}
+            {t('salaryPayments.record')}
           </Button>
         </DialogActions>
       </form>

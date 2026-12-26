@@ -11,7 +11,7 @@ from apps.payroll.models import MAX_DOCUMENTS, EmployeeDocument, EmployeeProfile
 
 from .invoicing.test_attachments import pdf, picture
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("any_code")]
 EMPLOYEES = "/api/payroll/employees/"
 MONTHLY = "/api/payroll/monthly/"
 EMPLOYEE = dict(
@@ -264,7 +264,7 @@ def approve(api, other, month):
     body = {**review, "method": "transfer"}
     assert api.post(f"{MONTHLY}{row['id']}/review/", body, format="json").status_code == 200
     version = api.get(MONTHLY, {"month": month}).json()["version"]
-    body = dict(month=month, version=version)
+    body = dict(month=month, version=version, code="123456")
     assert other.post(MONTHLY + "approve/", body, format="json").status_code == 204
 
 
@@ -316,7 +316,7 @@ def test_changing_the_account_after_the_review_blocks_the_approval(api, url, oth
     assert api.post(f"{MONTHLY}{row['id']}/review/", body, format="json").status_code == 200
     save(api, url, version, account_number="999")
     current = api.get(MONTHLY, {"month": month}).json()["version"]
-    body = dict(month=month, version=current)
+    body = dict(month=month, version=current, code="123456")
     assert other.post(MONTHLY + "approve/", body, format="json").status_code == 409
     generate(api, month)
     row = slip(api, month)

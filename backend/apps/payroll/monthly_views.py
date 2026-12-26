@@ -105,6 +105,7 @@ class Month(StrictFieldsMixin, serializers.Serializer):
 
 class Approval(Month):
     version = JSONIntegerField(min_value=1)
+    code = serializers.CharField(max_length=40, validators=[no_control_chars])
 
 
 class Listing(HistoryFilter):
@@ -132,6 +133,10 @@ class Review(StrictFieldsMixin, serializers.Serializer):
 
 class Language(StrictQueryParamsMixin, serializers.Serializer):
     lang = serializers.ChoiceField(choices=("es", "fr", "en"))
+
+
+class PendingFilter(StrictQueryParamsMixin, serializers.Serializer):
+    month = FirstDay()
 
 
 class Delegation(StrictFieldsMixin, serializers.Serializer):
@@ -162,12 +167,14 @@ class MonthlyViewSet(PayrollViewSet):
             "payments",
             "voucher",
             "pay",
+            "pay_all",
+            "pending",
         ),
         PAYROLL_ROLES,
     )
     action_roles.update(dict.fromkeys(PayrollViewSet.admin_actions, (Role.ADMIN,)))
     write_actions = frozenset(
-        {"generate", "review", "approve", "delegate", "pay", "reverse_payment"}
+        {"generate", "review", "approve", "delegate", "pay", "pay_all", "reverse_payment"}
     )
     serializer_class = Output
 
@@ -221,7 +228,9 @@ class MonthlyViewSet(PayrollViewSet):
     @action(detail=False, methods=["post"])
     def approve(self, request):
         data = body(request, Approval)
-        monthly.approve(request.user, data["month"], data["version"])
+        error = monthly.approve(request.user, data["month"], data["version"], data["code"])
+        if error is not None:
+            return Response(error, status=400)
         return Response(status=204)
 
     @action(detail=True, methods=["get"])
@@ -278,6 +287,18 @@ class MonthlyViewSet(PayrollViewSet):
     def pay(self, request):
         data = body(request, payments.PaymentInput)
         return Response({"count": payments.register(request.user, **data)})
+
+    @action(detail=False, methods=["get"])
+    def pending(self, request):
+        """Quién queda por cobrar en un mes aprobado, sin paginar: es lo que se va a pagar."""
+        params = PendingFilter(data=request.query_params)
+        params.is_valid(raise_exception=True)
+        return Response(payments.pending_output(params.validated_data["month"]))
+
+    @action(detail=False, methods=["post"], url_path="pay-all")
+    def pay_all(self, request):
+        data = body(request, payments.PayAllInput)
+        return Response({"count": payments.pay_all(request.user, **data)})
 
     @action(detail=True, methods=["get"])
     def payments(self, request, pk=None):

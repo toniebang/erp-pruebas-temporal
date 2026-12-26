@@ -72,6 +72,8 @@ const slips = loans.map((l, i) => ({
   reviewed: true,
 }));
 test('nómina y préstamos con datos simulados', async ({ page }, info) => {
+  // Recorre muchas pantallas con capturas: en Firefox roza el límite normal.
+  test.slow();
   await page.setViewportSize({ width: 1366, height: 820 });
   await page.addInitScript(() =>
     localStorage.setItem('ohadaerp.theme', localStorage.getItem('ohadaerp.theme') ?? 'dark'),
@@ -114,6 +116,26 @@ test('nómina y préstamos con datos simulados', async ({ page }, info) => {
       ]),
     }),
   );
+  await page.route('**/api/payroll/monthly/pending/**', (r) =>
+    r.fulfill({
+      json: {
+        count: 2,
+        total: '1100000',
+        fingerprint: 'f1',
+        results: [
+          { id: 2, name: 'Martín Mba', code: 'EM2', method: 'cash', due: '400000', changes: [] },
+          {
+            id: 3,
+            name: 'Lucía Obono',
+            code: 'EM3',
+            method: 'transfer',
+            due: '700000',
+            changes: [],
+          },
+        ],
+      },
+    }),
+  );
   const shot = async (name: string) => {
     await page.screenshot({ path: info.outputPath(name + '.png'), animations: 'disabled' });
   };
@@ -139,6 +161,10 @@ test('nómina y préstamos con datos simulados', async ({ page }, info) => {
   await page.getByRole('button', { name: /Registrar pago.*Martín/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await shot('payment');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Pagar a todos' }).click();
+  await expect(page.getByText('2 empleados pendientes')).toBeVisible();
+  await shot('pay-all');
   await page.keyboard.press('Escape');
   await page.evaluate(() => localStorage.setItem('ohadaerp.theme', 'light'));
   await page.goto('/payroll/advances?view=loans');

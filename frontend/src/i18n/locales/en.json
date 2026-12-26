@@ -2506,6 +2506,7 @@
       "reviewed": "Payslips already reviewed: {{reviewed}} of {{total}}."
     },
     "approveConfirm": {
+      "needsTwoFactor": "Approving a payroll month needs a code from your phone. Turn on two-step verification to continue.",
       "text": "You are about to approve the {{period}} payroll with these amounts:",
       "employees": "Employees",
       "locked": "Payslips are locked: they can no longer be recalculated or reviewed.",
@@ -2524,6 +2525,14 @@
     "reviewTitle": "Payroll for {{period}}"
   },
   "salaryPayments": {
+    "payAll": "Pay everyone",
+    "recordAll": "Record payments",
+    "nothingPending": "No payslips are left to pay this month.",
+    "payees": "Employees still to be paid",
+    "people_one": "{{count}} employee to pay",
+    "people_other": "{{count}} employees to pay",
+    "monthPaid": "Month paid",
+    "monthPaidText": "Nothing is left to pay for {{period}}.",
     "accountChanged": "{{name}}’s account changed after the payroll was approved. Check it before paying.",
     "title": "Payments",
     "paid": "Paid",
@@ -2538,9 +2547,7 @@
     "date": "Payment date",
     "cash": "Cash voucher number",
     "transfer": "Bank reference",
-    "amount": "Payment amount",
     "warning": "Confirm the money has been delivered. Recording does not send funds or post journal entries and cannot be edited.",
-    "confirm": "Confirm record",
     "pdf": "PDF voucher",
     "empty": "No payments recorded yet.",
     "success": "Payment recorded",
@@ -2548,7 +2555,6 @@
     "total": "Payment total",
     "all": "Payments for all months",
     "clear": "Clear selection",
-    "check": "Check the date, reference and amounts before confirming.",
     "reverse": "Reverse payment",
     "reason": "Reason for reversal",
     "confirmReverse": "Confirm reversal",

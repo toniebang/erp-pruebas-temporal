@@ -2506,6 +2506,7 @@
       "reviewed": "Bulletins déjà vérifiés : {{reviewed}} sur {{total}}."
     },
     "approveConfirm": {
+      "needsTwoFactor": "Approuver un mois de paie exige un code de votre téléphone. Activez la vérification en deux étapes pour continuer.",
       "text": "Vous allez approuver la paie de {{period}} avec ces montants :",
       "employees": "Employés",
       "locked": "Les bulletins sont verrouillés : ils ne peuvent plus être recalculés ni vérifiés.",
@@ -2524,6 +2525,14 @@
     "reviewTitle": "Paie · {{period}}"
   },
   "salaryPayments": {
+    "payAll": "Tout payer",
+    "recordAll": "Enregistrer les paiements",
+    "nothingPending": "Il ne reste aucune paie à régler pour ce mois.",
+    "payees": "Employés à payer",
+    "people_one": "{{count}} employé à payer",
+    "people_other": "{{count}} employés à payer",
+    "monthPaid": "Mois payé",
+    "monthPaidText": "Il ne reste rien à payer sur la paie de {{period}}.",
     "accountChanged": "Le compte de {{name}} a changé après l’approbation de la paie. Vérifiez-le avant de payer.",
     "title": "Paiements",
     "paid": "Payé",
@@ -2538,9 +2547,7 @@
     "date": "Date de paiement",
     "cash": "Nº de pièce de caisse",
     "transfer": "Référence bancaire",
-    "amount": "Montant du paiement",
     "warning": "Confirmez que la somme a été versée. Cet enregistrement ne transfère pas de fonds, ne crée aucune écriture et ne peut pas être modifié.",
-    "confirm": "Confirmer l’enregistrement",
     "pdf": "Justificatif PDF",
     "empty": "Aucun paiement enregistré.",
     "success": "Paiement enregistré",
@@ -2548,7 +2555,6 @@
     "total": "Total du paiement",
     "all": "Paiements de tous les mois",
     "clear": "Effacer la sélection",
-    "check": "Vérifiez la date, la référence et les montants avant de confirmer.",
     "reverse": "Annuler le paiement",
     "reason": "Motif de l’annulation",
     "confirmReverse": "Confirmer l’annulation",

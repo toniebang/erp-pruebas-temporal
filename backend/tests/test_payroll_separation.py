@@ -7,7 +7,7 @@ from apps.core.tenancy import company_context
 from apps.payroll.models import IncidentRevision, PayrollApproval, VacationMovement
 from apps.payroll.monthly import MANUAL
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("any_code")]
 EMPLOYEES = "/api/payroll/employees/"
 INC = "/api/payroll/incidents/"
 MONTHLY = "/api/payroll/monthly/"
@@ -75,7 +75,7 @@ def _review(client, slip):
 
 
 def _approve(client):
-    body = dict(MONTH, version=_slips(client)["version"])
+    body = dict(MONTH, version=_slips(client)["version"], code="123456")
     return client.post(MONTHLY + "approve/", body, format="json")
 
 

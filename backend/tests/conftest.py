@@ -380,6 +380,29 @@ def audit_rows(company_a, company_b):
     return row_a, row_b
 
 
+def enable_two_factor(user, company) -> str:
+    """Activa la verificación en dos pasos sin pasar por la API. Devuelve el secreto."""
+    from apps.core import two_factor
+    from apps.core.models import Membership, TwoFactor
+
+    secret = two_factor.new_secret()
+    TwoFactor.objects.create(
+        membership=Membership.objects.get(user=user, company=company),
+        secret=two_factor.encrypt(secret),
+        confirmed_at=two_factor.timezone.now(),
+    )
+    return secret
+
+
+@pytest.fixture
+def any_code(monkeypatch):
+    """Todo código vale, incluso sin la verificación en dos pasos activada: para pruebas de
+    nóminas que no tratan de ella (las suyas, en ``test_payroll_two_factor.py``)."""
+    from apps.core import two_factor
+
+    monkeypatch.setattr(two_factor, "require_code", lambda member, code, *, user: (None, None))
+
+
 @pytest.fixture
 def client_for():
     """Cliente autenticado como ``user``. Con ``company`` (empresa o Host), además, su

@@ -5,7 +5,7 @@ from apps.core.models import AuditLog, Membership, Role
 from apps.core.tenancy import company_context
 from apps.payroll.models import ContractRevision, Employee
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("any_code")]
 URL = "/api/payroll/employees/"
 DATA = dict(
     name="Prueba Uno",
@@ -437,7 +437,9 @@ def test_monthly_cash(client_for, admin_a, admin_b, company_a, company_b, make_u
     )
 
     def approve(client):
-        return client.post(MONTHLY + "approve/", dict(PERIOD, version=result["id"]), format="json")
+        return client.post(
+            MONTHLY + "approve/", dict(PERIOD, version=result["id"], code="123456"), format="json"
+        )
 
     assert approve(api).status_code == 409
     assert generate().json()["changed"] == 1
@@ -508,7 +510,7 @@ def test_salary_payments(method, client_for, admin_a, admin_b, company_a, compan
     assert pay(api).status_code == 404
     assert (
         api.post(
-            MONTHLY + "approve/", dict(PERIOD, version=max(reviews)), format="json"
+            MONTHLY + "approve/", dict(PERIOD, version=max(reviews), code="123456"), format="json"
         ).status_code
         == 204
     )
@@ -562,7 +564,12 @@ def test_salary_payments(method, client_for, admin_a, admin_b, company_a, compan
     assert payment["reversal"] is None
     assert hr.post(reverse, reason, format="json").status_code == 403
     assert other.post(reverse, reason, format="json").status_code == 404
-    for invalid in ({}, {"reason": "   "}, dict(reason, amount="10"), dict(reason, author="test")):
+    for invalid in (
+        {},
+        {"reason": "   "},
+        dict(reason, amount="10"),
+        dict(reason, author="test"),
+    ):
         assert api.post(reverse, invalid, format="json").status_code == 400
     response = api.post(reverse, reason, format="json")
     assert response.status_code == 201, response.data
@@ -643,7 +650,9 @@ def test_employee_loans(client_for, admin_a, second_admin_a, admin_b, company_a,
 
     def approve(row):
         return approver.post(
-            MONTHLY + "approve/", dict(month=row["month"], version=row["id"]), format="json"
+            MONTHLY + "approve/",
+            dict(month=row["month"], version=row["id"], code="123456"),
+            format="json",
         )
 
     assert generate("2025-01-01")["deductions"] == "0"

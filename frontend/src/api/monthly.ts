@@ -292,6 +292,32 @@ export async function download(
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
 
+/** Quién queda por cobrar en un mes aprobado: todo el mes, sin páginas. */
+export async function pendingPayments(client: ApiClient, month: string, signal: AbortSignal) {
+  const raw = await client.request(base + 'pending/?month=' + month, { signal });
+  if (!isRecord(raw) || !Array.isArray(raw['results']))
+    throw new ContractError('Pendientes inválidos');
+  const results = raw['results'].map((item: unknown) => {
+    if (!isRecord(item)) throw new ContractError('Pendiente inválido');
+    const method = requireMethod(item['method'], true);
+    if (method === '') throw new ContractError('Forma de pago inválida');
+    return {
+      id: positiveId(item, 'id'),
+      name: requireString(item, 'name'),
+      code: requireString(item, 'code'),
+      method,
+      due: requireDecimal(item, 'due'),
+      changes: parseChanges(item['changes']),
+    };
+  });
+  return {
+    count: requireInteger(raw, 'count'),
+    total: requireDecimal(raw, 'total'),
+    fingerprint: requireString(raw, 'fingerprint'),
+    results,
+  };
+}
+
 function parseReversal(raw: unknown) {
   if (raw === null) return null;
   if (!isRecord(raw)) throw new ContractError('Reversión inválida');

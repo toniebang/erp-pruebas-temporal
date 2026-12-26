@@ -29,6 +29,8 @@ import styles from './Employees.module.css';
 
 import { asLanguage } from '../i18n/languages';
 import { download, members, monthly, postPayroll, reviewBody, type Slip } from '../api/monthly';
+import { TwoFactorGate } from '../twoFactor/TwoFactorGate';
+import { ApproveDialog } from './ApproveDialog';
 import { Review } from './MonthlyReview';
 import { PayrollSettingsPanel } from './PayrollSettingsPanel';
 
@@ -61,6 +63,7 @@ function Register({ month, change }: { month: string; change: (m: string) => voi
   const [batch, setBatch] = useState<Slip[]>([]);
   const [selected, select] = useState<Slip>();
   const [confirm, setConfirm] = useState<number>();
+  const [approved, setApproved] = useState(false);
   const [recalc, setRecalc] = useState(false);
   const query = useQuery({
     queryKey: [...key, page, search],
@@ -80,7 +83,6 @@ function Register({ month, change }: { month: string; change: (m: string) => voi
       void cache.invalidateQueries({ queryKey: queryKeys.notices(company.id) });
       await cache.invalidateQueries({ queryKey: key });
       select(undefined);
-      setConfirm(undefined);
       setRecalc(false);
     },
   });
@@ -90,6 +92,10 @@ function Register({ month, change }: { month: string; change: (m: string) => voi
     gcTime: 0,
     retry: false,
   });
+  const settled =
+    query.data?.approved === true &&
+    query.data.totals.net !== '0' &&
+    subtractDecimals(query.data.totals.net, query.data.paid) === '0';
   const move = (step: number) => {
     const d = new Date(month + 'T00:00:00Z');
     d.setUTCMonth(d.getUTCMonth() + step);
@@ -243,7 +249,10 @@ function Register({ month, change }: { month: string; change: (m: string) => voi
           </div>
           {query.isSuccess &&
             (query.data.approved ? (
-              <Status state="paid" label={t('monthlyPayroll.approved')} />
+              <Status
+                state="paid"
+                label={t(settled ? 'salaryPayments.monthPaid' : 'monthlyPayroll.approved')}
+              />
             ) : (
               <div className={styles.actions}>
                 <Button
@@ -283,11 +292,13 @@ function Register({ month, change }: { month: string; change: (m: string) => voi
             ))}
         </div>
       </ListBar>
-      {save.isSuccess && <Notice variant="success">{t('monthlyPayroll.saved')}</Notice>}
+      {(save.isSuccess || approved) && (
+        <Notice variant="success">{t('monthlyPayroll.saved')}</Notice>
+      )}
       {admin && query.isSuccess && !query.data.approved && query.data.ownReviews > 0 && (
         <Notice>{t('monthlyPayroll.ownNotice', { count: query.data.ownReviews })}</Notice>
       )}
-      {!selected && !confirm && !recalc && error}
+      {!selected && !recalc && error}
       {pdf.isError && <ApiErrorNotice error={pdf.error} />}
       <QueryBoundary
         query={query}
@@ -337,8 +348,18 @@ function Register({ month, change }: { month: string; change: (m: string) => voi
                     </div>
                   )}
                 </div>
+                {settled && (
+                  <p className={ui.settled} role="status">
+                    <Icon name="confirmed" size={20} />
+                    <span>
+                      <strong>{t('salaryPayments.monthPaid')}</strong>{' '}
+                      {t('salaryPayments.monthPaidText', { period })}
+                    </span>
+                  </p>
+                )}
                 {data.approved ? (
                   <Payments
+                    settled={settled}
                     batch={batch}
                     setBatch={setBatch}
                     month={month}
@@ -421,51 +442,22 @@ function Register({ month, change }: { month: string; change: (m: string) => voi
               </Dialog>
             )}
             {admin && confirm !== undefined && (
-              <Dialog
-                icon="confirmed"
-                className={ui.dialog}
-                title={t('monthlyPayroll.approve') + ' · ' + period}
-                busy={save.isPending}
+              <TwoFactorGate
+                text={t('monthlyPayroll.approveConfirm.needsTwoFactor')}
                 onClose={close}
               >
-                <p>{t('monthlyPayroll.approveConfirm.text', { period })}</p>
-                <dl className={ui.confirmTotals}>
-                  <div>
-                    <dt>{t('monthlyPayroll.approveConfirm.employees')}</dt>
-                    <dd>{data.employees}</dd>
-                  </div>
-                  {(['gross', 'deductions', 'net'] as const).map((k) => (
-                    <div key={k}>
-                      <dt>{t(`monthlyPayroll.${k}`)}</dt>
-                      <dd>
-                        {fmt.amount(data.totals[k])} {'XAF'}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                <ul className={ui.confirmFacts}>
-                  {(['locked', 'loans', 'late', 'payments'] as const).map((k) => (
-                    <li key={k}>{t(`monthlyPayroll.approveConfirm.${k}`)}</li>
-                  ))}
-                </ul>
-                <strong>{t('monthlyPayroll.approveConfirm.final')}</strong>
-                {error}
-                <DialogActions>
-                  <Button disabled={save.isPending} onClick={close}>
-                    {t('common.cancel')}
-                  </Button>
-                  <Button
-                    variant="primary"
-                    disabled={save.isPending || data.version !== confirm}
-                    onClick={() =>
-                      save.mutate({ path: 'approve', body: { month, version: confirm } })
-                    }
-                  >
-                    <Icon name="check" size={16} />
-                    {t('monthlyPayroll.approve')}
-                  </Button>
-                </DialogActions>
-              </Dialog>
+                <ApproveDialog
+                  data={data}
+                  version={confirm}
+                  month={month}
+                  period={period}
+                  close={close}
+                  done={() => {
+                    setConfirm(undefined);
+                    setApproved(true);
+                  }}
+                />
+              </TwoFactorGate>
             )}
           </>
         )}

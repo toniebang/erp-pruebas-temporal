@@ -41,6 +41,7 @@ def _get(client, kind):
     return [n for n in response.json()["notices"] if n["kind"] == kind]
 
 
+@pytest.mark.usefixtures("any_code")
 def test_payroll_ready_until_approved(api, second, client_for, admin_b, company_b, on):
     for code in ("EMP-1", "EMP-2"):
         _employee(api, code)

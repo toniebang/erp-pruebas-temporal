@@ -33,6 +33,7 @@ from django.core import signing
 from django.db import transaction
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
+from rest_framework.exceptions import Throttled
 from rest_framework_simplejwt.utils import get_md5_hash_password
 
 from . import audit
@@ -52,6 +53,11 @@ MAX_FAILURES = 5
 LOCK_TIMES = (timedelta(minutes=15), timedelta(hours=1), timedelta(hours=24))
 RECOVERY_CODES = 10
 REQUIRED_ROLES = (Role.ADMIN, Role.ACCOUNTANT, Role.HR)
+INVALID_CODE = {"detail": "El código no es válido o ya se ha usado.", "code": "invalid_code"}
+NOT_ENABLED = {
+    "detail": "No tienes activada la verificación en dos pasos.",
+    "code": "two_factor_not_enabled",
+}
 _CHALLENGE_SALT = "apps.core.two_factor.challenge"
 
 
@@ -267,6 +273,20 @@ def locked_row(membership) -> TwoFactor | None:
         .filter(membership=membership, confirmed_at__isnull=False)
         .first()
     )
+
+
+def require_code(membership, code: str, *, user) -> tuple[TwoFactor | None, dict | None]:
+    """``(fila bloqueada, None)`` o ``(None, cuerpo del error)``. El error se devuelve, no se
+    lanza, y quien llama debe responder con él sin deshacer la transacción: así se confirma
+    el contador de fallos."""
+    row = locked_row(membership)
+    if row is None:
+        return None, NOT_ENABLED
+    if wait := lock_seconds(row, code):
+        raise Throttled(wait=wait)
+    if not check_code(row, code, user=user):
+        return None, INVALID_CODE
+    return row, None
 
 
 # ------------------------------------------------------------------ inicio de sesión

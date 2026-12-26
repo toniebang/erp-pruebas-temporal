@@ -6,7 +6,14 @@ import { Notice } from '../components/Notice';
 import { loginErrorMessage } from '../pages/loginErrors';
 
 /** Error de la verificación en dos pasos que no va bajo un campo. */
-export function TwoFactorErrorNotice({ error }: { error: unknown }) {
+export function TwoFactorErrorNotice({
+  error,
+  omitFieldErrors = true,
+}: {
+  error: unknown;
+  /** Como en `ApiErrorNotice`. */
+  omitFieldErrors?: boolean;
+}) {
   const { t } = useTranslation();
   if (error === null) return null;
   const code = twoFactorErrorCode(error);
@@ -18,5 +25,5 @@ export function TwoFactorErrorNotice({ error }: { error: unknown }) {
   if (isApiError(error) && error.kind === 'rateLimited') {
     return <Notice variant="error">{loginErrorMessage(error, t)}</Notice>;
   }
-  return <ApiErrorNotice error={error} />;
+  return <ApiErrorNotice error={error} omitFieldErrors={omitFieldErrors} />;
 }
