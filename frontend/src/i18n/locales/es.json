@@ -295,16 +295,6 @@
       "removed": "Documento retirado de la ficha."
     }
   },
-  "payrollAlert": {
-    "ready": "Por aprobar",
-    "readyLabel_one": "La nómina de {{month}} está revisada y lista para aprobar.",
-    "readyLabel_other": "Las {{count}} nóminas de {{month}} están revisadas y listas para aprobar.",
-    "unpaid": "Por pagar",
-    "unpaidLabel_one": "Queda {{count}} nómina de {{month}} por pagar.",
-    "unpaidLabel_other": "Quedan {{count}} nóminas de {{month}} por pagar.",
-    "byOther": "Has revisado alguna: debe aprobarlas otro administrador.",
-    "byAdmin": "Debe aprobarlas un administrador."
-  },
   "nav": {
     "system": "Administración",
     "dashboardAccess": "Acceso al dashboard",

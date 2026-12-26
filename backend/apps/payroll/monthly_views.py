@@ -151,7 +151,6 @@ class MonthlyViewSet(PayrollViewSet):
     action_roles = dict.fromkeys(
         (
             "list",
-            "pending",
             "generate",
             "review",
             "approve",
@@ -206,12 +205,6 @@ class MonthlyViewSet(PayrollViewSet):
             own_reviews=rows.filter(reviewed=True, created_by=request.user).count(),
         )
         return response
-
-    @action(detail=False, methods=["get"])
-    def pending(self, request):
-        """Meses que esperan algo (icono de la barra superior, D-294)."""
-        NoQueryParamsSerializer(data=request.query_params).is_valid(raise_exception=True)
-        return Response(monthly.pending(request.user))
 
     @action(detail=False, methods=["post"])
     def generate(self, request):

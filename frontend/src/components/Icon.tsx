@@ -75,7 +75,6 @@ import {
   Circle,
   CircleDashed,
   TriangleAlert,
-  ClipboardCheck,
   ClipboardList,
   Palette,
   Gauge,
@@ -163,7 +162,6 @@ const icons = {
   pending: CircleDashed,
   overdue: TriangleAlert,
   review: ClipboardList,
-  approve: ClipboardCheck,
   theme: Palette,
   dashboard: Gauge,
 };

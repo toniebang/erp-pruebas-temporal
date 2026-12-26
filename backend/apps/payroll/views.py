@@ -137,7 +137,6 @@ class PayrollViewSet(CompanyScopedMixin, WriteThrottleMixin, viewsets.GenericVie
             "voucher",
             "retrieve",
             "download_document",
-            "pending",
         ):
             throttles.append(CompanyReadThrottle("payroll_read", "PAYROLL_READ_THROTTLE_RATE"))
         return throttles

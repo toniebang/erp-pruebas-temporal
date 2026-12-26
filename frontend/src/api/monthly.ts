@@ -142,28 +142,6 @@ function parseReviewedBy(raw: unknown) {
     own: requireBoolean(raw, 'own'),
   };
 }
-function parsePending(raw: unknown) {
-  if (!isRecord(raw)) throw new ContractError('Meses pendientes inválidos');
-  const months = (key: string) => {
-    const rows = raw[key];
-    if (!Array.isArray(rows)) throw new ContractError('Meses pendientes inválidos');
-    return rows.map((row: unknown) => {
-      if (!isRecord(row)) throw new ContractError('Mes pendiente inválido');
-      return {
-        month: requireDate(row, 'month'),
-        employees: requireInteger(row, 'employees'),
-        own: row['own'] === true,
-      };
-    });
-  };
-  return { ready: months('ready'), unpaid: months('unpaid') };
-}
-/** Meses revisados por aprobar y aprobados por pagar, del más antiguo al más nuevo (D-294). */
-export async function pendingPayroll(client: ApiClient, signal?: AbortSignal) {
-  return parsePending(
-    await client.request(apiConfig.endpoints.monthly + 'pending/', signal ? { signal } : {}),
-  );
-}
 function amounts(raw: unknown) {
   if (!isRecord(raw)) throw new ContractError('Totales inválidos');
   return {

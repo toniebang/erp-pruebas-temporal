@@ -295,16 +295,6 @@
       "removed": "Document removed from the record."
     }
   },
-  "payrollAlert": {
-    "ready": "To approve",
-    "readyLabel_one": "The {{month}} payslip is reviewed and ready to approve.",
-    "readyLabel_other": "The {{count}} payslips for {{month}} are reviewed and ready to approve.",
-    "unpaid": "To pay",
-    "unpaidLabel_one": "{{count}} payslip for {{month}} is still unpaid.",
-    "unpaidLabel_other": "{{count}} payslips for {{month}} are still unpaid.",
-    "byOther": "You reviewed some of them: another administrator must approve.",
-    "byAdmin": "An administrator must approve them."
-  },
   "nav": {
     "system": "Administration",
     "dashboardAccess": "Dashboard access",

@@ -3,7 +3,6 @@ import { Status, Method, Progress } from './PayrollUI';
 import { Payments } from './Payments';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { LIST_PAGE_SIZE } from '../api/contract';
 import { useServices } from '../app/servicesContext';
@@ -21,7 +20,6 @@ import { Pager } from '../components/Pager';
 import { QueryBoundary } from '../components/QueryBoundary';
 import { Table, type TableColumn } from '../components/Table';
 import { subtractDecimals } from '../format/decimalMath';
-import { isValidIsoDate } from '../format/today';
 import { useBusinessToday } from '../format/useBusinessToday';
 import { useFormat } from '../format/useFormat';
 import styles from './Employees.module.css';
@@ -34,12 +32,8 @@ import { PayrollSettingsPanel } from './PayrollSettingsPanel';
 export function MonthlyPage() {
   const company = useCompany();
   const today = useBusinessToday();
-  // El mes va en la dirección: el aviso de la barra superior abre el suyo (D-294).
-  const [params, setParams] = useSearchParams();
-  const asked = (params.get('month') ?? '') + '-01';
-  const month = isValidIsoDate(asked) ? asked : today.slice(0, 7) + '-01';
-  const change = (next: string) => setParams({ month: next.slice(0, 7) }, { replace: true });
-  return <Register key={company.id + month} month={month} change={change} />;
+  const [month, setMonth] = useState(today.slice(0, 7) + '-01');
+  return <Register key={company.id + month} month={month} change={setMonth} />;
 }
 
 function Register({ month, change }: { month: string; change: (m: string) => void }) {
@@ -74,8 +68,7 @@ function Register({ month, change }: { month: string; change: (m: string) => voi
     retry: false,
     onSuccess: async (_, action) => {
       if (action.path === 'generate') setPage(1);
-      // También el aviso de la barra superior.
-      await cache.invalidateQueries({ queryKey: ['payroll', company.id, 'monthly'] });
+      await cache.invalidateQueries({ queryKey: key });
       select(undefined);
       setConfirm(undefined);
       setRecalc(false);

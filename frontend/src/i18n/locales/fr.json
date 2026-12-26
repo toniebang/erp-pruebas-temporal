@@ -295,16 +295,6 @@
       "removed": "Document retiré de la fiche."
     }
   },
-  "payrollAlert": {
-    "ready": "À approuver",
-    "readyLabel_one": "La paie de {{month}} est vérifiée et prête à être approuvée.",
-    "readyLabel_other": "Les {{count}} paies de {{month}} sont vérifiées et prêtes à être approuvées.",
-    "unpaid": "À payer",
-    "unpaidLabel_one": "Il reste {{count}} paie de {{month}} à payer.",
-    "unpaidLabel_other": "Il reste {{count}} paies de {{month}} à payer.",
-    "byOther": "Vous en avez vérifié : un autre administrateur doit les approuver.",
-    "byAdmin": "Un administrateur doit les approuver."
-  },
   "nav": {
     "system": "Administration",
     "dashboardAccess": "Accès au tableau de bord",
