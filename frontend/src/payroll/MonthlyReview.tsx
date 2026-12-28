@@ -8,24 +8,32 @@ import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
 import { SidePanel } from '../components/SidePanel';
 import { compareDecimals } from '../format/decimalMath';
-import { includedHours, liveTotals, overtimePay, unsetRates } from './reviewHours';
+import { includedHours, liveTotals, overtimePay, proposedTax, unsetRates } from './reviewHours';
 import { display } from './payrollSettingsForm';
 import { SlipChanges } from './SlipChanges';
 import { useFormat } from '../format/useFormat';
-import { manualFields, type Inputs, type OvertimeItem, type Slip } from '../api/monthly';
+import {
+  manualFields,
+  taxIsTyped,
+  type Inputs,
+  type OvertimeItem,
+  type Slip,
+} from '../api/monthly';
 
 const percentOf = { social: 'social_rate', fund: 'fund_rate', employer: 'employer_rate' } as const;
 const rateOf = {
   day_overtime: { input: 'day_rate', setting: 'day_overtime_rate' },
   night_overtime: { input: 'night_rate', setting: 'night_overtime_rate' },
 } as const;
-type Manual = (typeof manualFields)[number];
+type Manual = (typeof manualFields)[number] | 'tax';
 
 /** Avisa a quien revisa de lo que otros cambiaron (D-252). No bloquea. */
 function ReviewNotices({ row }: { row: Slip }) {
   const { t } = useTranslation();
   const fmt = useFormat();
-  const manual = manualFields.filter((k) => Number(row.inputs[k]) !== 0);
+  const manual: Manual[] = manualFields.filter((k) => Number(row.inputs[k]) !== 0);
+  // Un impuesto corregido a cero también se avisa: el calculado no era cero (D-311).
+  if (row.inputs.tax_manual || (!row.taxScale && Number(row.inputs.tax) !== 0)) manual.push('tax');
   if (!row.changes.length && !row.manualBy) return null;
   return (
     <Notice variant="warning">
@@ -123,6 +131,12 @@ export function Review({
       : row.inputs,
   );
   const [values, set] = useState(initial);
+  // Al cambiar entre calculado y a mano, el foco sigue en la misma línea.
+  const [taxSwitched, setTaxSwitched] = useState(false);
+  function switchTax(tax: string, byHand: boolean) {
+    setTaxSwitched(true);
+    set({ ...values, tax, tax_manual: byHand });
+  }
   const unset = unsetRates(row, values);
   const totals = locked ? row : liveTotals(row, values);
   const xaf = (value: string) => fmt.amount(value) + ' XAF';
@@ -156,10 +170,70 @@ export function Review({
         pattern="[0-9]{1,14}"
         maxLength={14}
         value={values[key]}
+        autoFocus={key === 'tax' && taxSwitched}
         onFocus={(e) => e.target.select()}
         onChange={(e) => set({ ...values, [key]: e.target.value })}
       />
     );
+
+  /** El impuesto calculado con la tabla, o el campo para escribirlo a mano (D-311). */
+  function incomeTax() {
+    const proposal = proposedTax(row, values);
+    if (!proposal || !row.taxScale)
+      return manual('tax', locked ? undefined : t('monthlyPayroll.taxHint'));
+    const calculated = xaf(proposal.tax);
+    if (locked)
+      return (
+        <Line
+          label={t('monthlyPayroll.tax')}
+          hint={
+            values.tax_manual
+              ? t('monthlyPayroll.taxCorrected', { amount: calculated })
+              : t('monthlyPayroll.taxBase', { law: row.taxScale.law, base: xaf(proposal.base) })
+          }
+          amount={fmt.amount(values.tax)}
+        />
+      );
+    if (taxIsTyped(row, values))
+      return (
+        <>
+          {manual('tax', t('monthlyPayroll.taxCorrected', { amount: calculated }))}
+          <p className={ui.sheetNote}>
+            <button
+              type="button"
+              className={ui.textButton}
+              onClick={() => {
+                switchTax(values.tax, false);
+              }}
+            >
+              {t('monthlyPayroll.taxUseCalculated')}
+            </button>
+          </p>
+        </>
+      );
+    return (
+      <>
+        <Line
+          label={t('monthlyPayroll.tax')}
+          hint={t('monthlyPayroll.taxBase', { law: row.taxScale.law, base: xaf(proposal.base) })}
+          amount={fmt.amount(proposal.tax)}
+        />
+        <p className={ui.sheetNote}>
+          {t('monthlyPayroll.taxNote')}{' '}
+          <button
+            type="button"
+            className={ui.textButton}
+            autoFocus={taxSwitched}
+            onClick={() => {
+              switchTax(proposal.tax, true);
+            }}
+          >
+            {t('monthlyPayroll.taxCorrect')}
+          </button>
+        </p>
+      </>
+    );
+  }
 
   function overtime(kind: OvertimeItem['kind']) {
     const items = row.overtime?.filter((o) => o.kind === kind) ?? [];
@@ -336,8 +410,8 @@ export function Review({
                 amount={fmt.amount(row.bonus)}
               />
             )}
-            {manual('extra')}
-            {manual('exempt')}
+            {manual('extra', t('monthlyPayroll.extraHint'))}
+            {manual('exempt', t('monthlyPayroll.exemptHint'))}
           </Sheet>
           <Sheet
             title={t('payrollUI.deductions')}
@@ -390,7 +464,7 @@ export function Review({
                 ? t('monthlyPayroll.absenceHint', { absence: row.absence, late: row.late })
                 : undefined,
             )}
-            {manual('tax', t('monthlyPayroll.taxHint'))}
+            {incomeTax()}
             {manual('other')}
           </Sheet>
           <Sheet title={t('payrollUI.employer')}>

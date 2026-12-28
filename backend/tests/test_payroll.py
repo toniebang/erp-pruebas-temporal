@@ -475,7 +475,9 @@ def test_hr_role(make_user, client_for, company_a):
 
 
 @pytest.mark.parametrize("method", ["cash", "transfer"])
-def test_salary_payments(method, client_for, admin_a, admin_b, company_a, company_b, make_user):
+def test_salary_payments(
+    method, untaxed, client_for, admin_a, admin_b, company_a, company_b, make_user
+):
     from apps.payroll.monthly import MANUAL as FIELDS
 
     user = make_user("hrpay@example.com")
@@ -600,7 +602,9 @@ def test_salary_payments(method, client_for, admin_a, admin_b, company_a, compan
         )
 
 
-def test_employee_loans(client_for, admin_a, second_admin_a, admin_b, company_a, company_b):
+def test_employee_loans(
+    untaxed, client_for, admin_a, second_admin_a, admin_b, company_a, company_b
+):
     from apps.payroll.monthly import MANUAL as FIELDS
 
     api = client_for(admin_a, company_a)

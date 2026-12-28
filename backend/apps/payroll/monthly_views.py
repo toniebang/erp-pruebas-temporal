@@ -119,6 +119,8 @@ class Review(StrictFieldsMixin, serializers.Serializer):
         child=JSONIntegerField(min_value=1), required=False, max_length=500
     )
     method = serializers.ChoiceField(choices=("cash", "transfer"))
+    # Solo si se corrige a mano: sin él, lo calcula el servidor con la tabla (D-311).
+    tax = serializers.DecimalField(max_digits=14, decimal_places=0, min_value=0, required=False)
 
     def get_fields(self):
         # Solo los importes manuales; los calculados (D-234) no se aceptan.

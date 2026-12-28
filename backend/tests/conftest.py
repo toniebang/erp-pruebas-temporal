@@ -505,3 +505,10 @@ def _fiscal_years_markers(request):
     finally:
         _fiscal_years_enabled = True
         _first_fiscal_year = TEST_FIRST_FISCAL_YEAR
+
+
+@pytest.fixture
+def untaxed(monkeypatch):
+    """Nóminas con el impuesto a cero, para probar pagos o préstamos con importes redondos."""
+    scale = {"law": "prueba", "brackets": [["0", "0"]]}
+    monkeypatch.setattr("apps.payroll.monthly.applicable_scale", lambda month: scale)

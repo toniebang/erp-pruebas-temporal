@@ -1,24 +1,28 @@
 /**
- * Genera el PDF del manual del piloto a partir de capitulos/*.html.
- * Uso, desde la raíz del proyecto:  node docs/manual-piloto/generar.mjs
+ * Genera el PDF de una carpeta de documentación a partir de capitulos/*.html y documento.json.
+ * Uso, desde la raíz del proyecto:
+ *   node docs/manual-piloto/generar.mjs                        manual del piloto
+ *   node docs/manual-piloto/generar.mjs docs/documento-tecnico documento técnico
  *
  * Se imprime dos veces: la primera averigua en qué página cae cada tema y la segunda
  * escribe esos números en el índice y en las referencias.
  */
 import { createRequire } from 'node:module';
 import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(join(here, '../../frontend/package.json'));
 const { chromium } = require('@playwright/test');
 
-const OUTPUT = join(here, 'Manual del piloto OhadaERP v1.pdf');
-const TEMP = join(here, '.manual.html');
+const folder = process.argv[2] ? resolve(process.argv[2]) : here;
+const { title, output, footer } = JSON.parse(await readFile(join(folder, 'documento.json'), 'utf8'));
+const OUTPUT = join(folder, output);
+const TEMP = join(folder, '.documento.html');
 
-const files = (await readdir(join(here, 'capitulos'))).filter((name) => name.endsWith('.html')).sort();
-const body = (await Promise.all(files.map((name) => readFile(join(here, 'capitulos', name), 'utf8')))).join('\n');
+const files = (await readdir(join(folder, 'capitulos'))).filter((name) => name.endsWith('.html')).sort();
+const body = (await Promise.all(files.map((name) => readFile(join(folder, 'capitulos', name), 'utf8')))).join('\n');
 
 /** Página de cada destino del PDF: Chromium escribe sin comprimir los objetos que hacen falta. */
 function pagesById(pdf) {
@@ -38,8 +42,8 @@ function pagesById(pdf) {
 }
 
 const html = (pages) => `<!doctype html><html lang="es"><head><meta charset="utf-8">
-<title>Manual del piloto de OhadaERP, versión 1</title><link rel="stylesheet" href="estilos.css"></head>
-<body>${body}<script>window.__pages = ${JSON.stringify(pages)}</script><script src="manual.js"></script></body></html>`;
+<title>${title}</title><link rel="stylesheet" href="estilos.css"></head>
+<body>${body}<script>window.__pages = ${JSON.stringify(pages)}; window.__footer = ${JSON.stringify(footer)}</script><script src="${pathToFileURL(join(here, 'manual.js')).href}"></script></body></html>`;
 
 const browser = await chromium.launch();
 try {

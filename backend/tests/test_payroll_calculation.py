@@ -150,9 +150,11 @@ def test_month_uses_settings_and_the_16_to_15_period(client_for, admin_a, compan
     assert inputs["salary"] == "300000"
     assert inputs["social"] == "13500" and inputs["fund"] == "1500"
     assert inputs["employer"] == "30000"
-    # 2 h × 2.500 + 1 h × 3.000 = 8.000; deducciones 13.500 + 1.500.
+    # 2 h × 2.500 + 1 h × 3.000 = 8.000; deducciones 13.500 + 1.500 e impuesto. Base anual:
+    # 293.000 × 12 = 3.516.000; (3.516.000 − 1.400.000) × 10 % ÷ 12 = 17.633,33.
     assert slip["gross"] == "308000"
-    assert slip["net"] == "293000"
+    assert inputs["tax"] == "17633"
+    assert slip["net"] == "275367"
     reviewed = _review(api, slip, tax="1000")
     assert reviewed["inputs"]["salary"] == "300000"
     assert reviewed["net"] == "292000"

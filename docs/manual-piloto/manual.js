@@ -16,7 +16,7 @@
     chapter.style.page = `c${index}`;
     css += `@page c${index} {
       @top-left { content: "${title}"; font: 500 8pt Inter; color: #606d65; padding-top: 3mm; }
-      @bottom-left { content: "OhadaERP · Manual del piloto · v1"; font: 400 8pt Inter; color: #606d65; }
+      @bottom-left { content: "${window.__footer}"; font: 400 8pt Inter; color: #606d65; }
       @bottom-right { content: counter(page); font: 600 9.5pt Inter; color: #15553f; }
     }
     `;

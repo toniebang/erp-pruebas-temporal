@@ -1,5 +1,6 @@
 """Nóminas mensuales en XAF. Salario, horas extra y cotizaciones se calculan con los ajustes
-de nómina del mes (D-232 a D-234); la retención y los demás importes se revisan a mano."""
+de nómina del mes (D-232 a D-234) y el impuesto con la tabla de la ley, salvo corrección a
+mano (D-311); los demás importes se revisan a mano."""
 
 import calendar
 import datetime
@@ -19,6 +20,7 @@ from apps.core.tenancy import require_current_company_id
 
 from .advances import advances
 from .incidents import current
+from .income_tax import applicable_scale, monthly_tax
 from .models import AdvanceMovement, ContractRevision, PayrollApproval, Payslip
 from .permissions import require_payroll
 from .profiles import account_changes
@@ -55,7 +57,7 @@ def version(month):
 CUTOFF_DAY = 15
 # Importes que calcula el servidor (D-234): no se editan en la revisión.
 COMPUTED = ("salary", "day_rate", "night_rate", "social", "fund", "employer")
-MANUAL = ("extra", "exempt", "absence_cost", "tax", "other")
+MANUAL = ("extra", "exempt", "absence_cost", "other")
 OVERTIME = ("day_overtime", "night_overtime")
 
 
@@ -160,6 +162,7 @@ def sources(company, month):
     end = month.replace(day=calendar.monthrange(month.year, month.month)[1])
     since, until = incident_period(month)
     settings_id, rates = settings_snapshot(month)
+    scale = applicable_scale(month)
     contracts = (
         ContractRevision.objects.filter(effective_from__lte=end, employee__void__isnull=True)
         .select_related("employee")
@@ -196,6 +199,7 @@ def sources(company, month):
             **{k: "0" for k in VARIABLES},
             incidents=[],
             overtime=[],
+            **({"tax_scale": scale} if scale else {}),
         )
     # Baja con primer día libre el 1 del mes siguiente: su versión aún no está vigente, pero
     # este es su último mes y su último recibo liquida las incidencias pendientes.
@@ -339,18 +343,57 @@ def overtime(source, inputs, period):
     return money(overtime_hours(source, inputs, period) * rate)
 
 
+def taxable_income(source, inputs):
+    """Ingresos del mes sujetos a impuesto: todo el bruto menos los importes exentos."""
+    return (
+        Decimal(inputs.get("salary", "0"))
+        + overtime(source, inputs, "day")
+        + overtime(source, inputs, "night")
+        + Decimal(source["bonus"])
+        + Decimal(inputs.get("extra", "0"))
+    )
+
+
+def proposed_tax(source, inputs):
+    """Impuesto calculado con la tabla guardada en el recibo, o None si no la lleva. A la base
+    se le restan las ausencias, que no se cobran, y las cuotas del trabajador (art. 129).
+    Los descuentos por deudas o préstamos no la reducen."""
+    scale = source.get("tax_scale")
+    if not scale:
+        return None
+    unearned = sum(Decimal(inputs.get(k, "0")) for k in ("absence_cost", "social", "fund"))
+    base = max(Decimal(0), taxable_income(source, inputs) - unearned)
+    return money(monthly_tax(base, scale["brackets"]))
+
+
+def settle_tax(source, inputs, typed):
+    """Fija ``tax`` en ``inputs``: el importe escrito a mano (``typed``) o, sin él, el
+    calculado. ``tax_manual`` marca solo una corrección distinta de lo calculado (D-311)."""
+    inputs.pop("tax_manual", None)
+    proposed = proposed_tax(source, inputs)
+    if typed is not None:
+        inputs["tax"] = typed
+        if proposed is not None and Decimal(typed) != proposed:
+            inputs["tax_manual"] = True
+    elif proposed is not None:
+        inputs["tax"] = str(proposed)
+
+
+def typed_tax(row):
+    """Impuesto escrito a mano en ``row``, que se conserva al recalcular, o None. Un recibo
+    calculado antes de D-311 no lleva tabla: su importe, si no es 0, lo escribió alguien."""
+    if row is None or "tax" not in row.inputs:
+        return None
+    if "tax_scale" in row.source:
+        return row.inputs["tax"] if row.inputs.get("tax_manual") else None
+    return row.inputs["tax"] if Decimal(row.inputs["tax"]) else None
+
+
 def totals(source, inputs):
     def value(name):
         return Decimal(inputs.get(name, "0"))
 
-    gross = (
-        value("salary")
-        + overtime(source, inputs, "day")
-        + overtime(source, inputs, "night")
-        + Decimal(source["bonus"])
-        + value("extra")
-        + value("exempt")
-    )
+    gross = taxable_income(source, inputs) + value("exempt")
     deductions = (
         Decimal(source["deduction"])
         + loan_total(source, inputs)
@@ -407,6 +450,8 @@ def generate(user, month):
             inputs["loan_ids"] = [
                 item["id"] for item in source["loans"] if item["id"] not in deferred
             ]
+        # Al final: depende de las horas extra que siguen excluidas.
+        settle_tax(source, inputs, typed_tax(before))
         changes.append(
             Payslip(
                 company=company,
@@ -465,6 +510,10 @@ def review(user, pk, inputs):
         inputs.pop("excluded_overtime", None)
     # Salario, tarifas y cotizaciones los fija el servidor (D-234), nunca la revisión.
     inputs = {**inputs, **{k: row.inputs.get(k, "0") for k in COMPUTED}}
+    # Sin ``tax`` en la petición se usa el calculado; con él, manda lo escrito (D-311).
+    settle_tax(row.source, inputs, inputs.get("tax"))
+    if "tax" not in inputs:
+        raise serializers.ValidationError({"tax": ["Indica el impuesto."]})
     values = totals(row.source, inputs)
     if values["net"] < 0:
         raise serializers.ValidationError("El neto no puede ser negativo.")

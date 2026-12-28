@@ -1,5 +1,5 @@
 <section class="chapter" id="nominas" data-title="Nóminas" data-lead="Desde la ficha de cada persona hasta el recibo y el justificante de pago, con dos personas distintas para preparar y aprobar.">
-<div class="note warn"><b>Cálculo provisional</b>Los importes de horas extra y los porcentajes de cotización están POR VERIFICAR. El impuesto sobre la renta se escribe a mano, porque todavía no hay una tabla de retención confirmada. El programa no mueve dinero ni crea asientos de nómina.</div>
+<div class="note warn"><b>Cálculo provisional</b>Los importes de horas extra y los porcentajes de cotización están POR VERIFICAR. El impuesto sobre la renta se calcula con la tabla de la Ley 1/2024, pero también es provisional. El programa no mueve dinero ni crea asientos de nómina.</div>
 <h2>El mes, paso a paso</h2>
 <div class="flow">
   <div><b>1. Incidencias</b>Horas extra, ausencias, vacaciones…</div>
@@ -68,17 +68,40 @@
   <div>
     <ol class="steps">
       <li>En <span class="ui">Nómina mensual</span>, elige el mes y pulsa <span class="ui">Calcular mes</span>.</li>
-      <li>Abre el recibo de cada persona. El salario, las horas y las cotizaciones ya vienen calculados.</li>
+      <li>Abre el recibo de cada persona. El salario, las horas, las cotizaciones y el impuesto ya vienen calculados.</li>
       <li>Marca qué horas extra se pagan este mes. Van del día 16 del mes anterior al 15 del actual. Las que desmarques se ofrecerán el mes siguiente.</li>
-      <li>Rellena los importes manuales: otros ingresos, ausencias, impuesto sobre la renta y otras deducciones. Revisa también los ceros.</li>
+      <li>Rellena los importes manuales: otros ingresos, importes exentos, ausencias y otras deducciones. Revisa también los ceros.</li>
       <li>Elige efectivo o transferencia y pulsa <span class="ui">Guardar revisión</span>.</li>
     </ol>
     <p>La fila se pone verde y muestra quién la revisó. Si alguien entra o sale a mitad de mes, el salario se calcula por días sobre 30.</p>
     <h3>Recalcular</h3>
-    <p>Úsalo si cambian fichas, incidencias o ajustes después de calcular. Solo vuelven a «Pendiente» los recibos cuyos datos sean distintos; los importes manuales se conservan.</p>
+    <p>Úsalo si cambian fichas, incidencias o ajustes después de calcular. Solo vuelven a «Pendiente» los recibos con datos distintos. Se conserva lo que escribiste a mano.</p>
   </div>
   <figure><div class="shot"><img src="img/revision.jpg" alt="Panel de revisión de una nómina"></div><figcaption>La revisión de un recibo. Lo calculado aparece como texto; lo que decides tú, en casillas.</figcaption></figure>
 </div>
+
+<h3>Cómo se calcula el impuesto sobre la renta</h3>
+<ol class="steps">
+  <li>Se suma lo que paga impuesto: salario, horas extra, bonificaciones y otros ingresos. Se restan las ausencias, la seguridad social y el fondo de protección. Esa es la <strong>base del mes</strong>.</li>
+  <li>La base se multiplica por 12 y se aplica la tabla anual <strong>por tramos</strong>: cada porcentaje se cobra solo sobre la parte que cae en su tramo.</li>
+  <li>El resultado se divide entre 12.</li>
+</ol>
+<table>
+  <thead><tr><th>Base anual en XAF</th><th style="width:26mm">Porcentaje</th><th style="width:88mm">Ejemplo: base de 285.000 al mes, 3.420.000 al año</th></tr></thead>
+  <tbody>
+    <tr><td>Hasta 1.400.000</td><td>0 %</td><td>No paga</td></tr>
+    <tr><td>De 1.400.001 a 5.000.000</td><td>10 %</td><td>10 % de 2.020.000 = 202.000 al año, <strong>16.833 al mes</strong></td></tr>
+    <tr><td>De 5.000.001 a 12.500.000</td><td>15 %</td><td>—</td></tr>
+    <tr><td>De 12.500.001 a 20.000.000</td><td>20 %</td><td>—</td></tr>
+    <tr><td>Más de 20.000.000</td><td>25 %</td><td>—</td></tr>
+  </tbody>
+</table>
+<ul class="b">
+  <li><strong>Otros ingresos</strong> paga impuesto e <strong>Importes exentos</strong> no. Qué pagos son exentos, como el transporte, está POR VERIFICAR.</li>
+  <li><strong>¿A ti te sale otra cifra?</strong> Pulsa <span class="ui">Corregir a mano</span> y escríbela. La lista del mes avisa a quien aprueba. Con <span class="ui">Usar el impuesto calculado</span> vuelves atrás.</li>
+  <li>No sirve para no residentes, indemnizaciones, bonos por beneficios ni ventajas en especie. Cada mes se calcula por separado, sin ajuste al final del año.</li>
+</ul>
+<div class="note todo"><b>Tu opinión es la que más cuenta aquí</b>Compara el resultado con el que tú calcularías. Si no coincide, cuéntanos en la ficha cómo lo haces, con un ejemplo inventado.</div>
 
 <h2>Aprobar el mes</h2>
 <div class="who" data-r="A"></div>

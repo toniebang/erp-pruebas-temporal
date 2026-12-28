@@ -89,3 +89,28 @@ export function lineAmount(
   const divisor = 10n ** BigInt(scale - decimals);
   return fromUnits((product + divisor / 2n) / divisor, decimals);
 }
+
+/**
+ * Impuesto de un mes por tramos anuales, como `income_tax.monthly_tax` del backend: el mes
+ * se proyecta a doce, cada tipo grava solo la parte que cae en su tramo y la cuota se
+ * divide entre doce. Exacto, y redondeado una sola vez al franco con la mitad hacia
+ * arriba. Solo para el aviso en vivo: el importe que cuenta lo calcula el servidor.
+ */
+export function monthlyBracketTax(
+  base: string,
+  brackets: readonly { from: string; rate: string }[],
+): string {
+  const scale = Math.max(scaleOf(base), ...brackets.map((b) => scaleOf(b.from)));
+  const rateScale = Math.max(0, ...brackets.map((b) => scaleOf(b.rate)));
+  const annual = toUnits(base, scale) * 12n;
+  let total = 0n;
+  brackets.forEach(({ from, rate }, index) => {
+    const start = toUnits(from, scale);
+    const next = brackets[index + 1];
+    const end = next ? toUnits(next.from, scale) : annual;
+    const top = annual < end ? annual : end;
+    if (top > start) total += (top - start) * toUnits(rate, rateScale);
+  });
+  const divisor = 1200n * 10n ** BigInt(scale + rateScale);
+  return fromUnits((total + divisor / 2n) / divisor, 0);
+}

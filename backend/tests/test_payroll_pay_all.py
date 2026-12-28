@@ -18,7 +18,7 @@ METHODS = {"EMP-1": "cash", "EMP-2": "transfer", "EMP-3": "transfer"}
 
 
 @pytest.fixture
-def slips(admin_a, company_a):
+def slips(untaxed, admin_a, company_a):
     """Tres recibos aprobados y sin pagar, por código."""
     with company_context(company_a):
         for code in METHODS:

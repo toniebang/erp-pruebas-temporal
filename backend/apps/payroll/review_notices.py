@@ -68,13 +68,19 @@ def _account_notices(baseline, history):
     ]
 
 
-def _manual_authors(month, slips):
-    """Última revisión guardada de los recibos con importes manuales distintos de cero."""
-    from .monthly import MANUAL
+def _has_manual_amounts(slip):
+    """Algún importe manual distinto de cero, o el impuesto corregido a mano (D-311), aunque
+    se haya dejado en cero."""
+    from .monthly import MANUAL, typed_tax
 
-    employees = [
-        s.employee_id for s in slips if any(s.inputs.get(k, "0") not in ("0", "") for k in MANUAL)
-    ]
+    return typed_tax(slip) is not None or any(
+        slip.inputs.get(k, "0") not in ("0", "") for k in MANUAL
+    )
+
+
+def _manual_authors(month, slips):
+    """Última revisión guardada de los recibos con importes manuales."""
+    employees = [s.employee_id for s in slips if _has_manual_amounts(s)]
     rows = (
         Payslip.objects.filter(month=month, employee_id__in=employees, reviewed=True)
         .order_by("employee_id", "-id")

@@ -16,7 +16,7 @@ const overtime: OvertimeItem[] = [
 ];
 
 function slip(extra: Partial<Slip>): Slip {
-  return { day: '0', night: '0', overtime: null, rates: null, ...extra } as Slip;
+  return { day: '0', night: '0', overtime: null, rates: null, taxScale: null, ...extra } as Slip;
 }
 const values = (excluded?: number[]) => ({ excluded_overtime: excluded }) as Inputs;
 

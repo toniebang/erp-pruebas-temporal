@@ -36,8 +36,8 @@ export const computedFields = [
   'fund',
   'employer',
 ] as const;
-/** Importes que se revisan a mano; el impuesto es provisional (D-235). */
-export const manualFields = ['extra', 'exempt', 'absence_cost', 'tax', 'other'] as const;
+/** Importes que se revisan siempre a mano. El impuesto lo propone el sistema (D-311). */
+export const manualFields = ['extra', 'exempt', 'absence_cost', 'other'] as const;
 export const rateKeys = [
   'day_overtime_rate',
   'night_overtime_rate',
@@ -49,7 +49,11 @@ export type RateKey = (typeof rateKeys)[number];
 export type Inputs = Record<(typeof fields)[number] | 'method', string> & {
   loan_ids?: number[];
   excluded_overtime?: number[];
+  /** El impuesto se ha corregido a mano: no se usa el calculado con la tabla. */
+  tax_manual?: boolean;
 };
+/** Tabla del impuesto guardada en el recibo: límites inferiores anuales y tipos en %. */
+export type TaxScale = { law: string; brackets: { from: string; rate: string }[] };
 export type OvertimeItem = {
   revision: number;
   kind: 'day_overtime' | 'night_overtime';
@@ -91,6 +95,20 @@ function parseSegments(raw: unknown): { base: string; days: number }[] | null {
     const record = { base: item[0] as unknown, days: item[1] as unknown };
     return { base: requireDecimal(record, 'base'), days: requireInteger(record, 'days') };
   });
+}
+function parseTaxScale(raw: unknown): TaxScale | null {
+  if (raw === undefined) return null; // anterior a D-311 o a la tabla de la ley
+  if (!isRecord(raw) || !Array.isArray(raw['brackets']))
+    throw new ContractError('Tabla del impuesto inválida');
+  return {
+    law: requireString(raw, 'law'),
+    brackets: raw['brackets'].map((item: unknown) => {
+      if (!Array.isArray(item) || item.length !== 2)
+        throw new ContractError('Tramo del impuesto inválido');
+      const record = { from: item[0] as unknown, rate: item[1] as unknown };
+      return { from: requireDecimal(record, 'from'), rate: requireDecimal(record, 'rate') };
+    }),
+  };
 }
 function parsePeriod(raw: unknown): [string, string] | null {
   if (raw === undefined) return null;
@@ -187,6 +205,7 @@ function parse(raw: unknown) {
   for (const key of fields)
     inputs[key] = !reviewed && data[key] === undefined ? '0' : requireDecimal(data, key);
   inputs.method = requireMethod(data['method'], reviewed);
+  if (data['tax_manual'] !== undefined) inputs.tax_manual = requireBoolean(data, 'tax_manual');
   return {
     id: positiveId(raw, 'id'),
     reviewed,
@@ -209,6 +228,7 @@ function parse(raw: unknown) {
     segments: parseSegments(source['segments']),
     period: parsePeriod(source['period']),
     rates: parseRates(source['rates']),
+    taxScale: parseTaxScale(source['tax_scale']),
     overtime,
     day: requireDecimal(source, 'day_overtime'),
     night: requireDecimal(source, 'night_overtime'),
@@ -224,10 +244,16 @@ function requireMethod(value: unknown, reviewed: boolean) {
   throw new ContractError('Forma de pago inválida');
 }
 export type Slip = ReturnType<typeof parse>;
+/** El impuesto se escribe: por corrección o porque el recibo no lleva tabla. */
+export function taxIsTyped(row: Slip, values: Inputs) {
+  return row.taxScale === null || values.tax_manual === true;
+}
 /** Lo que se envía al revisar: nunca los importes calculados, que el servidor rechaza. */
 export function reviewBody(row: Slip, values: Inputs) {
   const body: Record<string, unknown> = { method: values.method };
   for (const key of manualFields) body[key] = values[key];
+  // Sin `tax`, el servidor usa el calculado (D-311).
+  if (taxIsTyped(row, values)) body['tax'] = values.tax;
   if (row.loans.length) body['loan_ids'] = values.loan_ids ?? [];
   if (row.overtime?.length) body['excluded_overtime'] = values.excluded_overtime ?? [];
   return body;

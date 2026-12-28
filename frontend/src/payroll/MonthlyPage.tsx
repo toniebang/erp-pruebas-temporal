@@ -165,6 +165,10 @@ function Register({ month, change }: { month: string; change: (m: string) => voi
               })}
             </small>
           )}
+          {/* A la vista de quien aprueba, sin abrir el recibo (D-311). */}
+          {r.inputs.tax_manual && (
+            <small className={ui.reviewer}>{t('monthlyPayroll.taxCorrectedMark')}</small>
+          )}
         </div>
       ),
     },
